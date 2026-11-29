@@ -327,6 +327,40 @@
         </div>
     </div>
 
+    <!-- MODAL: TEACHER SURPRISE POP QUIZ -->
+    <div id="quizModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
+        <div class="glass-dark-card w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 border-2 border-amber-400/70">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-full">
+                    👨‍🏫 선생님 돌발 질문!
+                </span>
+                <span class="text-xs font-bold text-slate-300">
+                    정답 +200점 / 오답 시 즉시 적발
+                </span>
+            </div>
+
+            <div class="space-y-2">
+                <h2 id="quizTitle" class="font-jua text-xl sm:text-2xl text-amber-300 leading-snug">
+                    학생, 수업 잘 듣고 있나?
+                </h2>
+                <p id="quizQuestion" class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700 text-sm sm:text-base font-bold text-white leading-relaxed">
+                    문제 내용
+                </p>
+            </div>
+
+            <div id="quizOptionsGrid" class="grid grid-cols-1 gap-2"></div>
+        </div>
+    </div>
+
+    <!-- TEACHER FACE ZOOM-IN SHOUT OVERLAY (SHOWN ON QUIZ WRONG ANSWER) -->
+    <div id="teacherZoomOverlay" class="hidden fixed inset-0 z-40 pointer-events-none flex flex-col items-center justify-end pb-14 px-4">
+        <div class="bg-rose-600/95 border-4 border-amber-300 text-white px-6 py-4 rounded-2xl shadow-2xl text-center animate-bounce max-w-lg">
+            <p class="font-jua text-2xl sm:text-4xl tracking-tight drop-shadow">
+                "수업 안 듣고 있었구나!!!!"
+            </p>
+        </div>
+    </div>
+
     <!-- MODAL: GAME OVER RESULT -->
     <div id="resultModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
         <div class="glass-dark-card w-full max-w-md rounded-2xl p-6 text-center shadow-2xl space-y-4">
@@ -367,7 +401,7 @@
     <!-- LAYER 2: ACTIVE GAMEPLAY HUD -->
     <div id="gameplayHUD" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-4">
         <!-- TOP-LEFT SCORE & DANGER LEVEL CARD -->
-        <div class="fixed top-12 sm:top-14 left-4 z-30 pointer-events-none">
+        <div id="hudScoreCardContainer" class="fixed top-12 sm:top-14 left-4 z-30 pointer-events-none">
             <div class="bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 shadow-xl border border-slate-200/80 min-w-[205px] sm:min-w-[225px]">
                 <div id="hudClassSubjectLabel" class="text-[11px] font-bold text-slate-400 mb-0.5">
                     신곡중 수학 시간
@@ -378,14 +412,14 @@
                         위험도 Lv.1
                     </span>
                 </div>
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="hudLevelTrack" class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div id="hudLevelProgress" class="h-full bg-amber-400 rounded-full transition-all duration-150" style="width: 15%"></div>
                 </div>
             </div>
         </div>
 
         <!-- TOP-RIGHT WIDGET -->
-        <div class="fixed top-3 right-4 z-30 flex flex-col items-end gap-2 pointer-events-auto">
+        <div id="hudTopRightWidget" class="fixed top-3 right-4 z-30 flex flex-col items-end gap-2 pointer-events-auto">
             <div class="bg-[#1e233a]/95 border border-slate-700/80 text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 font-bold text-sm sm:text-base">
                 <span>⏱️</span>
                 <span id="topRightTimer">0:00</span>
@@ -415,7 +449,7 @@
         </div>
 
         <!-- Center Top Teacher Status Pill -->
-        <div class="w-full max-w-xl mx-auto pt-24 sm:pt-2 flex justify-center">
+        <div id="hudTeacherStatusWrap" class="w-full max-w-xl mx-auto pt-24 sm:pt-2 flex justify-center">
             <div id="teacherStatePill" class="px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-emerald-500 text-white transition-all">
                 ✍️ 선생님 판서 중 (지금 딴짓!)
             </div>
@@ -425,7 +459,7 @@
         <div id="popupHost" class="relative flex-1 w-full max-w-xl mx-auto"></div>
 
         <!-- Bottom Compact Hotbar & Key Guide Pill -->
-        <div class="w-full max-w-lg mx-auto pb-2 sm:pb-3 pointer-events-auto flex flex-col items-center gap-2">
+        <div id="hudBottomHotbarWrap" class="w-full max-w-lg mx-auto pb-2 sm:pb-3 pointer-events-auto flex flex-col items-center gap-2">
             <div id="holdActionBtn" class="bg-[#1b2038]/90 backdrop-blur-md border border-slate-600/60 px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-[11px] sm:text-xs text-slate-200 cursor-pointer select-none">
                 <span class="bg-indigo-500 text-white font-bold px-2 py-0.5 rounded-md">스페이스바</span>
                 <span class="font-medium">꾹 누르면 몰래 하기</span>
@@ -447,37 +481,43 @@
             <div id="distractionHotbar" class="w-full bg-[#1b2038]/95 backdrop-blur-md border border-indigo-400/40 rounded-2xl p-2 shadow-2xl grid grid-cols-7 gap-1.5">
                 <button type="button" data-mode="ramen" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">1</span>
-                    <span class="absolute -top-2 right-0.5 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">2배</span>
+                    <span class="absolute -top-2 right-0.5 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">350점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">🍜</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">컵라면</span>
                 </button>
                 <button type="button" data-mode="youtube" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">2</span>
+                    <span class="absolute -top-2 right-0.5 bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">150점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">📱</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">유튜브</span>
                 </button>
                 <button type="button" data-mode="makeup" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">3</span>
+                    <span class="absolute -top-2 right-0.5 bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">180점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">💄</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">화장하기</span>
                 </button>
                 <button type="button" data-mode="maratang" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 text-[9px] font-bold text-slate-950 flex items-center justify-center">4</span>
+                    <span class="absolute -top-2 right-0.5 bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">450점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">🍲</span>
                     <span class="text-[10px] font-bold text-amber-200 truncate w-full text-center mt-0.5">마라탕</span>
                 </button>
                 <button type="button" data-mode="dance" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">5</span>
+                    <span class="absolute -top-2 right-0.5 bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">220점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">💃</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">춤추기</span>
                 </button>
                 <button type="button" data-mode="store" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">6</span>
+                    <span class="absolute -top-2 right-0.5 bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">280점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">🏃</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">매점 가기</span>
                 </button>
                 <button type="button" data-mode="airplane" class="mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition">
                     <span class="absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center">7</span>
+                    <span class="absolute -top-2 right-0.5 bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">250점</span>
                     <span class="text-lg sm:text-xl leading-tight mt-1">✈️</span>
                     <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5">비행기</span>
                 </button>
@@ -517,6 +557,14 @@
             teacherPos: new THREE.Vector3(1.15, 0.04, -3.25),
             targetTeacherPos: new THREE.Vector3(1.15, 0.04, -3.25),
             nextOfficeCallTimer: 16.0,
+            nextQuizTimer: 11.0,
+            quizActive: false,
+            teacherZoomEnding: false,
+
+            // Paper Airplane Throw State
+            planeThrowActive: false,
+            planeThrowProgress: 0,
+            planeStartPos: new THREE.Vector3(),
 
             // Camera & Mouse Free-Look
             dioramaOrbitY: 0,
@@ -529,13 +577,13 @@
         };
 
         const MODE_META = {
-            ramen:    { key: '1', label: '컵라면 후루룩!',   sub: '면발 한 젓가락까지', mult: 2.0, smellRate: 8.5, item: 'ramen' },
-            youtube:  { key: '2', label: '몰래 유튜브 시청!', sub: '쇼츠 한 편 끝까지',   mult: 1.2, smellRate: 0.0, item: 'phone' },
-            makeup:   { key: '3', label: '몰래 화장하기!',   sub: '립틴트 바르기까지',   mult: 1.3, smellRate: 1.5, item: 'makeup' },
-            maratang: { key: '4', label: '몰래 마라탕 흡입!', sub: '연근 한 입까지',     mult: 1.8, smellRate: 11.0, item: 'maratang' },
-            dance:    { key: '5', label: '몰래 춤추기!',     sub: '포인트 안무까지',     mult: 1.5, smellRate: 0.0, item: 'none' },
-            store:    { key: '6', label: '매점 간식 먹기!',   sub: '피자빵 한 입까지',   mult: 1.6, smellRate: 5.0, item: 'snack' },
-            airplane: { key: '7', label: '종이비행기 날리기!', sub: '비행기 접기까지',   mult: 1.7, smellRate: 0.0, item: 'plane' }
+            ramen:    { key: '1', label: '컵라면 후루룩!',     sub: '면발 한 젓가락까지', bitePoints: 350, mult: 1.6, smellRate: 8.5,  item: 'ramen' },
+            youtube:  { key: '2', label: '몰래 유튜브 시청!',   sub: '쇼츠 한 편 끝까지',   bitePoints: 150, mult: 1.0, smellRate: 0.0,  item: 'phone' },
+            makeup:   { key: '3', label: '몰래 화장하기!',     sub: '립틴트 바르기까지',   bitePoints: 180, mult: 1.1, smellRate: 1.5,  item: 'makeup' },
+            maratang: { key: '4', label: '몰래 마라탕 흡입!',   sub: '연근 한 입까지',     bitePoints: 450, mult: 2.0, smellRate: 11.5, item: 'maratang' },
+            dance:    { key: '5', label: '몰래 춤추기!',       sub: '포인트 안무까지',     bitePoints: 220, mult: 1.2, smellRate: 0.0,  item: 'none' },
+            store:    { key: '6', label: '매점 간식 먹기!',     sub: '피자빵 한 입까지',   bitePoints: 280, mult: 1.4, smellRate: 5.0,  item: 'snack' },
+            airplane: { key: '7', label: '종이비행기 날리기!', sub: '비행기 접기까지',     bitePoints: 250, mult: 1.3, smellRate: 0.0,  item: 'plane' }
         };
 
         // --- 2. SOUND SYNTH (TONE.JS) ---
@@ -840,14 +888,14 @@
             bctx.fillRect(0, 0, 512, 256);
             bctx.fillStyle = '#f8fafc';
             bctx.font = 'bold 34px sans-serif';
-            bctx.fillText('경우의 수와 확률', 34, 72);
+            bctx.fillText('원의 둘레와 넓이', 34, 72);
             bctx.fillStyle = '#fde047';
             bctx.font = 'bold 20px sans-serif';
-            bctx.fillText('★ 서술형', 385, 70);
+            bctx.fillText('★ 6학년 5단원', 345, 70);
             bctx.fillStyle = '#e2e8f0';
             bctx.font = '22px sans-serif';
-            bctx.fillText('확률 = 일어나는 경우의 수 / 모든 경우의 수', 34, 132);
-            bctx.fillText('P(A) = n(A) / n(S)', 34, 185);
+            bctx.fillText('원주 = (지름) × (원주율)', 34, 132);
+            bctx.fillText('원의 넓이 = (반지름) × (반지름) × (원주율)', 34, 185);
 
             const boardTex = new THREE.CanvasTexture(boardCanvas);
             const boardSurface = new THREE.Mesh(
@@ -1252,51 +1300,37 @@
                 const raw = localStorage.getItem(STORAGE_KEY_SCORES);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) records = parsed;
+                    if (Array.isArray(parsed)) {
+                        // Filter out legacy demo bot records
+                        records = parsed.filter(item => !item.isBot && item.classCode !== 'DEMO');
+                    }
                 }
             } catch (e) {}
-
-            // Seed default Hall of Fame entries once if empty
-            if (records.length === 0) {
-                records = [
-                    { classCode: 'DEMO', classNum: '3반', nickname: '마라탕매니아', score: 1200, playCount: 1, updatedAt: Date.now() - 30000, isBot: true },
-                    { classCode: 'DEMO', classNum: '3반', nickname: '몰래폰장인',   score: 900,  playCount: 1, updatedAt: Date.now() - 20000, isBot: true },
-                    { classCode: 'DEMO', classNum: '2반', nickname: '뒷자리꿀잠',   score: 600,  playCount: 1, updatedAt: Date.now() - 10000, isBot: true }
-                ];
-                try {
-                    localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(records));
-                } catch (e) {}
-            }
             return records;
         }
 
         function recordScore(finalScore) {
-            const code = (gameState.classCode || 'DEMO').trim().toUpperCase();
-            const cNum = (gameState.classNum || '1반').trim();
-            const nick = (gameState.nickname || '익명학생').trim();
-
+            const code = (gameState.classCode || 'FREE').toUpperCase();
+            const cNum = gameState.classNum || '1반';
+            const nick = gameState.nickname || '익명';
             const records = getAllHallOfFameRecords();
 
-            // Find the student's very first record (same classCode + classNum + nickname)
-            const firstIdx = records.findIndex(
-                item => item.classCode === code && item.classNum === cNum && item.nickname === nick && !item.isBot
+            const existingIdx = records.findIndex(
+                item => item.classCode === code && item.classNum === cNum && item.nickname === nick
             );
 
-            if (firstIdx >= 0) {
-                // 2nd+ play: update the existing first record in-place!
-                records[firstIdx].score = finalScore;
-                records[firstIdx].playCount = (records[firstIdx].playCount || 1) + 1;
-                records[firstIdx].updatedAt = Date.now();
+            if (existingIdx !== -1) {
+                records[existingIdx].score = finalScore;
+                records[existingIdx].playCount = (records[existingIdx].playCount || 1) + 1;
+                records[existingIdx].updatedAt = Date.now();
             } else {
-                // 1st play: create initial record
                 records.push({
                     classCode: code,
                     classNum: cNum,
                     nickname: nick,
                     score: finalScore,
                     playCount: 1,
-                    updatedAt: Date.now(),
-                    isBot: false
+                    createdAt: Date.now()
                 });
             }
 
@@ -1304,60 +1338,60 @@
                 localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(records));
             } catch (e) {}
 
-            const classBoard = records
+            const classPeers = records
                 .filter(item => item.classCode === code && item.classNum === cNum)
                 .sort((a, b) => b.score - a.score);
-
-            const rank = Math.max(1, classBoard.findIndex(
-                item => item.classCode === code && item.classNum === cNum && item.nickname === nick
-            ) + 1);
-
-            return { board: classBoard, rank };
+            const rank = Math.max(1, classPeers.findIndex(item => item.nickname === nick) + 1);
+            return { rank };
         }
 
         function setRankingTab(tab) {
             activeRankingTab = tab;
-            const btnAll = document.getElementById('tabRankAll');
-            const btnClass = document.getElementById('tabRankClass');
+            const tabAll = document.getElementById('tabRankAll');
+            const tabClass = document.getElementById('tabRankClass');
             const filterBox = document.getElementById('classFilterBox');
 
             if (tab === 'ALL') {
-                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
-                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
                 filterBox.classList.add('hidden');
             } else {
-                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
-                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
                 filterBox.classList.remove('hidden');
-
-                // Pre-fill inputs with current search or logged-in student's class info
-                const codeInput = document.getElementById('rankFilterCodeInput');
-                const classInput = document.getElementById('rankFilterClassInput');
-                if (!codeInput.value && (searchFilterCode || gameState.classCode)) {
-                    codeInput.value = searchFilterCode || gameState.classCode;
+                if (!searchFilterCode && gameState.classCode) {
+                    searchFilterCode = gameState.classCode;
+                    document.getElementById('rankFilterCodeInput').value = searchFilterCode;
                 }
-                if (!classInput.value && (searchFilterClass || gameState.classNum)) {
-                    classInput.value = searchFilterClass || gameState.classNum;
+                if (!searchFilterClass && gameState.classNum) {
+                    searchFilterClass = gameState.classNum;
+                    document.getElementById('rankFilterClassInput').value = searchFilterClass;
                 }
-                searchFilterCode = codeInput.value.trim().toUpperCase();
-                searchFilterClass = classInput.value.trim();
             }
-
             renderRankingModal();
         }
 
         function renderRankingModal() {
-            const allRecords = getAllHallOfFameRecords();
             const listEl = document.getElementById('rankingList');
             const headerTitle = document.getElementById('rankingHeaderTitle');
             const subTitle = document.getElementById('rankingSubTitle');
-            listEl.innerHTML = '';
-
+            const allRecords = getAllHallOfFameRecords();
             let filtered = [];
+
             if (activeRankingTab === 'ALL') {
                 headerTitle.textContent = '🏆 명예의 전당 · 전체';
                 subTitle.textContent = '모든 학급 학생들의 최고 순위입니다';
                 filtered = [...allRecords].sort((a, b) => b.score - a.score);
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="text-center py-8 text-xs sm:text-sm text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
+                            아직 등록된 기록이 없습니다.<br>
+                            <strong class="text-amber-300">수업 시작</strong>을 눌러 첫 번째 기록을 세워보세요!
+                        </div>
+                    `;
+                    return;
+                }
             } else {
                 const qCode = searchFilterCode.trim().toUpperCase();
                 const qClass = searchFilterClass.trim();
@@ -1421,21 +1455,174 @@
         }
 
         // --- 5. MODAL & NAVIGATION CONTROLLERS ---
-        const modals = {
-            entry: document.getElementById('entryModal'),
-            ranking: document.getElementById('rankingModal'),
-            settings: document.getElementById('settingsModal'),
-            help: document.getElementById('helpModal'),
-            result: document.getElementById('resultModal')
-        };
-
         const layers = {
             title: document.getElementById('titleOverlay'),
             hud: document.getElementById('gameplayHUD')
         };
 
+        const modals = {
+            entry: document.getElementById('entryModal'),
+            ranking: document.getElementById('rankingModal'),
+            settings: document.getElementById('settingsModal'),
+            help: document.getElementById('helpModal'),
+            quiz: document.getElementById('quizModal'),
+            result: document.getElementById('resultModal')
+        };
+
         function closeAllModals() {
-            Object.values(modals).forEach(m => m.classList.add('hidden'));
+            Object.values(modals).forEach(m => {
+                if (m) m.classList.add('hidden');
+            });
+        }
+
+        const QUIZ_BANK = [
+            {
+                q: '(원주율: 3) 지름이 8cm인 원의 둘레(원주)는 몇 cm일까요?',
+                options: ['12cm', '24cm', '48cm', '192cm'],
+                answer: 1
+            },
+            {
+                q: '(원주율: 3.1) 반지름이 5cm인 원의 둘레(원주)는 몇 cm일까요?',
+                options: ['15.5cm', '31cm', '77.5cm', '62cm'],
+                answer: 1
+            },
+            {
+                q: '(원주율: 3) 반지름이 4cm인 원의 넓이는 몇 cm²일까요?',
+                options: ['12cm²', '24cm²', '48cm²', '64cm²'],
+                answer: 2
+            },
+            {
+                q: '(원주율: 3.14) 반지름이 10cm인 원의 넓이는 몇 cm²일까요?',
+                options: ['31.4cm²', '62.8cm²', '314cm²', '628cm²'],
+                answer: 2
+            },
+            {
+                q: '(원주율: 3.1) 원주(원의 둘레)가 62cm인 원의 지름은 몇 cm일까요?',
+                options: ['10cm', '20cm', '30cm', '31cm'],
+                answer: 1
+            },
+            {
+                q: '원주율을 바르게 구하는 식은 무엇일까요?',
+                options: ['(원주) ÷ (지름)', '(지름) ÷ (원주)', '(반지름) × (원주)', '(원주) × (지름)'],
+                answer: 0
+            },
+            {
+                q: '(원주율: 3) 지름이 12cm인 원의 넓이는 몇 cm²일까요?',
+                options: ['36cm²', '72cm²', '108cm²', '432cm²'],
+                answer: 2
+            },
+            {
+                q: '원을 한없이 잘게 잘라 이어 붙이면 어떤 도형에 가까워질까요?',
+                options: ['삼각형', '직사각형', '오각형', '사다리꼴'],
+                answer: 1
+            }
+        ];
+        let currentQuizItem = null;
+
+        function openSurpriseQuiz() {
+            if (!gameState.playing || gameState.quizActive) return;
+            gameState.quizActive = true;
+            gameState.isSneaking = false;
+
+            const studentName = gameState.nickname || '익명';
+            currentQuizItem = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
+
+            document.getElementById('quizTitle').textContent = `"${studentName} 학생, 수업 잘 듣고 있나?"`;
+            document.getElementById('quizQuestion').textContent = currentQuizItem.q;
+
+            const grid = document.getElementById('quizOptionsGrid');
+            grid.innerHTML = '';
+            const numIcons = ['①', '②', '③', '④'];
+
+            currentQuizItem.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-slate-900/90 hover:bg-indigo-600 border border-slate-700 hover:border-amber-300 text-xs sm:text-sm font-bold text-slate-100 transition flex items-center gap-2.5';
+                btn.innerHTML = `<span class="text-amber-300 font-extrabold">${numIcons[idx]}</span><span>${optText}</span>`;
+                btn.addEventListener('click', () => resolveSurpriseQuiz(idx === currentQuizItem.answer));
+                grid.appendChild(btn);
+            });
+
+            modals.quiz.classList.remove('hidden');
+            sfx('warn');
+        }
+
+        function resolveSurpriseQuiz(isCorrect) {
+            if (!gameState.quizActive) return;
+            gameState.quizActive = false;
+            modals.quiz.classList.add('hidden');
+            gameState.nextQuizTimer = 15.0 + Math.random() * 8.0;
+
+            if (isCorrect) {
+                gameState.score += 200;
+                spawnPopup('⭕ 정답! +200점 획득!', 'text-emerald-300');
+                sfx('bite');
+                updateHUD();
+            } else {
+                triggerQuizWrongZoomGameOver();
+            }
+        }
+
+        function triggerQuizWrongZoomGameOver() {
+            gameState.playing = false;
+            gameState.countingDown = false;
+            gameState.isSneaking = false;
+            gameState.teacherZoomEnding = true;
+
+            // Hide all GUI except the score card!
+            document.getElementById('topNavBar').classList.add('hidden');
+            document.getElementById('hudTopRightWidget').classList.add('hidden');
+            document.getElementById('hudTeacherStatusWrap').classList.add('hidden');
+            document.getElementById('hudBottomHotbarWrap').classList.add('hidden');
+            document.getElementById('hudDangerBadge').classList.add('hidden');
+            document.getElementById('hudLevelTrack').classList.add('hidden');
+            document.getElementById('dangerOverlay').classList.remove('hidden');
+            document.getElementById('teacherZoomOverlay').classList.remove('hidden');
+
+            // Make teacher face player and zoom camera straight into teacher's face
+            gameState.teacherPhase = 'LOOKING';
+            gameState.teacherYaw = 0;
+            gameState.targetTeacherYaw = 0;
+            if (visionCone) visionCone.visible = false;
+            if (warningBadgeMesh) warningBadgeMesh.visible = false;
+
+            const tx = teacherGroup ? teacherGroup.position.x : 1.15;
+            const ty = teacherGroup ? teacherGroup.position.y + 1.16 : 1.2;
+            const tz = teacherGroup ? teacherGroup.position.z : -3.25;
+            gameState.targetCamPos.set(tx, ty, tz + 0.82);
+            gameState.targetCamLook.set(tx, ty - 0.02, tz + 0.15);
+
+            sfx('caught');
+
+            setTimeout(() => {
+                gameState.teacherZoomEnding = false;
+                document.getElementById('teacherZoomOverlay').classList.add('hidden');
+                document.getElementById('topNavBar').classList.remove('hidden');
+                document.getElementById('hudTopRightWidget').classList.remove('hidden');
+                document.getElementById('hudTeacherStatusWrap').classList.remove('hidden');
+                document.getElementById('hudBottomHotbarWrap').classList.remove('hidden');
+                document.getElementById('hudDangerBadge').classList.remove('hidden');
+                document.getElementById('hudLevelTrack').classList.remove('hidden');
+                endMatch('QUIZ_WRONG');
+            }, 1900);
+        }
+
+        function launchPaperAirplaneAtTeacher() {
+            if (!gameState.playing || gameState.quizActive) return;
+            if (gameState.teacherPhase === 'SELF_STUDY' || gameState.teacherPhase === 'CALLED_OUT') {
+                spawnPopup('✈️ 선생님이 교실에 안 계신다!', 'text-sky-300');
+                return;
+            }
+            if (gameState.planeThrowActive) return;
+
+            gameState.planeThrowActive = true;
+            gameState.planeThrowProgress = 0;
+            if (flyingPlaneMesh) {
+                flyingPlaneMesh.visible = true;
+                flyingPlaneMesh.position.set(0, 0.25, 0);
+                flyingPlaneMesh.rotation.set(0, 0, 0);
+            }
+            sfx('tick');
         }
 
         function openEntryModal() {
@@ -1485,39 +1672,44 @@
             gameState.teacherPos.set(1.15, 0.04, -3.25);
             gameState.targetTeacherPos.set(1.15, 0.04, -3.25);
             gameState.nextOfficeCallTimer = 15.0 + Math.random() * 6.0;
+            gameState.nextQuizTimer = 9.0 + Math.random() * 5.0;
+            gameState.quizActive = false;
+            gameState.teacherZoomEnding = false;
+            gameState.planeThrowActive = false;
+            gameState.planeThrowProgress = 0;
             gameState.lookYawOffset = 0;
             gameState.lookPitchOffset = 0;
 
+            document.getElementById('topNavBar').classList.remove('hidden');
+            document.getElementById('teacherZoomOverlay').classList.add('hidden');
             if (guestTeacherGroup) guestTeacherGroup.visible = false;
             if (frontDoorPivot) frontDoorPivot.rotation.y = 0;
+            if (flyingPlaneMesh) {
+                flyingPlaneMesh.position.set(0, 0, 0);
+                flyingPlaneMesh.rotation.set(0, 0, 0);
+            }
 
+            // Position 1st-person seated camera at player's desk
+            gameState.targetCamPos.set(PLAYER_SEAT_POS.x, 1.38, PLAYER_SEAT_POS.z + 0.42);
+            gameState.targetCamLook.set(PLAYER_SEAT_POS.x, 1.15, -3.5);
             updateVisibleDeskProp();
-
-            // 1st-Person Seated Camera (0.5x Wide-Angle View)
-            gameState.targetCamPos.set(PLAYER_SEAT_POS.x, 1.38, PLAYER_SEAT_POS.z + 0.62);
-            gameState.targetCamLook.set(0.15, 1.15, -3.5);
-
-            document.getElementById('dangerOverlay').classList.add('hidden');
             updateHUD();
 
+            // 3-Second Countdown Overlay
             const cdOverlay = document.getElementById('countdownOverlay');
-            const cdNum = document.getElementById('countdownNumber');
+            const cdNumEl = document.getElementById('countdownNumber');
             let count = 3;
-
+            cdNumEl.textContent = String(count);
             cdOverlay.classList.remove('hidden');
-            cdNum.textContent = count;
-            cdNum.classList.remove('countdown-num');
-            void cdNum.offsetWidth;
-            cdNum.classList.add('countdown-num');
             sfx('tick');
 
             countdownTimerId = setInterval(() => {
                 count -= 1;
                 if (count > 0) {
-                    cdNum.textContent = count;
-                    cdNum.classList.remove('countdown-num');
-                    void cdNum.offsetWidth;
-                    cdNum.classList.add('countdown-num');
+                    cdNumEl.textContent = String(count);
+                    cdNumEl.classList.remove('countdown-num');
+                    void cdNumEl.offsetWidth;
+                    cdNumEl.classList.add('countdown-num');
                     sfx('tick');
                 } else {
                     clearInterval(countdownTimerId);
@@ -1550,30 +1742,46 @@
             sfx('caught');
             tag.className = 'inline-block px-4 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
             emoji.textContent = '😱';
-            if (reason === 'SMELL') {
+            if (reason === 'QUIZ_WRONG') {
+                tag.textContent = '💢 "수업 안 듣고 있었구나!!!!"';
+                title.textContent = '수업 태도 불량 적발!';
+                desc.textContent = '선생님의 돌발 질문을 틀려서 수업 중 딴짓한 게 들통났습니다.';
+            } else if (reason === 'SMELL') {
                 tag.textContent = '🌶️ 매운 냄새 진동!';
                 title.textContent = '냄새로 딱 걸림!';
                 desc.textContent = '교실에 마라탕·라면 냄새가 가득 차서 들켰습니다. 창문을 열어 환기하세요!';
             } else {
                 tag.textContent = '🚨 선생님께 적발!';
                 title.textContent = '교무실 소환!';
-                desc.textContent = '선생님이 뒤돌아볼 때 딴짓하다가 정면으로 눈이 마주쳤습니다.';
+                desc.textContent = '선생님이 뒤돌아볼 때 딴짓하다가 딱 걸렸습니다.';
             }
 
             document.getElementById('resultScoreText').textContent = `${finalScore.toLocaleString()}점`;
-            document.getElementById('resultRankText').textContent = `[${gameState.classCode || 'DEMO'}] ${gameState.classNum || '우리 반'} ${rank}위 달성!`;
+            document.getElementById('resultRankText').textContent =
+                `[${gameState.classCode || 'DEMO'} · ${gameState.classNum || '1반'}] ${gameState.nickname || '익명'} · 현재 ${rank}위!`;
 
-            layers.hud.classList.add('hidden');
             modals.result.classList.remove('hidden');
+        }
+
+        function getScoreDangerLevel(score) {
+            return Math.min(9, 1 + Math.floor(score / 800));
         }
 
         function updateHUD() {
             const currentScore = Math.floor(gameState.score);
             document.getElementById('hudScore').textContent = currentScore.toLocaleString();
 
-            const dangerLv = Math.min(9, 1 + Math.floor(gameState.elapsedTime / 15));
-            document.getElementById('hudDangerBadge').textContent = `위험도 Lv.${dangerLv}`;
-            const levelPct = (currentScore % 250) / 250 * 100;
+            const dangerLv = getScoreDangerLevel(currentScore);
+            const badgeEl = document.getElementById('hudDangerBadge');
+            badgeEl.textContent = `위험도 Lv.${dangerLv}`;
+            if (dangerLv >= 7) {
+                badgeEl.className = 'bg-rose-100 text-rose-700 text-[11px] font-bold px-2.5 py-1 rounded-full animate-pulse';
+            } else if (dangerLv >= 4) {
+                badgeEl.className = 'bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-full';
+            } else {
+                badgeEl.className = 'bg-indigo-50 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full';
+            }
+            const levelPct = (currentScore % 800) / 800 * 100;
             document.getElementById('hudLevelProgress').style.width = `${Math.max(6, levelPct)}%`;
 
             // Top-Right Elapsed Survival Timer (Endless)
@@ -1615,7 +1823,17 @@
             const nowSec = clock.elapsedTime;
 
             // Animate 3D Diorama Camera
-            if (!gameState.playing && !gameState.countingDown) {
+            if (gameState.teacherZoomEnding) {
+                if (ceilingMesh) ceilingMesh.visible = true;
+                if (Math.abs(camera.fov - 36) > 0.1) {
+                    camera.fov += (36 - camera.fov) * 0.16;
+                    camera.updateProjectionMatrix();
+                }
+                gameState.camPos.lerp(gameState.targetCamPos, 0.16);
+                gameState.camLook.lerp(gameState.targetCamLook, 0.2);
+                camera.position.copy(gameState.camPos);
+                camera.lookAt(gameState.camLook);
+            } else if (!gameState.playing && !gameState.countingDown) {
                 if (ceilingMesh) ceilingMesh.visible = false;
                 if (Math.abs(camera.fov - 42) > 0.1) {
                     camera.fov += (42 - camera.fov) * 0.12;
@@ -1668,26 +1886,84 @@
                     fpLeftArm.position.y = baseLeftY + Math.sin(nowSec * 16) * 0.025;
                     fpRightArm.position.y = baseRightY + Math.cos(nowSec * 18) * 0.035;
                     fpRightArm.rotation.x = Math.sin(nowSec * 18) * 0.18;
-                    if (gameState.mode === 'airplane' && flyingPlaneMesh) {
-                        flyingPlaneMesh.position.y = Math.abs(Math.sin(nowSec * 6)) * 0.45;
-                        flyingPlaneMesh.position.z = -Math.abs(Math.sin(nowSec * 6)) * 1.4;
-                    }
                 } else {
                     fpLeftArm.position.y += (baseLeftY - fpLeftArm.position.y) * 0.2;
                     fpRightArm.position.y += (baseRightY - fpRightArm.position.y) * 0.2;
                     fpRightArm.rotation.x *= 0.8;
-                    if (flyingPlaneMesh) {
-                        flyingPlaneMesh.position.y *= 0.85;
-                        flyingPlaneMesh.position.z *= 0.85;
-                    }
+                }
+            }
+
+            // Paper Airplane Flight Arc -> Hits Teacher's Back Head Corner!
+            if (gameState.planeThrowActive && flyingPlaneMesh && teacherGroup) {
+                gameState.planeThrowProgress += dt * 2.1;
+                const t = Math.min(1, gameState.planeThrowProgress);
+                const startX = PLAYER_SEAT_POS.x + 0.12;
+                const startY = 0.725;
+                const startZ = PLAYER_SEAT_POS.z + 0.08;
+
+                // Target back corner of teacher's head
+                const hitX = teacherGroup.position.x - 0.14;
+                const hitY = teacherGroup.position.y + 1.24;
+                const hitZ = teacherGroup.position.z + 0.16;
+
+                const curX = startX + (hitX - startX) * t;
+                const curY = startY + (hitY - startY) * t + Math.sin(t * Math.PI) * 0.55;
+                const curZ = startZ + (hitZ - startZ) * t;
+
+                flyingPlaneMesh.position.set(curX - startX, curY - startY, curZ - startZ);
+                flyingPlaneMesh.rotation.z = Math.sin(t * Math.PI * 3) * 0.35;
+
+                if (t >= 1) {
+                    gameState.planeThrowActive = false;
+                    flyingPlaneMesh.position.set(0, 0, 0);
+                    flyingPlaneMesh.rotation.set(0, 0, 0);
+                    updateVisibleDeskProp();
+
+                    // Teacher immediately whips around and shouts "누구야!"
+                    gameState.isSneaking = false;
+                    gameState.teacherPhase = 'LOOKING';
+                    gameState.phaseElapsed = 0;
+                    gameState.phaseDuration = 2.6;
+                    gameState.teacherYaw = 0;
+                    gameState.targetTeacherYaw = 0;
+                    visionCone.visible = true;
+                    warningBadgeMesh.visible = true;
+                    document.getElementById('dangerOverlay').classList.remove('hidden');
+
+                    const pill = document.getElementById('teacherStatePill');
+                    pill.textContent = '💢 "누구야!" (종이비행기 직격!)';
+                    pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-amber-300 bg-rose-600 text-white animate-bounce';
+
+                    spawnPopup('✈️ 퍽! 선생님: "누구야!"', 'text-rose-400');
+                    sfx('turn');
                 }
             }
 
             // Teacher State Machine
             if (gameState.playing) {
+                // Pause main danger timers while Surprise Quiz Modal is open (no time limit on quiz)
+                if (gameState.quizActive) {
+                    renderer.render(scene, camera);
+                    return;
+                }
+
                 gameState.elapsedTime += dt;
                 gameState.phaseElapsed += dt;
-                const speedScale = Math.min(1.65, 1 + gameState.elapsedTime / 75);
+
+                // Trigger Surprise Pop Quiz periodically when teacher is writing
+                if (gameState.teacherPhase === 'WRITING' && !gameState.planeThrowActive) {
+                    gameState.nextQuizTimer -= dt;
+                    if (gameState.nextQuizTimer <= 0) {
+                        openSurpriseQuiz();
+                        renderer.render(scene, camera);
+                        return;
+                    }
+                }
+
+                // Danger level scales directly with score: low score = calm teacher, high score = frequent/fast turns!
+                const dangerLv = getScoreDangerLevel(gameState.score);
+                const dangerRatio = (dangerLv - 1) / 8; // 0.0 (Lv.1) -> 1.0 (Lv.9)
+                const speedScale = 0.72 + dangerRatio * 1.45; // Lv.1: 0.72x (slower/safer) -> Lv.9: 2.17x (much faster/riskier)
 
                 // Random Office Call Trigger ("다른 선생님이 교무실로 호출 -> 자습시간 2배")
                 if (gameState.teacherPhase === 'WRITING') {
@@ -1712,29 +1988,27 @@
                     gameState.phaseElapsed = 0;
                     if (gameState.teacherPhase === 'WRITING') {
                         gameState.teacherPhase = 'WARNING';
-                        gameState.phaseDuration = Math.max(0.72, 1.15 / speedScale);
-                        gameState.targetTeacherYaw = Math.PI * 0.62;
+                        gameState.phaseDuration = Math.max(0.45, (1.15 - dangerRatio * 0.45) / speedScale);
                         warningBadgeMesh.visible = true;
-                        document.getElementById('dangerOverlay').classList.remove('hidden');
                         sfx('warn');
                     } else if (gameState.teacherPhase === 'WARNING') {
-                        if (Math.random() < 0.2 && gameState.elapsedTime > 10) {
+                        const fakeoutChance = Math.max(0.08, 0.35 - dangerRatio * 0.25);
+                        if (Math.random() < fakeoutChance) {
                             gameState.teacherPhase = 'WRITING';
-                            gameState.phaseDuration = Math.max(1.8, 3.0 / speedScale);
-                            gameState.targetTeacherYaw = Math.PI;
+                            gameState.phaseDuration = (2.2 + Math.random() * 1.4) / speedScale;
                             warningBadgeMesh.visible = false;
-                            document.getElementById('dangerOverlay').classList.add('hidden');
-                            spawnPopup('😅 휴~ 페인트였다!', 'text-emerald-300');
+                            spawnPopup('😮‍💨 휴~ 안 뒤돌아봤다!', 'text-emerald-300');
                         } else {
                             gameState.teacherPhase = 'LOOKING';
-                            gameState.phaseDuration = 1.65 + Math.random() * 1.15;
+                            gameState.phaseDuration = 1.4 + dangerRatio * 1.2;
                             gameState.targetTeacherYaw = 0;
                             visionCone.visible = true;
+                            document.getElementById('dangerOverlay').classList.remove('hidden');
                             sfx('turn');
                         }
                     } else if (gameState.teacherPhase === 'LOOKING') {
                         gameState.teacherPhase = 'WRITING';
-                        gameState.phaseDuration = Math.max(1.8, (2.4 + Math.random() * 1.6) / speedScale);
+                        gameState.phaseDuration = (2.4 + Math.random() * 1.6) / speedScale;
                         gameState.targetTeacherYaw = Math.PI;
                         visionCone.visible = false;
                         warningBadgeMesh.visible = false;
@@ -1776,8 +2050,8 @@
                     gameState.score += 18 * meta.mult * gameState.combo * selfStudyBonus * dt;
                     gameState.actionProgress += 32 * dt;
 
-                    // Smell rises slower during Self-Study
-                    const smellFactor = (gameState.teacherPhase === 'SELF_STUDY') ? 0.35 : 1.0;
+                    // Smell rises faster as danger level increases, and slower during Self-Study
+                    const smellFactor = (gameState.teacherPhase === 'SELF_STUDY') ? 0.35 : (0.8 + dangerRatio * 0.65);
                     gameState.smellGauge = Math.min(100, gameState.smellGauge + meta.smellRate * smellFactor * dt);
 
                     if (gameState.smellGauge >= 100 && gameState.teacherPhase !== 'SELF_STUDY') {
@@ -1787,7 +2061,7 @@
 
                     if (gameState.actionProgress >= 100) {
                         gameState.actionProgress = 0;
-                        const biteBonus = Math.round(300 * selfStudyBonus);
+                        const biteBonus = Math.round(meta.bitePoints * selfStudyBonus);
                         gameState.score += biteBonus;
                         spawnPopup(`+${biteBonus}점! ${meta.label}`, 'text-amber-300');
                         sfx('bite');
@@ -1880,6 +2154,11 @@
                 }
             });
             updateHUD();
+
+            // Pressing 7 (비행기) launches the paper airplane right at the back corner of the teacher's head!
+            if (modeKey === 'airplane' && gameState.playing) {
+                launchPaperAirplaneAtTeacher();
+            }
         }
 
         document.querySelectorAll('.mode-slot').forEach(btn => {
