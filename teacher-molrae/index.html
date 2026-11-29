@@ -289,14 +289,6 @@
                     <span class="font-bold text-slate-200">🔊 효과음 사운드</span>
                     <button id="settingsSoundBtn" class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-xs font-bold">켜짐</button>
                 </div>
-
-                <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700 flex items-center justify-between">
-                    <div>
-                        <span class="font-bold text-slate-200 block">🏫 학급/닉네임 수정</span>
-                        <span id="settingsProfileSummary" class="text-xs text-slate-400">미설정</span>
-                    </div>
-                    <button id="settingsEditProfileBtn" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">수정</button>
-                </div>
             </div>
         </div>
     </div>
@@ -1273,193 +1265,162 @@
         function updateProfileBadges() {
             const pill = document.getElementById('activeStudentPill');
             const hint = document.getElementById('titleProfileHint');
-            const summary = document.getElementById('settingsProfileSummary');
             const hudSubjectLabel = document.getElementById('hudClassSubjectLabel');
 
             if (gameState.classCode) {
                 pill.textContent = `🏫 ${gameState.classCode} · ${gameState.classNum} ${gameState.nickname}`;
                 pill.classList.remove('hidden');
-                hint.textContent = `출석 완료: [${gameState.classCode}] ${gameState.classNum} ${gameState.nickname}`;
-                summary.textContent = `${gameState.classCode} / ${gameState.classNum} / ${gameState.nickname}`;
+                hint.textContent = `최근 입력: [${gameState.classCode}] ${gameState.classNum} ${gameState.nickname}`;
                 if (hudSubjectLabel) {
                     hudSubjectLabel.textContent = `${gameState.classCode} ${gameState.classNum} 수학 시간`;
                 }
             } else {
                 pill.classList.add('hidden');
                 hint.textContent = '학급코드 · 반 · 닉네임 입력 후 바로 플레이';
-                summary.textContent = '미설정';
                 if (hudSubjectLabel) {
                     hudSubjectLabel.textContent = '신곡중 수학 시간';
                 }
             }
         }
 
-        function getAllHallOfFameRecords() {
-            let records = [];
+        function getScoresList() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_SCORES);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        // Filter out legacy demo bot records
-                        records = parsed.filter(item => !item.isBot && item.classCode !== 'DEMO');
-                    }
-                }
-            } catch (e) {}
-            return records;
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
         }
 
         function recordScore(finalScore) {
-            const code = (gameState.classCode || 'FREE').toUpperCase();
-            const cNum = gameState.classNum || '1반';
-            const nick = gameState.nickname || '익명';
-            const records = getAllHallOfFameRecords();
+            const list = getScoresList();
+            const normCode = (gameState.classCode || '').trim().toUpperCase();
+            const normClass = (gameState.classNum || '').trim();
+            const normNick = (gameState.nickname || '').trim();
 
-            const existingIdx = records.findIndex(
-                item => item.classCode === code && item.classNum === cNum && item.nickname === nick
+            const existingIdx = list.findIndex(item =>
+                (item.classCode || '').trim().toUpperCase() === normCode &&
+                (item.classNum || '').trim() === normClass &&
+                (item.nickname || '').trim() === normNick
             );
 
             if (existingIdx !== -1) {
-                records[existingIdx].score = finalScore;
-                records[existingIdx].playCount = (records[existingIdx].playCount || 1) + 1;
-                records[existingIdx].updatedAt = Date.now();
+                list[existingIdx].score = finalScore;
+                list[existingIdx].plays = (list[existingIdx].plays || 1) + 1;
+                list[existingIdx].updatedAt = Date.now();
             } else {
-                records.push({
-                    classCode: code,
-                    classNum: cNum,
-                    nickname: nick,
+                list.push({
+                    classCode: normCode,
+                    classNum: normClass,
+                    nickname: normNick,
                     score: finalScore,
-                    playCount: 1,
+                    plays: 1,
                     createdAt: Date.now()
                 });
             }
 
             try {
-                localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(records));
+                localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(list));
             } catch (e) {}
 
-            const classPeers = records
-                .filter(item => item.classCode === code && item.classNum === cNum)
+            const sameClass = list
+                .filter(i => (i.classCode || '').toUpperCase() === normCode && i.classNum === normClass)
                 .sort((a, b) => b.score - a.score);
-            const rank = Math.max(1, classPeers.findIndex(item => item.nickname === nick) + 1);
-            return { rank };
+            const rankIdx = sameClass.findIndex(i => i.nickname === normNick);
+            return rankIdx !== -1 ? rankIdx + 1 : 1;
         }
 
         function setRankingTab(tab) {
             activeRankingTab = tab;
-            const tabAll = document.getElementById('tabRankAll');
-            const tabClass = document.getElementById('tabRankClass');
+            const btnAll = document.getElementById('tabRankAll');
+            const btnClass = document.getElementById('tabRankClass');
             const filterBox = document.getElementById('classFilterBox');
 
             if (tab === 'ALL') {
-                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
-                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
                 filterBox.classList.add('hidden');
             } else {
-                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
-                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 shadow transition';
+                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
                 filterBox.classList.remove('hidden');
-                if (!searchFilterCode && gameState.classCode) {
-                    searchFilterCode = gameState.classCode;
-                    document.getElementById('rankFilterCodeInput').value = searchFilterCode;
+
+                const codeInput = document.getElementById('rankFilterCodeInput');
+                const classInput = document.getElementById('rankFilterClassInput');
+                if (!codeInput.value && gameState.classCode) {
+                    codeInput.value = gameState.classCode;
+                    searchFilterCode = gameState.classCode.trim().toUpperCase();
                 }
-                if (!searchFilterClass && gameState.classNum) {
-                    searchFilterClass = gameState.classNum;
-                    document.getElementById('rankFilterClassInput').value = searchFilterClass;
+                if (!classInput.value && gameState.classNum) {
+                    classInput.value = gameState.classNum;
+                    searchFilterClass = gameState.classNum.trim();
                 }
             }
             renderRankingModal();
         }
 
         function renderRankingModal() {
-            const listEl = document.getElementById('rankingList');
-            const headerTitle = document.getElementById('rankingHeaderTitle');
-            const subTitle = document.getElementById('rankingSubTitle');
-            const allRecords = getAllHallOfFameRecords();
+            const container = document.getElementById('rankingList');
+            const titleEl = document.getElementById('rankingHeaderTitle');
+            const subEl = document.getElementById('rankingSubTitle');
+            const allScores = getScoresList();
+
             let filtered = [];
-
             if (activeRankingTab === 'ALL') {
-                headerTitle.textContent = '🏆 명예의 전당 · 전체';
-                subTitle.textContent = '모든 학급 학생들의 최고 순위입니다';
-                filtered = [...allRecords].sort((a, b) => b.score - a.score);
-
-                if (filtered.length === 0) {
-                    listEl.innerHTML = `
-                        <div class="text-center py-8 text-xs sm:text-sm text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
-                            아직 등록된 기록이 없습니다.<br>
-                            <strong class="text-amber-300">수업 시작</strong>을 눌러 첫 번째 기록을 세워보세요!
-                        </div>
-                    `;
-                    return;
-                }
+                titleEl.textContent = '🏆 명예의 전당 (전체)';
+                subEl.textContent = '전체 학교·학급 참여자 최고 기록 순위';
+                filtered = [...allScores];
             } else {
-                const qCode = searchFilterCode.trim().toUpperCase();
-                const qClass = searchFilterClass.trim();
-                headerTitle.textContent = qCode && qClass
-                    ? `🏆 [${qCode}] ${qClass} 명예의 전당`
-                    : '🏆 명예의 전당 · 우리반';
-                subTitle.textContent = '학급코드와 반을 입력하고 조회를 누르세요';
-
-                if (!qCode || !qClass) {
-                    listEl.innerHTML = `
-                        <div class="text-center py-8 text-xs sm:text-sm text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
-                            위 입력칸에 <strong class="text-amber-300">학급코드</strong>와 <strong class="text-amber-300">반</strong>을 적고<br>
-                            <strong class="text-white">[조회]</strong> 버튼을 눌러주세요!
-                        </div>
-                    `;
+                titleEl.textContent = '🏫 우리반 명예의 전당';
+                if (!searchFilterCode || !searchFilterClass) {
+                    subEl.textContent = '학급코드와 반을 입력한 뒤 조회 버튼을 누르세요';
+                    container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">위 입력창에 <strong>학급코드</strong>와 <strong>반</strong>을 적고 <strong>조회</strong>를 눌러주세요.</p>`;
                     return;
                 }
-
-                filtered = allRecords
-                    .filter(item => item.classCode === qCode && item.classNum === qClass)
-                    .sort((a, b) => b.score - a.score);
-
-                if (filtered.length === 0) {
-                    listEl.innerHTML = `
-                        <div class="text-center py-8 text-xs sm:text-sm text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
-                            <strong class="text-amber-300">[${qCode}] ${qClass}</strong>으로 플레이한 학생 기록이 아직 없습니다.
-                        </div>
-                    `;
-                    return;
-                }
+                subEl.textContent = `[${searchFilterCode}] ${searchFilterClass} 학생 기록 내역`;
+                filtered = allScores.filter(item =>
+                    (item.classCode || '').trim().toUpperCase() === searchFilterCode &&
+                    (item.classNum || '').trim() === searchFilterClass
+                );
             }
 
-            filtered.slice(0, 20).forEach((entry, idx) => {
-                const isMe =
-                    entry.classCode === (gameState.classCode || '').toUpperCase() &&
-                    entry.classNum === gameState.classNum &&
-                    entry.nickname === gameState.nickname &&
-                    !entry.isBot;
-                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
-                const playBadge = entry.playCount && entry.playCount > 1
-                    ? `<span class="ml-1.5 text-[10px] bg-slate-700/90 text-slate-300 px-1.5 py-0.5 rounded">${entry.playCount}회차 갱신</span>`
-                    : '';
+            filtered.sort((a, b) => b.score - a.score);
 
-                const row = document.createElement('div');
-                row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm ${
-                    isMe ? 'bg-indigo-900/60 border-indigo-400 text-white' : 'bg-slate-900/80 border-slate-700/80 text-slate-200'
-                }`;
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="font-jua text-base w-8 text-center text-amber-300 shrink-0">${medal}</span>
-                        <div class="truncate">
-                            <span class="font-bold">${entry.nickname}</span>
-                            <span class="text-[11px] text-slate-400 ml-1">[${entry.classCode} · ${entry.classNum}]</span>
-                            ${playBadge}
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">아직 등록된 플레이 기록이 없습니다. 첫 주인공이 되어보세요!</p>`;
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            container.innerHTML = filtered.slice(0, 30).map((item, idx) => {
+                const isMe = (
+                    (item.classCode || '').toUpperCase() === (gameState.classCode || '').toUpperCase() &&
+                    item.classNum === gameState.classNum &&
+                    item.nickname === gameState.nickname
+                );
+                const playCountBadge = item.plays > 1
+                    ? `<span class="ml-1.5 text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">${item.plays}회차 갱신</span>`
+                    : '';
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-900/50 border-indigo-400' : 'bg-slate-900/80 border-slate-700/80'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 text-center font-bold text-sm">${medals[idx] || (idx + 1)}</span>
+                            <div class="truncate">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">
+                                    ${item.nickname}${playCountBadge}
+                                </div>
+                                <div class="text-[10px] text-slate-400">[${item.classCode}] ${item.classNum}</div>
+                            </div>
                         </div>
+                        <span class="font-jua text-base sm:text-lg text-amber-300 ml-2 whitespace-nowrap">${item.score.toLocaleString()}점</span>
                     </div>
-                    <span class="font-jua text-base text-amber-300 shrink-0 ml-2">${entry.score.toLocaleString()}점</span>
                 `;
-                listEl.appendChild(row);
-            });
+            }).join('');
         }
 
-        // --- 5. MODAL & NAVIGATION CONTROLLERS ---
-        const layers = {
-            title: document.getElementById('titleOverlay'),
-            hud: document.getElementById('gameplayHUD')
-        };
-
+        // --- 5. UI MODALS & LAYER CONTROLS ---
         const modals = {
             entry: document.getElementById('entryModal'),
             ranking: document.getElementById('rankingModal'),
@@ -1469,78 +1430,153 @@
             result: document.getElementById('resultModal')
         };
 
+        const layers = {
+            title: document.getElementById('titleOverlay'),
+            hud: document.getElementById('gameplayHUD'),
+            danger: document.getElementById('dangerOverlay'),
+            countdown: document.getElementById('countdownOverlay'),
+            teacherZoom: document.getElementById('teacherZoomOverlay')
+        };
+
         function closeAllModals() {
             Object.values(modals).forEach(m => {
                 if (m) m.classList.add('hidden');
             });
+            gameState.quizActive = false;
         }
 
-        const QUIZ_BANK = [
+        function openEntryModal() {
+            closeAllModals();
+            document.getElementById('classCodeInput').value = gameState.classCode || '';
+            document.getElementById('classNumInput').value = gameState.classNum || '';
+            document.getElementById('nicknameInput').value = gameState.nickname || '';
+            document.getElementById('formError').classList.add('hidden');
+            modals.entry.classList.remove('hidden');
+        }
+
+        // --- 6. GAMEPLAY LOGIC, SURPRISE QUIZ & PAPER AIRPLANE ---
+        const UNIT5_QUIZ_BANK = [
             {
-                q: '(원주율: 3) 지름이 8cm인 원의 둘레(원주)는 몇 cm일까요?',
-                options: ['12cm', '24cm', '48cm', '192cm'],
-                answer: 1
+                q: '지름이 10cm인 원의 원주는 얼마일까요? (원주율: 3.14)',
+                options: ['31.4cm', '15.7cm', '62.8cm', '314cm'],
+                answer: 0
             },
             {
-                q: '(원주율: 3.1) 반지름이 5cm인 원의 둘레(원주)는 몇 cm일까요?',
-                options: ['15.5cm', '31cm', '77.5cm', '62cm'],
-                answer: 1
-            },
-            {
-                q: '(원주율: 3) 반지름이 4cm인 원의 넓이는 몇 cm²일까요?',
+                q: '반지름이 4cm인 원의 넓이는 얼마일까요? (원주율: 3)',
                 options: ['12cm²', '24cm²', '48cm²', '64cm²'],
                 answer: 2
             },
             {
-                q: '(원주율: 3.14) 반지름이 10cm인 원의 넓이는 몇 cm²일까요?',
-                options: ['31.4cm²', '62.8cm²', '314cm²', '628cm²'],
-                answer: 2
-            },
-            {
-                q: '(원주율: 3.1) 원주(원의 둘레)가 62cm인 원의 지름은 몇 cm일까요?',
-                options: ['10cm', '20cm', '30cm', '31cm'],
+                q: '원주가 37.2cm인 원의 지름은 몇 cm일까요? (원주율: 3.1)',
+                options: ['6cm', '12cm', '18cm', '24cm'],
                 answer: 1
             },
             {
-                q: '원주율을 바르게 구하는 식은 무엇일까요?',
-                options: ['(원주) ÷ (지름)', '(지름) ÷ (원주)', '(반지름) × (원주)', '(원주) × (지름)'],
-                answer: 0
+                q: '원주율에 대한 설명으로 옳은 것은 무엇일까요?',
+                options: [
+                    '원의 크기가 커지면 원주율도 커진다.',
+                    '(지름) ÷ (원주)로 구할 수 있다.',
+                    '원의 크기에 관계없이 항상 일정하다.',
+                    '정확히 3으로 나누어떨어진다.'
+                ],
+                answer: 2
             },
             {
-                q: '(원주율: 3) 지름이 12cm인 원의 넓이는 몇 cm²일까요?',
-                options: ['36cm²', '72cm²', '108cm²', '432cm²'],
+                q: '지름이 14cm인 원의 넓이는 얼마일까요? (원주율: 3.1)',
+                options: ['43.4cm²', '86.8cm²', '151.9cm²', '607.6cm²'],
                 answer: 2
+            },
+            {
+                q: '반지름이 5cm인 원의 둘레(원주)는 얼마일까요? (원주율: 3.14)',
+                options: ['15.7cm', '31.4cm', '78.5cm', '25cm'],
+                answer: 1
             },
             {
                 q: '원을 한없이 잘게 잘라 이어 붙이면 어떤 도형에 가까워질까요?',
                 options: ['삼각형', '직사각형', '오각형', '사다리꼴'],
                 answer: 1
+            },
+            {
+                q: '반지름이 6cm인 반원의 둘레는 몇 cm일까요? (원주율: 3)',
+                options: ['18cm', '24cm', '30cm', '36cm'],
+                answer: 2
             }
         ];
-        let currentQuizItem = null;
 
-        function openSurpriseQuiz() {
-            if (!gameState.playing || gameState.quizActive) return;
+        function getScoreDangerLevel(score) {
+            return Math.min(9, 1 + Math.floor(score / 800));
+        }
+
+        function setSneakMode(modeKey) {
+            if (!MODE_META[modeKey]) return;
+            gameState.mode = modeKey;
+            gameState.actionProgress = 0;
+            updateVisibleDeskProp();
+
+            document.querySelectorAll('.mode-slot').forEach(btn => {
+                const isSelected = btn.dataset.mode === modeKey;
+                btn.className = isSelected
+                    ? 'mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 transition'
+                    : 'mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition';
+            });
+
+            const meta = MODE_META[modeKey];
+            document.getElementById('actionProgressLabel').textContent = meta.sub;
+            document.getElementById('actionProgressFill').style.width = '0%';
+
+            if (modeKey === 'airplane' && gameState.playing && !gameState.quizActive && !gameState.teacherZoomEnding) {
+                triggerPaperAirplaneHit();
+            }
+        }
+
+        function spawnFloatingPopup(text, colorClass = 'text-amber-300') {
+            const host = document.getElementById('popupHost');
+            if (!host) return;
+            const el = document.createElement('div');
+            el.className = `float-score absolute left-1/2 top-1/3 font-jua text-xl sm:text-2xl ${colorClass} drop-shadow-lg pointer-events-none whitespace-nowrap`;
+            el.textContent = text;
+            host.appendChild(el);
+            setTimeout(() => el.remove(), 820);
+        }
+
+        function triggerPaperAirplaneHit() {
+            if (gameState.planeThrowActive) return;
+            if (gameState.teacherPhase === 'CALLED_OUT' || gameState.teacherPhase === 'SELF_STUDY') {
+                spawnFloatingPopup('선생님이 교실에 안 계십니다! ✈️', 'text-sky-300');
+                return;
+            }
+            gameState.planeThrowActive = true;
+            gameState.planeThrowProgress = 0;
+            if (flyingPlaneMesh) {
+                flyingPlaneMesh.visible = true;
+                gameState.planeStartPos.copy(flyingPlaneMesh.position);
+            }
+            sfx('tick');
+        }
+
+        function triggerSurpriseQuiz() {
+            if (!gameState.playing || gameState.quizActive || gameState.teacherZoomEnding) return;
             gameState.quizActive = true;
             gameState.isSneaking = false;
 
-            const studentName = gameState.nickname || '익명';
-            currentQuizItem = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
-
-            document.getElementById('quizTitle').textContent = `"${studentName} 학생, 수업 잘 듣고 있나?"`;
-            document.getElementById('quizQuestion').textContent = currentQuizItem.q;
+            const item = UNIT5_QUIZ_BANK[Math.floor(Math.random() * UNIT5_QUIZ_BANK.length)];
+            const studentName = gameState.nickname || '학생';
+            document.getElementById('quizTitle').textContent = `${studentName} 학생, 수업 잘 듣고 있나?`;
+            document.getElementById('quizQuestion').textContent = item.q;
 
             const grid = document.getElementById('quizOptionsGrid');
-            grid.innerHTML = '';
-            const numIcons = ['①', '②', '③', '④'];
+            grid.innerHTML = item.options.map((opt, idx) => `
+                <button type="button" data-idx="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl bg-slate-900/90 hover:bg-indigo-600/80 border border-slate-600 hover:border-amber-300 text-xs sm:text-sm font-bold text-white transition flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 border border-slate-500 flex items-center justify-center text-xs text-amber-300">${idx + 1}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
 
-            currentQuizItem.options.forEach((optText, idx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-slate-900/90 hover:bg-indigo-600 border border-slate-700 hover:border-amber-300 text-xs sm:text-sm font-bold text-slate-100 transition flex items-center gap-2.5';
-                btn.innerHTML = `<span class="text-amber-300 font-extrabold">${numIcons[idx]}</span><span>${optText}</span>`;
-                btn.addEventListener('click', () => resolveSurpriseQuiz(idx === currentQuizItem.answer));
-                grid.appendChild(btn);
+            grid.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = Number(btn.dataset.idx);
+                    resolveSurpriseQuiz(chosen === item.answer);
+                });
             });
 
             modals.quiz.classList.remove('hidden');
@@ -1548,561 +1584,484 @@
         }
 
         function resolveSurpriseQuiz(isCorrect) {
-            if (!gameState.quizActive) return;
-            gameState.quizActive = false;
             modals.quiz.classList.add('hidden');
-            gameState.nextQuizTimer = 15.0 + Math.random() * 8.0;
+            gameState.quizActive = false;
 
             if (isCorrect) {
                 gameState.score += 200;
-                spawnPopup('⭕ 정답! +200점 획득!', 'text-emerald-300');
                 sfx('bite');
+                spawnFloatingPopup('정답! +200점 🎉', 'text-emerald-300');
                 updateHUD();
             } else {
-                triggerQuizWrongZoomGameOver();
+                // Wrong Answer: Hide all GUI except score card, zoom into teacher's face with shout, then Game Over
+                gameState.teacherZoomEnding = true;
+                gameState.isSneaking = false;
+                gameState.teacherPhase = 'LOOKING';
+                gameState.targetTeacherYaw = 0;
+                if (visionCone) visionCone.visible = false;
+                if (warningBadgeMesh) warningBadgeMesh.visible = false;
+
+                document.getElementById('topNavBar').classList.add('hidden');
+                document.getElementById('hudTopRightWidget').classList.add('hidden');
+                document.getElementById('hudTeacherStatusWrap').classList.add('hidden');
+                document.getElementById('hudBottomHotbarWrap').classList.add('hidden');
+                layers.danger.classList.add('hidden');
+                layers.teacherZoom.classList.remove('hidden');
+
+                sfx('caught');
+
+                setTimeout(() => {
+                    layers.teacherZoom.classList.add('hidden');
+                    gameState.teacherZoomEnding = false;
+                    endMatch('QUIZ_FAIL');
+                }, 1850);
             }
         }
 
-        function triggerQuizWrongZoomGameOver() {
-            gameState.playing = false;
-            gameState.countingDown = false;
-            gameState.isSneaking = false;
-            gameState.teacherZoomEnding = true;
-
-            // Hide all GUI except the score card!
-            document.getElementById('topNavBar').classList.add('hidden');
-            document.getElementById('hudTopRightWidget').classList.add('hidden');
-            document.getElementById('hudTeacherStatusWrap').classList.add('hidden');
-            document.getElementById('hudBottomHotbarWrap').classList.add('hidden');
-            document.getElementById('hudDangerBadge').classList.add('hidden');
-            document.getElementById('hudLevelTrack').classList.add('hidden');
-            document.getElementById('dangerOverlay').classList.remove('hidden');
-            document.getElementById('teacherZoomOverlay').classList.remove('hidden');
-
-            // Make teacher face player and zoom camera straight into teacher's face
-            gameState.teacherPhase = 'LOOKING';
-            gameState.teacherYaw = 0;
-            gameState.targetTeacherYaw = 0;
-            if (visionCone) visionCone.visible = false;
-            if (warningBadgeMesh) warningBadgeMesh.visible = false;
-
-            const tx = teacherGroup ? teacherGroup.position.x : 1.15;
-            const ty = teacherGroup ? teacherGroup.position.y + 1.16 : 1.2;
-            const tz = teacherGroup ? teacherGroup.position.z : -3.25;
-            gameState.targetCamPos.set(tx, ty, tz + 0.82);
-            gameState.targetCamLook.set(tx, ty - 0.02, tz + 0.15);
-
-            sfx('caught');
-
-            setTimeout(() => {
-                gameState.teacherZoomEnding = false;
-                document.getElementById('teacherZoomOverlay').classList.add('hidden');
-                document.getElementById('topNavBar').classList.remove('hidden');
-                document.getElementById('hudTopRightWidget').classList.remove('hidden');
-                document.getElementById('hudTeacherStatusWrap').classList.remove('hidden');
-                document.getElementById('hudBottomHotbarWrap').classList.remove('hidden');
-                document.getElementById('hudDangerBadge').classList.remove('hidden');
-                document.getElementById('hudLevelTrack').classList.remove('hidden');
-                endMatch('QUIZ_WRONG');
-            }, 1900);
-        }
-
-        function launchPaperAirplaneAtTeacher() {
-            if (!gameState.playing || gameState.quizActive) return;
-            if (gameState.teacherPhase === 'SELF_STUDY' || gameState.teacherPhase === 'CALLED_OUT') {
-                spawnPopup('✈️ 선생님이 교실에 안 계신다!', 'text-sky-300');
-                return;
-            }
-            if (gameState.planeThrowActive) return;
-
-            gameState.planeThrowActive = true;
-            gameState.planeThrowProgress = 0;
-            if (flyingPlaneMesh) {
-                flyingPlaneMesh.visible = true;
-                flyingPlaneMesh.position.set(0, 0.25, 0);
-                flyingPlaneMesh.rotation.set(0, 0, 0);
-            }
-            sfx('tick');
-        }
-
-        function openEntryModal() {
-            closeAllModals();
-            document.getElementById('classCodeInput').value = gameState.classCode;
-            document.getElementById('classNumInput').value = gameState.classNum;
-            document.getElementById('nicknameInput').value = gameState.nickname;
-            modals.entry.classList.remove('hidden');
-        }
-
-        function spawnPopup(text, colorClass = 'text-amber-300') {
-            const host = document.getElementById('popupHost');
-            const el = document.createElement('div');
-            el.className = `float-score absolute left-1/2 top-1/3 font-jua text-xl sm:text-2xl ${colorClass} drop-shadow-md pointer-events-none whitespace-nowrap`;
-            el.textContent = text;
-            host.appendChild(el);
-            setTimeout(() => el.remove(), 820);
-        }
-
-        // --- 6. GAMEPLAY CORE LOOP & 3-SECOND COUNTDOWN ---
         let countdownTimerId = null;
 
         function startMatch() {
             closeAllModals();
-            if (countdownTimerId) {
-                clearInterval(countdownTimerId);
-                countdownTimerId = null;
-            }
+            if (countdownTimerId) clearInterval(countdownTimerId);
 
-            layers.title.classList.add('hidden');
-            document.getElementById('topRightTitleActions').classList.add('hidden');
-            layers.hud.classList.remove('hidden');
-
+            // Reset Gameplay State
             gameState.playing = false;
             gameState.countingDown = true;
             gameState.score = 0;
             gameState.combo = 1.0;
-            gameState.smellGauge = 0.0;
-            gameState.elapsedTime = 0.0;
-            gameState.actionProgress = 0.0;
+            gameState.smellGauge = 0;
+            gameState.elapsedTime = 0;
+            gameState.actionProgress = 0;
             gameState.isSneaking = false;
             gameState.teacherPhase = 'WRITING';
             gameState.phaseElapsed = 0;
-            gameState.phaseDuration = 2.8;
+            gameState.phaseDuration = 3.0;
             gameState.teacherYaw = Math.PI;
             gameState.targetTeacherYaw = Math.PI;
             gameState.teacherPos.set(1.15, 0.04, -3.25);
             gameState.targetTeacherPos.set(1.15, 0.04, -3.25);
             gameState.nextOfficeCallTimer = 15.0 + Math.random() * 6.0;
-            gameState.nextQuizTimer = 9.0 + Math.random() * 5.0;
+            gameState.nextQuizTimer = 11.0 + Math.random() * 5.0;
             gameState.quizActive = false;
             gameState.teacherZoomEnding = false;
             gameState.planeThrowActive = false;
-            gameState.planeThrowProgress = 0;
             gameState.lookYawOffset = 0;
             gameState.lookPitchOffset = 0;
 
-            document.getElementById('topNavBar').classList.remove('hidden');
-            document.getElementById('teacherZoomOverlay').classList.add('hidden');
+            if (ceilingMesh) ceilingMesh.visible = true;
             if (guestTeacherGroup) guestTeacherGroup.visible = false;
             if (frontDoorPivot) frontDoorPivot.rotation.y = 0;
-            if (flyingPlaneMesh) {
-                flyingPlaneMesh.position.set(0, 0, 0);
-                flyingPlaneMesh.rotation.set(0, 0, 0);
-            }
+            if (visionCone) visionCone.visible = false;
+            if (warningBadgeMesh) warningBadgeMesh.visible = false;
 
-            // Position 1st-person seated camera at player's desk
-            gameState.targetCamPos.set(PLAYER_SEAT_POS.x, 1.38, PLAYER_SEAT_POS.z + 0.42);
-            gameState.targetCamLook.set(PLAYER_SEAT_POS.x, 1.15, -3.5);
-            updateVisibleDeskProp();
+            // Restore all HUD sub-elements in case previous match ended via quiz zoom
+            document.getElementById('topNavBar').classList.remove('hidden');
+            document.getElementById('topRightTitleActions').classList.add('hidden');
+            document.getElementById('hudTopRightWidget').classList.remove('hidden');
+            document.getElementById('hudTeacherStatusWrap').classList.remove('hidden');
+            document.getElementById('hudBottomHotbarWrap').classList.remove('hidden');
+
+            layers.title.classList.add('hidden');
+            layers.danger.classList.add('hidden');
+            layers.teacherZoom.classList.add('hidden');
+            layers.hud.classList.remove('hidden');
+            layers.countdown.classList.remove('hidden');
+
+            setSneakMode(gameState.mode);
             updateHUD();
 
-            // 3-Second Countdown Overlay
-            const cdOverlay = document.getElementById('countdownOverlay');
-            const cdNumEl = document.getElementById('countdownNumber');
+            // 1st-person Wide FOV
+            if (camera) {
+                camera.fov = 82;
+                camera.updateProjectionMatrix();
+            }
+
             let count = 3;
-            cdNumEl.textContent = String(count);
-            cdOverlay.classList.remove('hidden');
+            const numEl = document.getElementById('countdownNumber');
+            numEl.textContent = count;
             sfx('tick');
 
             countdownTimerId = setInterval(() => {
                 count -= 1;
                 if (count > 0) {
-                    cdNumEl.textContent = String(count);
-                    cdNumEl.classList.remove('countdown-num');
-                    void cdNumEl.offsetWidth;
-                    cdNumEl.classList.add('countdown-num');
+                    numEl.classList.remove('countdown-num');
+                    void numEl.offsetWidth;
+                    numEl.classList.add('countdown-num');
+                    numEl.textContent = count;
                     sfx('tick');
                 } else {
                     clearInterval(countdownTimerId);
                     countdownTimerId = null;
-                    cdOverlay.classList.add('hidden');
+                    layers.countdown.classList.add('hidden');
                     gameState.countingDown = false;
                     gameState.playing = true;
-                    sfx('bite');
                 }
-            }, 950);
+            }, 900);
+        }
+
+        function exitToTitle() {
+            if (countdownTimerId) {
+                clearInterval(countdownTimerId);
+                countdownTimerId = null;
+            }
+            closeAllModals();
+            gameState.playing = false;
+            gameState.countingDown = false;
+            gameState.isSneaking = false;
+            gameState.quizActive = false;
+            gameState.teacherZoomEnding = false;
+
+            if (ceilingMesh) ceilingMesh.visible = false;
+            if (visionCone) visionCone.visible = false;
+            if (warningBadgeMesh) warningBadgeMesh.visible = false;
+            if (guestTeacherGroup) guestTeacherGroup.visible = false;
+            if (frontDoorPivot) frontDoorPivot.rotation.y = 0;
+
+            if (camera) {
+                camera.fov = 42;
+                camera.updateProjectionMatrix();
+            }
+
+            document.getElementById('topNavBar').classList.remove('hidden');
+            document.getElementById('topRightTitleActions').classList.remove('hidden');
+            layers.hud.classList.add('hidden');
+            layers.danger.classList.add('hidden');
+            layers.countdown.classList.add('hidden');
+            layers.teacherZoom.classList.add('hidden');
+            layers.title.classList.remove('hidden');
         }
 
         function endMatch(reason) {
             gameState.playing = false;
             gameState.countingDown = false;
             gameState.isSneaking = false;
-            document.getElementById('dangerOverlay').classList.add('hidden');
-
-            gameState.targetCamPos.set(-11.2, 11.8, 13.0);
-            gameState.targetCamLook.set(0, 0.5, 0);
+            gameState.quizActive = false;
+            layers.danger.classList.add('hidden');
 
             const finalScore = Math.floor(gameState.score);
-            const { rank } = recordScore(finalScore);
+            const rank = recordScore(finalScore);
 
-            const tag = document.getElementById('resultTag');
-            const emoji = document.getElementById('resultEmoji');
-            const title = document.getElementById('resultTitle');
-            const desc = document.getElementById('resultDesc');
+            const tagEl = document.getElementById('resultTag');
+            const emojiEl = document.getElementById('resultEmoji');
+            const titleEl = document.getElementById('resultTitle');
+            const descEl = document.getElementById('resultDesc');
 
-            sfx('caught');
-            tag.className = 'inline-block px-4 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-            emoji.textContent = '😱';
-            if (reason === 'QUIZ_WRONG') {
-                tag.textContent = '💢 "수업 안 듣고 있었구나!!!!"';
-                title.textContent = '수업 태도 불량 적발!';
-                desc.textContent = '선생님의 돌발 질문을 틀려서 수업 중 딴짓한 게 들통났습니다.';
-            } else if (reason === 'SMELL') {
-                tag.textContent = '🌶️ 매운 냄새 진동!';
-                title.textContent = '냄새로 딱 걸림!';
-                desc.textContent = '교실에 마라탕·라면 냄새가 가득 차서 들켰습니다. 창문을 열어 환기하세요!';
+            if (reason === 'SMELL') {
+                tagEl.textContent = '🌶️ 매운 냄새 진동 적발!';
+                emojiEl.textContent = '🥵';
+                titleEl.textContent = '교실에 마라 냄새가 진동!';
+                descEl.textContent = '창문을 열지 않아 매운 음식 냄새를 선생님께 들켰습니다.';
+            } else if (reason === 'QUIZ_FAIL') {
+                tagEl.textContent = '📝 돌발 질문 오답 적발!';
+                emojiEl.textContent = '💥';
+                titleEl.textContent = '"수업 안 듣고 있었구나!!!!"';
+                descEl.textContent = '선생님의 원의 둘레와 넓이 질문을 틀려 교무실로 소환됩니다.';
             } else {
-                tag.textContent = '🚨 선생님께 적발!';
-                title.textContent = '교무실 소환!';
-                desc.textContent = '선생님이 뒤돌아볼 때 딴짓하다가 딱 걸렸습니다.';
+                tagEl.textContent = '🚨 선생님께 현장 적발!';
+                emojiEl.textContent = '😱';
+                titleEl.textContent = '교무실 소환!';
+                descEl.textContent = '선생님이 뒤돌아볼 때 딴짓하다가 딱 걸렸습니다.';
             }
 
             document.getElementById('resultScoreText').textContent = `${finalScore.toLocaleString()}점`;
-            document.getElementById('resultRankText').textContent =
-                `[${gameState.classCode || 'DEMO'} · ${gameState.classNum || '1반'}] ${gameState.nickname || '익명'} · 현재 ${rank}위!`;
+            document.getElementById('resultRankText').textContent = `[${gameState.classCode}] ${gameState.classNum} ${rank}위 기록!`;
 
+            document.getElementById('topNavBar').classList.remove('hidden');
+            document.getElementById('topRightTitleActions').classList.remove('hidden');
+            layers.hud.classList.add('hidden');
             modals.result.classList.remove('hidden');
         }
 
-        function getScoreDangerLevel(score) {
-            return Math.min(9, 1 + Math.floor(score / 800));
-        }
-
         function updateHUD() {
-            const currentScore = Math.floor(gameState.score);
-            document.getElementById('hudScore').textContent = currentScore.toLocaleString();
+            const scoreInt = Math.floor(gameState.score);
+            document.getElementById('hudScore').textContent = scoreInt.toLocaleString();
 
-            const dangerLv = getScoreDangerLevel(currentScore);
-            const badgeEl = document.getElementById('hudDangerBadge');
-            badgeEl.textContent = `위험도 Lv.${dangerLv}`;
+            const dangerLv = getScoreDangerLevel(scoreInt);
+            const badge = document.getElementById('hudDangerBadge');
+            badge.textContent = `위험도 Lv.${dangerLv}`;
             if (dangerLv >= 7) {
-                badgeEl.className = 'bg-rose-100 text-rose-700 text-[11px] font-bold px-2.5 py-1 rounded-full animate-pulse';
+                badge.className = 'bg-rose-100 text-rose-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full';
             } else if (dangerLv >= 4) {
-                badgeEl.className = 'bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-full';
+                badge.className = 'bg-amber-100 text-amber-700 text-[11px] font-extrabold px-2.5 py-1 rounded-full';
             } else {
-                badgeEl.className = 'bg-indigo-50 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full';
+                badge.className = 'bg-indigo-50 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full';
             }
-            const levelPct = (currentScore % 800) / 800 * 100;
-            document.getElementById('hudLevelProgress').style.width = `${Math.max(6, levelPct)}%`;
 
-            // Top-Right Elapsed Survival Timer (Endless)
-            const totalSec = Math.floor(gameState.elapsedTime);
-            const mins = Math.floor(totalSec / 60);
-            const secs = String(totalSec % 60).padStart(2, '0');
-            document.getElementById('topRightTimer').textContent = `${mins}:${secs}`;
+            const progressInLevel = ((scoreInt % 800) / 800) * 100;
+            document.getElementById('hudLevelProgress').style.width = `${Math.max(6, progressInLevel)}%`;
 
-            // Top-Right Smell Gauge
+            const mins = Math.floor(gameState.elapsedTime / 60);
+            const secs = Math.floor(gameState.elapsedTime % 60);
+            document.getElementById('topRightTimer').textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
             document.getElementById('smellGaugeFill').style.width = `${Math.min(100, gameState.smellGauge)}%`;
-
-            // Bottom Action Progress Bar
-            const meta = MODE_META[gameState.mode] || MODE_META.maratang;
-            document.getElementById('actionProgressLabel').textContent = meta.sub;
             document.getElementById('actionProgressFill').style.width = `${Math.min(100, gameState.actionProgress)}%`;
 
             const pill = document.getElementById('teacherStatePill');
-            if (gameState.teacherPhase === 'WRITING') {
+            if (gameState.teacherPhase === 'SELF_STUDY') {
+                pill.textContent = '🎉 자습 시간! 선생님 부재중 (점수 2배!)';
+                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-amber-300 bg-indigo-600 text-amber-200 transition-all';
+            } else if (gameState.teacherPhase === 'CALLED_OUT') {
+                pill.textContent = '🚪 다른 선생님이 교무실로 호출 중...';
+                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-sky-600 text-white transition-all';
+            } else if (gameState.teacherPhase === 'WARNING') {
+                pill.textContent = '⁉️ 흠... 뒤돌아보려 합니다! 손 떼세요!';
+                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-amber-200 bg-amber-500 text-slate-950 transition-all';
+            } else if (gameState.teacherPhase === 'LOOKING') {
+                pill.textContent = '👀 선생님 감시 중! 절대 움직이지 마세요!';
+                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-rose-200 bg-rose-600 text-white transition-all';
+            } else {
                 pill.textContent = '✍️ 선생님 판서 중 (지금 딴짓!)';
                 pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-emerald-500 text-white transition-all';
-            } else if (gameState.teacherPhase === 'WARNING') {
-                pill.textContent = '⁉️ 어?! 뒤돌아보려 한다! 정지!';
-                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-amber-500 text-slate-950 animate-bounce';
-            } else if (gameState.teacherPhase === 'LOOKING') {
-                pill.textContent = '👁️ 감시 중! 절대 움직이지 마세요!';
-                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-rose-600 text-white';
-            } else if (gameState.teacherPhase === 'CALLED_OUT') {
-                pill.textContent = '🚪 다른 선생님 호출! 앞문으로 나가는 중...';
-                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-white/25 bg-sky-500 text-white';
-            } else if (gameState.teacherPhase === 'SELF_STUDY') {
-                pill.textContent = '🎉 자습 시간! 선생님 부재중 (점수 2배!)';
-                pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-amber-300 bg-indigo-600 text-amber-200 animate-pulse';
             }
+        }
+
+        function updateTeacherAndGameplay(dt) {
+            if (!gameState.playing || gameState.quizActive || gameState.teacherZoomEnding) return;
+
+            gameState.elapsedTime += dt;
+            const dangerLv = getScoreDangerLevel(gameState.score);
+            const speedFactor = 1 + (dangerLv - 1) * 0.12;
+
+            // Random Guest Teacher Call ("교무실 잠깐 오세요" -> Self-Study 2x)
+            if (gameState.teacherPhase === 'WRITING') {
+                gameState.nextOfficeCallTimer -= dt;
+                if (gameState.nextOfficeCallTimer <= 0) {
+                    gameState.teacherPhase = 'CALLED_OUT';
+                    gameState.phaseElapsed = 0;
+                    gameState.phaseDuration = 2.0;
+                    gameState.targetTeacherPos.set(4.8, 0.04, -3.45);
+                    gameState.targetTeacherYaw = Math.PI / 2;
+                    if (guestTeacherGroup) guestTeacherGroup.visible = true;
+                    if (frontDoorPivot) frontDoorPivot.rotation.y = -Math.PI / 2.2;
+                    sfx('office');
+                    spawnFloatingPopup('👨‍🏫 "선생님, 교무실 잠깐 오세요!"', 'text-sky-300');
+                }
+
+                // Random Unit 5 Pop Quiz
+                gameState.nextQuizTimer -= dt;
+                if (gameState.nextQuizTimer <= 0) {
+                    gameState.nextQuizTimer = 17.0 + Math.random() * 8.0;
+                    triggerSurpriseQuiz();
+                    return;
+                }
+            }
+
+            // Teacher AI State Machine
+            gameState.phaseElapsed += dt;
+            if (gameState.phaseElapsed >= gameState.phaseDuration) {
+                gameState.phaseElapsed = 0;
+
+                if (gameState.teacherPhase === 'WRITING') {
+                    gameState.teacherPhase = 'WARNING';
+                    gameState.phaseDuration = Math.max(0.45, 1.05 - (dangerLv - 1) * 0.07);
+                    if (warningBadgeMesh) warningBadgeMesh.visible = true;
+                    layers.danger.classList.remove('hidden');
+                    sfx('warn');
+                } else if (gameState.teacherPhase === 'WARNING') {
+                    // Occasional fake-out at low danger levels
+                    const fakeChance = Math.max(0.05, 0.32 - (dangerLv - 1) * 0.035);
+                    if (Math.random() < fakeChance) {
+                        gameState.teacherPhase = 'WRITING';
+                        gameState.phaseDuration = Math.max(1.5, 3.0 / speedFactor);
+                        if (warningBadgeMesh) warningBadgeMesh.visible = false;
+                        layers.danger.classList.add('hidden');
+                        spawnFloatingPopup('휴~ 페인트였다! 😅', 'text-emerald-300');
+                    } else {
+                        gameState.teacherPhase = 'LOOKING';
+                        gameState.phaseDuration = Math.min(3.2, 1.5 + (dangerLv - 1) * 0.16);
+                        gameState.targetTeacherYaw = 0;
+                        if (warningBadgeMesh) warningBadgeMesh.visible = false;
+                        if (visionCone) visionCone.visible = true;
+                        sfx('turn');
+                    }
+                } else if (gameState.teacherPhase === 'LOOKING') {
+                    gameState.teacherPhase = 'WRITING';
+                    gameState.phaseDuration = Math.max(1.4, (3.2 - (dangerLv - 1) * 0.18));
+                    gameState.targetTeacherYaw = Math.PI;
+                    if (visionCone) visionCone.visible = false;
+                    layers.danger.classList.add('hidden');
+                } else if (gameState.teacherPhase === 'CALLED_OUT') {
+                    gameState.teacherPhase = 'SELF_STUDY';
+                    gameState.phaseDuration = 7.5;
+                    if (teacherGroup) teacherGroup.visible = false;
+                    if (guestTeacherGroup) guestTeacherGroup.visible = false;
+                    if (frontDoorPivot) frontDoorPivot.rotation.y = 0;
+                    spawnFloatingPopup('🎉 자습 시간 시작! 모든 점수 2배!', 'text-amber-300');
+                } else if (gameState.teacherPhase === 'SELF_STUDY') {
+                    gameState.teacherPhase = 'WRITING';
+                    gameState.phaseDuration = Math.max(1.6, 2.8 / speedFactor);
+                    gameState.teacherPos.set(1.15, 0.04, -3.25);
+                    gameState.targetTeacherPos.set(1.15, 0.04, -3.25);
+                    gameState.targetTeacherYaw = Math.PI;
+                    if (teacherGroup) {
+                        teacherGroup.position.copy(gameState.teacherPos);
+                        teacherGroup.visible = true;
+                    }
+                    gameState.nextOfficeCallTimer = 18.0 + Math.random() * 8.0;
+                    spawnFloatingPopup('선생님이 교실로 복귀했습니다!', 'text-slate-200');
+                }
+            }
+
+            // Paper Airplane Flight Animation
+            if (gameState.planeThrowActive && flyingPlaneMesh && teacherGroup) {
+                gameState.planeThrowProgress += dt * 1.9;
+                const t = Math.min(1, gameState.planeThrowProgress);
+                const headTarget = new THREE.Vector3(
+                    teacherGroup.position.x + 0.18,
+                    teacherGroup.position.y + 1.24,
+                    teacherGroup.position.z
+                );
+                flyingPlaneMesh.position.lerpVectors(gameState.planeStartPos, headTarget, t);
+                flyingPlaneMesh.position.y += Math.sin(t * Math.PI) * 0.65;
+                flyingPlaneMesh.rotation.z += dt * 12;
+
+                if (t >= 1) {
+                    gameState.planeThrowActive = false;
+                    flyingPlaneMesh.rotation.z = 0;
+                    updateVisibleDeskProp();
+
+                    if (teacherGroup.visible) {
+                        gameState.teacherPhase = 'LOOKING';
+                        gameState.phaseElapsed = 0;
+                        gameState.phaseDuration = 2.4;
+                        gameState.targetTeacherYaw = 0;
+                        if (warningBadgeMesh) warningBadgeMesh.visible = false;
+                        if (visionCone) visionCone.visible = true;
+                        layers.danger.classList.remove('hidden');
+                        sfx('turn');
+                        spawnFloatingPopup('👨‍🏫 "누구야!" (뒷머리 명중!)', 'text-rose-300');
+                    }
+                }
+            }
+
+            // Check Caught Condition while Teacher is Looking
+            if (gameState.teacherPhase === 'LOOKING' && gameState.isSneaking) {
+                sfx('caught');
+                endMatch('LOOKING');
+                return;
+            }
+
+            // Sneaking Action Progress & Smell Accumulation
+            const meta = MODE_META[gameState.mode];
+            if (gameState.isSneaking && gameState.teacherPhase !== 'LOOKING') {
+                gameState.actionProgress += dt * 68;
+                const smellScale = 1 + (dangerLv - 1) * 0.08;
+                gameState.smellGauge = Math.min(100, gameState.smellGauge + meta.smellRate * smellScale * dt);
+
+                if (gameState.smellGauge >= 100) {
+                    sfx('caught');
+                    endMatch('SMELL');
+                    return;
+                }
+
+                if (gameState.actionProgress >= 100) {
+                    gameState.actionProgress = 0;
+                    const mult = gameState.teacherPhase === 'SELF_STUDY' ? 2 : 1;
+                    const gained = meta.bitePoints * mult;
+                    gameState.score += gained;
+                    sfx('bite');
+                    spawnFloatingPopup(
+                        mult === 2 ? `자습 2배! +${gained}점 🔥` : `+${gained}점! 😋`,
+                        mult === 2 ? 'text-amber-300' : 'text-emerald-300'
+                    );
+                }
+            } else {
+                // Natural slow smell dissipation
+                gameState.smellGauge = Math.max(0, gameState.smellGauge - 2.2 * dt);
+            }
+
+            updateHUD();
         }
 
         function animateLoop() {
             requestAnimationFrame(animateLoop);
-            const dt = Math.min(clock.getDelta(), 0.1);
-            const nowSec = clock.elapsedTime;
+            const dt = Math.min(0.05, clock.getDelta());
+            const now = performance.now() * 0.001;
 
-            // Animate 3D Diorama Camera
-            if (gameState.teacherZoomEnding) {
-                if (ceilingMesh) ceilingMesh.visible = true;
-                if (Math.abs(camera.fov - 36) > 0.1) {
-                    camera.fov += (36 - camera.fov) * 0.16;
-                    camera.updateProjectionMatrix();
-                }
-                gameState.camPos.lerp(gameState.targetCamPos, 0.16);
-                gameState.camLook.lerp(gameState.targetCamLook, 0.2);
-                camera.position.copy(gameState.camPos);
-                camera.lookAt(gameState.camLook);
-            } else if (!gameState.playing && !gameState.countingDown) {
-                if (ceilingMesh) ceilingMesh.visible = false;
-                if (Math.abs(camera.fov - 42) > 0.1) {
-                    camera.fov += (42 - camera.fov) * 0.12;
-                    camera.updateProjectionMatrix();
-                }
-                gameState.dioramaOrbitY += dt * 0.14;
-                const radius = 17.2;
-                const baseAngle = -0.72 + Math.sin(gameState.dioramaOrbitY) * 0.35;
-                gameState.targetCamPos.set(
-                    Math.sin(baseAngle) * radius,
-                    11.8,
-                    Math.cos(baseAngle) * radius
-                );
-                gameState.targetCamLook.set(0, 0.5, 0);
-                gameState.camPos.lerp(gameState.targetCamPos, 0.08);
-                gameState.camLook.lerp(gameState.targetCamLook, 0.08);
-                camera.position.copy(gameState.camPos);
-                camera.lookAt(gameState.camLook);
-            } else {
-                if (ceilingMesh) ceilingMesh.visible = true;
-                if (Math.abs(camera.fov - 82) > 0.1) {
-                    camera.fov += (82 - camera.fov) * 0.12;
-                    camera.updateProjectionMatrix();
-                }
-                gameState.camPos.lerp(gameState.targetCamPos, 0.12);
-                camera.position.copy(gameState.camPos);
+            updateTeacherAndGameplay(dt);
 
-                // Mouse Free-Look in 1st-Person Classroom
-                const lookDist = 6.0;
-                const yaw = gameState.lookYawOffset;
-                const pitch = gameState.lookPitchOffset;
-                const lx = gameState.camPos.x - Math.sin(yaw) * lookDist;
-                const ly = gameState.camPos.y - 0.25 + Math.sin(pitch) * 3.5;
-                const lz = gameState.camPos.z - Math.cos(yaw) * lookDist;
-                gameState.targetCamLook.set(lx, ly, lz);
-                gameState.camLook.lerp(gameState.targetCamLook, 0.22);
-                camera.lookAt(gameState.camLook);
+            // Teacher Smooth Rotation & Position
+            if (teacherGroup) {
+                gameState.teacherYaw += (gameState.targetTeacherYaw - gameState.teacherYaw) * Math.min(1, dt * 12);
+                teacherGroup.rotation.y = gameState.teacherYaw;
+                teacherGroup.position.lerp(gameState.targetTeacherPos, Math.min(1, dt * 4));
+
+                if (teacherRightArm) {
+                    if (gameState.teacherPhase === 'WRITING') {
+                        teacherRightArm.rotation.x = -2.2 + Math.sin(now * 16) * 0.28;
+                        teacherRightArm.rotation.z = Math.cos(now * 11) * 0.18;
+                    } else {
+                        teacherRightArm.rotation.x += (0 - teacherRightArm.rotation.x) * Math.min(1, dt * 10);
+                        teacherRightArm.rotation.z += (0 - teacherRightArm.rotation.z) * Math.min(1, dt * 10);
+                    }
+                }
             }
 
-            // Subtle Student Breathing
-            studentGroups.forEach(st => {
-                st.mesh.position.y = st.baseY + Math.sin(nowSec * 2.2 + st.phase) * 0.015;
+            // Classmates Subtle Idle Bobbing
+            studentGroups.forEach(s => {
+                s.mesh.position.y = s.baseY + Math.sin(now * 2.5 + s.phase) * 0.015;
             });
 
-            // 1st-Person Arms Animation when Sneaking
-            if (fpLeftArm && fpRightArm && playerSeatGroup) {
-                const baseLeftY = 0.82;
-                const baseRightY = 0.82;
+            // 1st-Person Hands Sneak Animation
+            if (fpLeftArm && fpRightArm) {
                 if (gameState.isSneaking && gameState.playing) {
-                    fpLeftArm.position.y = baseLeftY + Math.sin(nowSec * 16) * 0.025;
-                    fpRightArm.position.y = baseRightY + Math.cos(nowSec * 18) * 0.035;
-                    fpRightArm.rotation.x = Math.sin(nowSec * 18) * 0.18;
+                    const bob = Math.sin(now * 22) * 0.045;
+                    fpRightArm.position.y = 0.85 + bob;
+                    fpRightArm.rotation.x = 0.25 + Math.sin(now * 22) * 0.2;
+                    fpLeftArm.position.y = 0.82 - bob * 0.4;
                 } else {
-                    fpLeftArm.position.y += (baseLeftY - fpLeftArm.position.y) * 0.2;
-                    fpRightArm.position.y += (baseRightY - fpRightArm.position.y) * 0.2;
-                    fpRightArm.rotation.x *= 0.8;
+                    fpRightArm.position.y += (0.82 - fpRightArm.position.y) * Math.min(1, dt * 12);
+                    fpRightArm.rotation.x += (0 - fpRightArm.rotation.x) * Math.min(1, dt * 12);
+                    fpLeftArm.position.y += (0.82 - fpLeftArm.position.y) * Math.min(1, dt * 12);
                 }
             }
 
-            // Paper Airplane Flight Arc -> Hits Teacher's Back Head Corner!
-            if (gameState.planeThrowActive && flyingPlaneMesh && teacherGroup) {
-                gameState.planeThrowProgress += dt * 2.1;
-                const t = Math.min(1, gameState.planeThrowProgress);
-                const startX = PLAYER_SEAT_POS.x + 0.12;
-                const startY = 0.725;
-                const startZ = PLAYER_SEAT_POS.z + 0.08;
+            // Camera Positioning
+            if (camera) {
+                if (gameState.teacherZoomEnding && teacherGroup) {
+                    const facePos = new THREE.Vector3(
+                        teacherGroup.position.x,
+                        teacherGroup.position.y + 1.18,
+                        teacherGroup.position.z + 0.72
+                    );
+                    const faceLook = new THREE.Vector3(
+                        teacherGroup.position.x,
+                        teacherGroup.position.y + 1.14,
+                        teacherGroup.position.z
+                    );
+                    camera.position.lerp(facePos, Math.min(1, dt * 9));
+                    camera.lookAt(faceLook);
+                } else if (gameState.playing || gameState.countingDown) {
+                    const seatCam = new THREE.Vector3(PLAYER_SEAT_POS.x, 1.34, PLAYER_SEAT_POS.z + 0.48);
+                    camera.position.lerp(seatCam, Math.min(1, dt * 10));
 
-                // Target back corner of teacher's head
-                const hitX = teacherGroup.position.x - 0.14;
-                const hitY = teacherGroup.position.y + 1.24;
-                const hitZ = teacherGroup.position.z + 0.16;
-
-                const curX = startX + (hitX - startX) * t;
-                const curY = startY + (hitY - startY) * t + Math.sin(t * Math.PI) * 0.55;
-                const curZ = startZ + (hitZ - startZ) * t;
-
-                flyingPlaneMesh.position.set(curX - startX, curY - startY, curZ - startZ);
-                flyingPlaneMesh.rotation.z = Math.sin(t * Math.PI * 3) * 0.35;
-
-                if (t >= 1) {
-                    gameState.planeThrowActive = false;
-                    flyingPlaneMesh.position.set(0, 0, 0);
-                    flyingPlaneMesh.rotation.set(0, 0, 0);
-                    updateVisibleDeskProp();
-
-                    // Teacher immediately whips around and shouts "누구야!"
-                    gameState.isSneaking = false;
-                    gameState.teacherPhase = 'LOOKING';
-                    gameState.phaseElapsed = 0;
-                    gameState.phaseDuration = 2.6;
-                    gameState.teacherYaw = 0;
-                    gameState.targetTeacherYaw = 0;
-                    visionCone.visible = true;
-                    warningBadgeMesh.visible = true;
-                    document.getElementById('dangerOverlay').classList.remove('hidden');
-
-                    const pill = document.getElementById('teacherStatePill');
-                    pill.textContent = '💢 "누구야!" (종이비행기 직격!)';
-                    pill.className = 'px-5 py-2 rounded-full font-jua text-sm sm:text-base shadow-xl border border-amber-300 bg-rose-600 text-white animate-bounce';
-
-                    spawnPopup('✈️ 퍽! 선생님: "누구야!"', 'text-rose-400');
-                    sfx('turn');
-                }
-            }
-
-            // Teacher State Machine
-            if (gameState.playing) {
-                // Pause main danger timers while Surprise Quiz Modal is open (no time limit on quiz)
-                if (gameState.quizActive) {
-                    renderer.render(scene, camera);
-                    return;
-                }
-
-                gameState.elapsedTime += dt;
-                gameState.phaseElapsed += dt;
-
-                // Trigger Surprise Pop Quiz periodically when teacher is writing
-                if (gameState.teacherPhase === 'WRITING' && !gameState.planeThrowActive) {
-                    gameState.nextQuizTimer -= dt;
-                    if (gameState.nextQuizTimer <= 0) {
-                        openSurpriseQuiz();
-                        renderer.render(scene, camera);
-                        return;
-                    }
-                }
-
-                // Danger level scales directly with score: low score = calm teacher, high score = frequent/fast turns!
-                const dangerLv = getScoreDangerLevel(gameState.score);
-                const dangerRatio = (dangerLv - 1) / 8; // 0.0 (Lv.1) -> 1.0 (Lv.9)
-                const speedScale = 0.72 + dangerRatio * 1.45; // Lv.1: 0.72x (slower/safer) -> Lv.9: 2.17x (much faster/riskier)
-
-                // Random Office Call Trigger ("다른 선생님이 교무실로 호출 -> 자습시간 2배")
-                if (gameState.teacherPhase === 'WRITING') {
-                    gameState.nextOfficeCallTimer -= dt;
-                    if (gameState.nextOfficeCallTimer <= 0) {
-                        gameState.teacherPhase = 'CALLED_OUT';
-                        gameState.phaseElapsed = 0;
-                        gameState.phaseDuration = 2.0;
-                        gameState.targetTeacherYaw = Math.PI / 2;
-                        gameState.targetTeacherPos.set(4.1, 0.04, -3.45);
-                        if (guestTeacherGroup) guestTeacherGroup.visible = true;
-                        if (frontDoorPivot) frontDoorPivot.rotation.y = 1.25;
-                        visionCone.visible = false;
-                        warningBadgeMesh.visible = false;
-                        document.getElementById('dangerOverlay').classList.add('hidden');
-                        spawnPopup('🚪 "선생님, 교무실 잠깐 오세요!"', 'text-sky-300');
-                        sfx('office');
-                    }
-                }
-
-                if (gameState.phaseElapsed >= gameState.phaseDuration) {
-                    gameState.phaseElapsed = 0;
-                    if (gameState.teacherPhase === 'WRITING') {
-                        gameState.teacherPhase = 'WARNING';
-                        gameState.phaseDuration = Math.max(0.45, (1.15 - dangerRatio * 0.45) / speedScale);
-                        warningBadgeMesh.visible = true;
-                        sfx('warn');
-                    } else if (gameState.teacherPhase === 'WARNING') {
-                        const fakeoutChance = Math.max(0.08, 0.35 - dangerRatio * 0.25);
-                        if (Math.random() < fakeoutChance) {
-                            gameState.teacherPhase = 'WRITING';
-                            gameState.phaseDuration = (2.2 + Math.random() * 1.4) / speedScale;
-                            warningBadgeMesh.visible = false;
-                            spawnPopup('😮‍💨 휴~ 안 뒤돌아봤다!', 'text-emerald-300');
-                        } else {
-                            gameState.teacherPhase = 'LOOKING';
-                            gameState.phaseDuration = 1.4 + dangerRatio * 1.2;
-                            gameState.targetTeacherYaw = 0;
-                            visionCone.visible = true;
-                            document.getElementById('dangerOverlay').classList.remove('hidden');
-                            sfx('turn');
-                        }
-                    } else if (gameState.teacherPhase === 'LOOKING') {
-                        gameState.teacherPhase = 'WRITING';
-                        gameState.phaseDuration = (2.4 + Math.random() * 1.6) / speedScale;
-                        gameState.targetTeacherYaw = Math.PI;
-                        visionCone.visible = false;
-                        warningBadgeMesh.visible = false;
-                        document.getElementById('dangerOverlay').classList.add('hidden');
-                    } else if (gameState.teacherPhase === 'CALLED_OUT') {
-                        // Teacher walks out the front door -> Self-Study 2x Mode!
-                        gameState.teacherPhase = 'SELF_STUDY';
-                        gameState.phaseDuration = 8.5;
-                        teacherGroup.visible = false;
-                        if (guestTeacherGroup) guestTeacherGroup.visible = false;
-                        if (frontDoorPivot) frontDoorPivot.rotation.y = 0;
-                        spawnPopup('🎉 자습 시간! 점수 2배 찬스!', 'text-amber-300');
-                    } else if (gameState.teacherPhase === 'SELF_STUDY') {
-                        // Teacher returns to chalkboard
-                        gameState.teacherPhase = 'WRITING';
-                        gameState.phaseDuration = 2.6;
-                        teacherGroup.visible = true;
-                        gameState.teacherPos.set(3.8, 0.04, -3.35);
-                        gameState.targetTeacherPos.set(1.15, 0.04, -3.25);
-                        gameState.targetTeacherYaw = Math.PI;
-                        gameState.nextOfficeCallTimer = 18.0 + Math.random() * 8.0;
-                        spawnPopup('👨‍🏫 선생님이 교실로 복귀했습니다!', 'text-slate-200');
-                    }
-                }
-
-                // Natural Smell Dissipation
-                const meta = MODE_META[gameState.mode] || MODE_META.maratang;
-                gameState.smellGauge = Math.max(0, gameState.smellGauge - 3.2 * dt);
-
-                if (gameState.isSneaking) {
-                    if (gameState.teacherPhase === 'LOOKING') {
-                        endMatch('CAUGHT');
-                        return;
-                    }
-                    const selfStudyBonus = (gameState.teacherPhase === 'SELF_STUDY') ? 2.0 : 1.0;
-                    gameState.combo = Math.min(2.5, gameState.combo + 0.14 * dt);
-
-                    // Balanced Pacing (Not too fast)
-                    gameState.score += 18 * meta.mult * gameState.combo * selfStudyBonus * dt;
-                    gameState.actionProgress += 32 * dt;
-
-                    // Smell rises faster as danger level increases, and slower during Self-Study
-                    const smellFactor = (gameState.teacherPhase === 'SELF_STUDY') ? 0.35 : (0.8 + dangerRatio * 0.65);
-                    gameState.smellGauge = Math.min(100, gameState.smellGauge + meta.smellRate * smellFactor * dt);
-
-                    if (gameState.smellGauge >= 100 && gameState.teacherPhase !== 'SELF_STUDY') {
-                        endMatch('SMELL');
-                        return;
-                    }
-
-                    if (gameState.actionProgress >= 100) {
-                        gameState.actionProgress = 0;
-                        const biteBonus = Math.round(meta.bitePoints * selfStudyBonus);
-                        gameState.score += biteBonus;
-                        spawnPopup(`+${biteBonus}점! ${meta.label}`, 'text-amber-300');
-                        sfx('bite');
-                    }
+                    const baseLook = new THREE.Vector3(
+                        PLAYER_SEAT_POS.x - Math.sin(gameState.lookYawOffset) * 4.5,
+                        1.18 + gameState.lookPitchOffset * 2.6,
+                        PLAYER_SEAT_POS.z - Math.cos(gameState.lookYawOffset) * 4.5
+                    );
+                    camera.lookAt(baseLook);
                 } else {
-                    gameState.combo = 1.0;
-                }
-
-                updateHUD();
-            } else {
-                gameState.teacherYaw = Math.PI;
-                if (visionCone) visionCone.visible = false;
-                if (warningBadgeMesh) warningBadgeMesh.visible = false;
-            }
-
-            // Smooth Teacher Position, Rotation & Chalkboard Writing Motion
-            if (teacherGroup) {
-                teacherGroup.position.lerp(gameState.targetTeacherPos, 0.08);
-                gameState.teacherYaw += (gameState.targetTeacherYaw - gameState.teacherYaw) * 0.22;
-                teacherGroup.rotation.y = gameState.teacherYaw;
-
-                if (gameState.teacherPhase === 'WRITING' || !gameState.playing) {
-                    teacherRightArm.rotation.x = Math.PI * 0.72 + Math.sin(nowSec * 9) * 0.16;
-                    teacherRightArm.rotation.z = Math.cos(nowSec * 7) * 0.15;
-                } else {
-                    teacherRightArm.rotation.x *= 0.8;
-                    teacherRightArm.rotation.z *= 0.8;
+                    // Title Screen Isometric Diorama Gentle Orbit
+                    gameState.dioramaOrbitY += dt * 0.14;
+                    const radius = 14.8;
+                    const camX = Math.sin(gameState.dioramaOrbitY - 0.65) * radius;
+                    const camZ = Math.cos(gameState.dioramaOrbitY - 0.65) * radius;
+                    camera.position.lerp(new THREE.Vector3(camX, 11.4, camZ), Math.min(1, dt * 4));
+                    camera.lookAt(0, 0.75, 0);
                 }
             }
 
-            renderer.render(scene, camera);
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
         }
 
         // --- 7. EVENT LISTENERS ---
         document.getElementById('btnStartClass').addEventListener('click', () => {
             initAudio();
-            if (!gameState.classCode || !gameState.classNum || !gameState.nickname) {
-                openEntryModal();
-            } else {
-                startMatch();
-            }
+            openEntryModal();
         });
 
         document.getElementById('btnQuickProfile').addEventListener('click', () => {
@@ -2114,128 +2073,39 @@
 
         document.getElementById('entryForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            initAudio();
             const code = document.getElementById('classCodeInput').value.trim().toUpperCase();
-            const cNum = document.getElementById('classNumInput').value.trim();
+            const cls = document.getElementById('classNumInput').value.trim();
             const nick = document.getElementById('nicknameInput').value.trim();
+            const errEl = document.getElementById('formError');
 
-            if (!code || !cNum || !nick) {
-                document.getElementById('formError').classList.remove('hidden');
+            if (!code || !cls || !nick) {
+                errEl.classList.remove('hidden');
                 return;
             }
-            document.getElementById('formError').classList.add('hidden');
-
+            errEl.classList.add('hidden');
             gameState.classCode = code;
-            gameState.classNum = cNum;
+            gameState.classNum = cls;
             gameState.nickname = nick;
             saveProfile();
             startMatch();
         });
 
-        // Hotbar Mode Switching (Keys 1-7 & Click)
-        function selectDistractionMode(modeKey) {
-            if (!MODE_META[modeKey]) return;
-            gameState.mode = modeKey;
-            gameState.actionProgress = 0;
-            updateVisibleDeskProp();
-
-            document.querySelectorAll('.mode-slot').forEach(btn => {
-                const active = btn.dataset.mode === modeKey;
-                const badge = btn.querySelector('span:first-child');
-                const label = btn.querySelector('span:last-child');
-                if (active) {
-                    btn.className = 'mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 transition';
-                    if (badge) badge.className = 'absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 text-[9px] font-bold text-slate-950 flex items-center justify-center';
-                    if (label) label.className = 'text-[10px] font-bold text-amber-200 truncate w-full text-center mt-0.5';
-                } else {
-                    btn.className = 'mode-slot relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-700/80 bg-[#252c4a] hover:border-amber-300 transition';
-                    if (badge) badge.className = 'absolute top-1 left-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 text-[9px] font-bold text-slate-200 flex items-center justify-center';
-                    if (label) label.className = 'text-[10px] font-bold text-slate-200 truncate w-full text-center mt-0.5';
-                }
-            });
-            updateHUD();
-
-            // Pressing 7 (비행기) launches the paper airplane right at the back corner of the teacher's head!
-            if (modeKey === 'airplane' && gameState.playing) {
-                launchPaperAirplaneAtTeacher();
-            }
-        }
-
-        document.querySelectorAll('.mode-slot').forEach(btn => {
-            btn.addEventListener('click', () => {
-                initAudio();
-                selectDistractionMode(btn.dataset.mode);
-                sfx('tick');
-            });
-        });
-
-        // Top-Right "나가기" Button
-        document.getElementById('btnExitMatch').addEventListener('click', () => {
-            if (countdownTimerId) {
-                clearInterval(countdownTimerId);
-                countdownTimerId = null;
-            }
-            closeAllModals();
-            layers.hud.classList.add('hidden');
-            layers.title.classList.remove('hidden');
-            document.getElementById('topRightTitleActions').classList.remove('hidden');
-            document.getElementById('dangerOverlay').classList.add('hidden');
-            document.getElementById('countdownOverlay').classList.add('hidden');
-            gameState.playing = false;
-            gameState.countingDown = false;
-            gameState.isSneaking = false;
-            gameState.targetCamPos.set(-11.2, 11.8, 13.0);
-            gameState.targetCamLook.set(0, 0.5, 0);
-        });
-
-        // Top-Right Mute Button
-        document.getElementById('btnTopRightMute').addEventListener('click', () => {
-            initAudio();
-            syncSoundButtons(!gameState.soundOn);
-        });
-
-        // Top-Right "창문 열기" Button
-        document.getElementById('btnOpenWindow').addEventListener('click', () => {
-            if (!gameState.playing) return;
-            initAudio();
-            if (gameState.teacherPhase === 'LOOKING') {
-                endMatch('CAUGHT');
-                return;
-            }
-            gameState.smellGauge = Math.max(0, gameState.smellGauge - 42);
-            spawnPopup('🌬️ 창문 환기! 냄새 감소', 'text-sky-300');
-            sfx('tick');
-            updateHUD();
-        });
-
-        // Ranking Modal (Hall of Fame)
+        // Ranking (Hall of Fame) Modal
         document.getElementById('btnOpenRanking').addEventListener('click', () => {
-            initAudio();
             closeAllModals();
             setRankingTab('ALL');
             modals.ranking.classList.remove('hidden');
         });
-        document.getElementById('tabRankAll').addEventListener('click', () => {
-            initAudio();
-            setRankingTab('ALL');
-            sfx('tick');
-        });
-        document.getElementById('tabRankClass').addEventListener('click', () => {
-            initAudio();
-            setRankingTab('CLASS');
-            sfx('tick');
-        });
+        document.getElementById('closeRankingBtn').addEventListener('click', closeAllModals);
+        document.getElementById('tabRankAll').addEventListener('click', () => setRankingTab('ALL'));
+        document.getElementById('tabRankClass').addEventListener('click', () => setRankingTab('CLASS'));
         document.getElementById('btnSearchClassRank').addEventListener('click', () => {
-            initAudio();
             searchFilterCode = document.getElementById('rankFilterCodeInput').value.trim().toUpperCase();
             searchFilterClass = document.getElementById('rankFilterClassInput').value.trim();
             renderRankingModal();
-            sfx('tick');
         });
-        document.getElementById('closeRankingBtn').addEventListener('click', closeAllModals);
         document.getElementById('rankingPlayBtn').addEventListener('click', () => {
-            if (!gameState.classCode) openEntryModal();
-            else startMatch();
+            openEntryModal();
         });
 
         // Settings Modal
@@ -2258,7 +2128,6 @@
             modals.settings.classList.remove('hidden');
         });
         document.getElementById('closeSettingsBtn').addEventListener('click', closeAllModals);
-        document.getElementById('settingsEditProfileBtn').addEventListener('click', openEntryModal);
 
         // Help Modal
         document.getElementById('btnOpenHelp').addEventListener('click', () => {
@@ -2268,65 +2137,79 @@
         document.getElementById('closeHelpBtn').addEventListener('click', closeAllModals);
         document.getElementById('closeHelpConfirmBtn').addEventListener('click', closeAllModals);
 
-        // Result Modal Actions
-        document.getElementById('btnRetry').addEventListener('click', startMatch);
-        document.getElementById('btnBackTitle').addEventListener('click', () => {
-            closeAllModals();
-            layers.hud.classList.add('hidden');
-            layers.title.classList.remove('hidden');
-            document.getElementById('topRightTitleActions').classList.remove('hidden');
-            gameState.playing = false;
-            gameState.countingDown = false;
-            gameState.targetCamPos.set(-11.2, 11.8, 13.0);
-            gameState.targetCamLook.set(0, 0.5, 0);
+        // Result Modal Buttons
+        document.getElementById('btnRetry').addEventListener('click', () => {
+            initAudio();
+            startMatch();
         });
+        document.getElementById('btnBackTitle').addEventListener('click', exitToTitle);
 
-        // Sneak Hold Controls (Touch + Mouse + Spacebar + Keys 1~7)
-        const holdBtn = document.getElementById('holdActionBtn');
-        function setSneaking(active) {
-            if (!gameState.playing) {
-                gameState.isSneaking = false;
+        // Top-Right Gameplay Controls
+        document.getElementById('btnExitMatch').addEventListener('click', exitToTitle);
+        document.getElementById('btnTopRightMute').addEventListener('click', () => {
+            initAudio();
+            syncSoundButtons(!gameState.soundOn);
+        });
+        document.getElementById('btnOpenWindow').addEventListener('click', () => {
+            if (!gameState.playing || gameState.quizActive || gameState.teacherZoomEnding) return;
+            if (gameState.teacherPhase === 'LOOKING') {
+                sfx('caught');
+                endMatch('LOOKING');
                 return;
             }
-            gameState.isSneaking = active;
-        }
+            gameState.smellGauge = Math.max(0, gameState.smellGauge - 42);
+            sfx('tick');
+            spawnFloatingPopup('🪟 창문 열어 환기 완료! (-냄새)', 'text-sky-300');
+            updateHUD();
+        });
 
+        // Hotbar Slots & Hold Action Controls
+        document.querySelectorAll('.mode-slot').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setSneakMode(btn.dataset.mode);
+            });
+        });
+
+        const holdBtn = document.getElementById('holdActionBtn');
         holdBtn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            initAudio();
-            setSneaking(true);
+            if (gameState.playing && !gameState.quizActive) gameState.isSneaking = true;
         });
-        window.addEventListener('pointerup', () => setSneaking(false));
-        window.addEventListener('pointercancel', () => setSneaking(false));
-
-        const KEY_TO_MODE = {
-            '1': 'ramen',
-            '2': 'youtube',
-            '3': 'makeup',
-            '4': 'maratang',
-            '5': 'dance',
-            '6': 'store',
-            '7': 'airplane'
-        };
+        window.addEventListener('pointerup', () => {
+            gameState.isSneaking = false;
+        });
 
         window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && gameState.playing) {
-                e.preventDefault();
-                if (!e.repeat) {
-                    initAudio();
-                    setSneaking(true);
+            if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+            if (e.code === 'Space') {
+                if (gameState.playing && !gameState.quizActive) {
+                    e.preventDefault();
+                    gameState.isSneaking = true;
                 }
-            } else if (KEY_TO_MODE[e.key] && gameState.playing) {
-                initAudio();
-                selectDistractionMode(KEY_TO_MODE[e.key]);
-                sfx('tick');
+            } else if (gameState.playing && !gameState.quizActive) {
+                const keyMap = {
+                    '1': 'ramen',
+                    '2': 'youtube',
+                    '3': 'makeup',
+                    '4': 'maratang',
+                    '5': 'dance',
+                    '6': 'store',
+                    '7': 'airplane'
+                };
+                if (keyMap[e.key]) {
+                    setSneakMode(keyMap[e.key]);
+                }
             }
         });
+
         window.addEventListener('keyup', (e) => {
-            if (e.code === 'Space') setSneaking(false);
+            if (e.code === 'Space') {
+                gameState.isSneaking = false;
+            }
         });
 
-        // Boot on Window Load
+        // --- 8. BOOTSTRAP ON WINDOW LOAD ---
         window.onload = function () {
             loadProfile();
             init3DDiorama();
