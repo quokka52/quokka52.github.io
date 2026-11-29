@@ -637,12 +637,12 @@
         };
 
         const MODE_META = {
-            ramen:    { key: '1', label: '컵라면 후루룩!',     sub: '면발 한 젓가락까지', bitePoints: 350, mult: 1.6, smellRate: 8.5,  item: 'ramen' },
+            ramen:    { key: '1', label: '컵라면 후루룩!',     sub: '면발 한 젓가락까지', bitePoints: 350, mult: 1.6, smellRate: 4.5,  item: 'ramen' },
             youtube:  { key: '2', label: '몰래 유튜브 시청!',   sub: '쇼츠 한 편 끝까지',   bitePoints: 150, mult: 1.0, smellRate: 0.0,  item: 'phone' },
-            makeup:   { key: '3', label: '몰래 화장하기!',     sub: '립틴트 바르기까지',   bitePoints: 180, mult: 1.1, smellRate: 1.5,  item: 'makeup' },
-            maratang: { key: '4', label: '몰래 마라탕 흡입!',   sub: '연근 한 입까지',     bitePoints: 450, mult: 2.0, smellRate: 11.5, item: 'maratang' },
+            makeup:   { key: '3', label: '몰래 화장하기!',     sub: '립틴트 바르기까지',   bitePoints: 180, mult: 1.1, smellRate: 0.8,  item: 'makeup' },
+            maratang: { key: '4', label: '몰래 마라탕 흡입!',   sub: '연근 한 입까지',     bitePoints: 450, mult: 2.0, smellRate: 6.2,  item: 'maratang' },
             dance:    { key: '5', label: '몰래 춤추기!',       sub: '포인트 안무까지',     bitePoints: 220, mult: 1.2, smellRate: 0.0,  item: 'none' },
-            store:    { key: '6', label: '매점 간식 먹기!',     sub: '피자빵 한 입까지',   bitePoints: 280, mult: 1.4, smellRate: 5.0,  item: 'snack' },
+            store:    { key: '6', label: '매점 간식 먹기!',     sub: '피자빵 한 입까지',   bitePoints: 280, mult: 1.4, smellRate: 2.6,  item: 'snack' },
             airplane: { key: '7', label: '종이비행기 날리기!', sub: '비행기 접기까지',     bitePoints: 250, mult: 1.3, smellRate: 0.0,  item: 'plane' }
         };
 
@@ -2085,7 +2085,7 @@
             const meta = MODE_META[gameState.mode];
             if (gameState.isSneaking && gameState.teacherPhase !== 'LOOKING') {
                 gameState.actionProgress += dt * 68;
-                const smellScale = 1 + (dangerLv - 1) * 0.08;
+                const smellScale = 1 + (dangerLv - 1) * 0.04;
                 gameState.smellGauge = Math.min(100, gameState.smellGauge + meta.smellRate * smellScale * dt);
 
                 if (gameState.smellGauge >= 100) {
@@ -2107,7 +2107,7 @@
                 }
             } else {
                 // Natural slow smell dissipation
-                gameState.smellGauge = Math.max(0, gameState.smellGauge - 2.2 * dt);
+                gameState.smellGauge = Math.max(0, gameState.smellGauge - 4.5 * dt);
             }
 
             updateHUD();
@@ -2348,9 +2348,9 @@
                 endMatch('LOOKING');
                 return;
             }
-            gameState.smellGauge = Math.max(0, gameState.smellGauge - 42);
+            gameState.smellGauge = 0;
             sfx('tick');
-            spawnFloatingPopup('🪟 창문 열어 환기 완료! (-냄새)', 'text-sky-300');
+            spawnFloatingPopup('🪟 창문 열어 냄새 싹 제거 완료! (0%)', 'text-sky-300');
             updateHUD();
         });
 
