@@ -182,9 +182,49 @@
                 <button id="btnQuickProfile" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-white px-2.5 py-1 rounded text-[11px] font-bold transition">
                     학급 입력
                 </button>
+                <button id="btnOpenDevModal" class="bg-slate-900/90 hover:bg-rose-900/80 border border-slate-600 hover:border-rose-400 text-slate-300 hover:text-rose-200 px-2.5 py-1 rounded text-[11px] font-bold transition">
+                    🛠️ 개발자
+                </button>
             </div>
         </div>
     </main>
+
+    <!-- MODAL: DEVELOPER LOGIN -->
+    <div id="devLoginModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
+        <div class="glass-dark-card w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-4 border border-rose-500/40">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold text-rose-400 uppercase">ADMIN ACCESS</span>
+                    <h2 class="font-jua text-2xl text-white">🛠️ 개발자 모드 로그인</h2>
+                </div>
+                <button id="closeDevModalBtn" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+            </div>
+
+            <form id="devLoginForm" class="space-y-3">
+                <div>
+                    <label for="devIdInput" class="block text-xs font-bold text-slate-300 mb-1">아이디</label>
+                    <input type="text" id="devIdInput" required autocomplete="off" placeholder="개발자 아이디 입력"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-rose-400 outline-none font-bold text-white placeholder-slate-500">
+                </div>
+                <div>
+                    <label for="devPwInput" class="block text-xs font-bold text-slate-300 mb-1">비밀번호</label>
+                    <input type="password" id="devPwInput" required placeholder="비밀번호 입력"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-rose-400 outline-none font-bold text-white placeholder-slate-500">
+                </div>
+                <p id="devLoginError" class="hidden text-xs font-bold text-rose-400 text-center">
+                    아이디 또는 비밀번호가 일치하지 않습니다!
+                </p>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="menu-btn-primary flex-1 py-2.5 font-jua text-base text-white">
+                        로그인
+                    </button>
+                    <button type="button" id="btnDevLogout" class="hidden menu-btn-dark px-4 py-2.5 font-jua text-base text-rose-300">
+                        로그아웃
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL: NO-LOGIN STUDENT INFO ENTRY -->
     <div id="entryModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
@@ -242,7 +282,21 @@
                     <h2 id="rankingHeaderTitle" class="font-jua text-2xl text-amber-300">🏆 명예의 전당</h2>
                     <p id="rankingSubTitle" class="text-xs text-slate-400">전체 학생 및 우리 반 기록을 확인하세요</p>
                 </div>
-                <button id="closeRankingBtn" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btnDevResetRanking" class="hidden bg-rose-600/90 hover:bg-rose-500 active:scale-95 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow transition">
+                        🗑️ 초기화
+                    </button>
+                    <button id="closeRankingBtn" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+                </div>
+            </div>
+
+            <!-- Inline Reset Confirmation Bar (No native confirm()) -->
+            <div id="devResetConfirmBar" class="hidden bg-rose-950/90 border border-rose-500/60 p-3 rounded-xl flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-rose-200">정말 모든 기록을 초기화할까요?</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btnConfirmDevReset" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold">확인</button>
+                    <button type="button" id="btnCancelDevReset" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1 rounded-lg text-xs font-bold">취소</button>
+                </div>
             </div>
 
             <!-- Hall of Fame Tabs: 전체 / 우리반 -->
@@ -1231,24 +1285,45 @@
         // --- 4. STORAGE & CLASSROOM RANKING (HALL OF FAME) ---
         const STORAGE_KEY_PROFILE = 'dowazo_sneak_profile_v2';
         const STORAGE_KEY_SCORES = 'dowazo_sneak_scores_v3';
+        const DEV_CREDENTIALS = { id: 'hukleverydev', pw: 'devdevdev11' };
+        let isDevLoggedIn = false;
         let activeRankingTab = 'ALL'; // 'ALL' | 'CLASS'
         let searchFilterCode = '';
         let searchFilterClass = '';
 
+        function updateProfileBadge() {
+            const pill = document.getElementById('activeStudentPill');
+            const subjectLabel = document.getElementById('hudClassSubjectLabel');
+            const hintEl = document.getElementById('titleProfileHint');
+            if (gameState.classCode && gameState.classNum && gameState.nickname) {
+                if (pill) {
+                    pill.textContent = `🏫 [${gameState.classCode}] ${gameState.classNum} · ${gameState.nickname}`;
+                    pill.classList.remove('hidden');
+                }
+                if (subjectLabel) {
+                    subjectLabel.textContent = `${gameState.classCode} ${gameState.classNum} 수학 시간`;
+                }
+                if (hintEl) {
+                    hintEl.textContent = `현재 등록: [${gameState.classCode}] ${gameState.classNum} ${gameState.nickname}`;
+                }
+            } else {
+                if (pill) pill.classList.add('hidden');
+                if (subjectLabel) subjectLabel.textContent = '신곡중 수학 시간';
+            }
+        }
+
         function loadProfile() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
-                if (!raw) return false;
-                const data = JSON.parse(raw);
-                if (data.classCode && data.classNum && data.nickname) {
-                    gameState.classCode = data.classCode;
-                    gameState.classNum = data.classNum;
-                    gameState.nickname = data.nickname;
-                    updateProfileBadges();
-                    return true;
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    gameState.classCode = (parsed.classCode || '').trim().toUpperCase();
+                    gameState.classNum = (parsed.classNum || '').trim();
+                    gameState.nickname = (parsed.nickname || '').trim();
                 }
             } catch (e) {}
-            return false;
+            updateProfileBadge();
+            updateDevModeUI();
         }
 
         function saveProfile() {
@@ -1259,65 +1334,43 @@
                     nickname: gameState.nickname
                 }));
             } catch (e) {}
-            updateProfileBadges();
-        }
-
-        function updateProfileBadges() {
-            const pill = document.getElementById('activeStudentPill');
-            const hint = document.getElementById('titleProfileHint');
-            const hudSubjectLabel = document.getElementById('hudClassSubjectLabel');
-
-            if (gameState.classCode) {
-                pill.textContent = `🏫 ${gameState.classCode} · ${gameState.classNum} ${gameState.nickname}`;
-                pill.classList.remove('hidden');
-                hint.textContent = `최근 입력: [${gameState.classCode}] ${gameState.classNum} ${gameState.nickname}`;
-                if (hudSubjectLabel) {
-                    hudSubjectLabel.textContent = `${gameState.classCode} ${gameState.classNum} 수학 시간`;
-                }
-            } else {
-                pill.classList.add('hidden');
-                hint.textContent = '학급코드 · 반 · 닉네임 입력 후 바로 플레이';
-                if (hudSubjectLabel) {
-                    hudSubjectLabel.textContent = '신곡중 수학 시간';
-                }
-            }
+            updateProfileBadge();
         }
 
         function getScoresList() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_SCORES);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
+                const parsed = raw ? JSON.parse(raw) : [];
                 return Array.isArray(parsed) ? parsed : [];
             } catch (e) {
                 return [];
             }
         }
 
-        function recordScore(finalScore) {
+        function recordScore(newScore) {
             const list = getScoresList();
-            const normCode = (gameState.classCode || '').trim().toUpperCase();
-            const normClass = (gameState.classNum || '').trim();
-            const normNick = (gameState.nickname || '').trim();
+            const code = (gameState.classCode || 'FREE').trim().toUpperCase();
+            const cls = (gameState.classNum || '자유반').trim();
+            const nick = (gameState.nickname || '익명학생').trim();
 
             const existingIdx = list.findIndex(item =>
-                (item.classCode || '').trim().toUpperCase() === normCode &&
-                (item.classNum || '').trim() === normClass &&
-                (item.nickname || '').trim() === normNick
+                (item.classCode || '').trim().toUpperCase() === code &&
+                (item.classNum || '').trim() === cls &&
+                (item.nickname || '').trim() === nick
             );
 
             if (existingIdx !== -1) {
-                list[existingIdx].score = finalScore;
+                list[existingIdx].score = newScore;
                 list[existingIdx].plays = (list[existingIdx].plays || 1) + 1;
                 list[existingIdx].updatedAt = Date.now();
             } else {
                 list.push({
-                    classCode: normCode,
-                    classNum: normClass,
-                    nickname: normNick,
-                    score: finalScore,
+                    classCode: code,
+                    classNum: cls,
+                    nickname: nick,
+                    score: newScore,
                     plays: 1,
-                    createdAt: Date.now()
+                    updatedAt: Date.now()
                 });
             }
 
@@ -1325,39 +1378,76 @@
                 localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(list));
             } catch (e) {}
 
-            const sameClass = list
-                .filter(i => (i.classCode || '').toUpperCase() === normCode && i.classNum === normClass)
+            const classScores = list
+                .filter(item =>
+                    (item.classCode || '').trim().toUpperCase() === code &&
+                    (item.classNum || '').trim() === cls
+                )
                 .sort((a, b) => b.score - a.score);
-            const rankIdx = sameClass.findIndex(i => i.nickname === normNick);
+
+            const rankIdx = classScores.findIndex(item => (item.nickname || '').trim() === nick);
             return rankIdx !== -1 ? rankIdx + 1 : 1;
         }
 
-        function setRankingTab(tab) {
-            activeRankingTab = tab;
-            const btnAll = document.getElementById('tabRankAll');
-            const btnClass = document.getElementById('tabRankClass');
+        function setRankingTab(tabName) {
+            activeRankingTab = tabName;
+            const tabAll = document.getElementById('tabRankAll');
+            const tabClass = document.getElementById('tabRankClass');
             const filterBox = document.getElementById('classFilterBox');
 
-            if (tab === 'ALL') {
-                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
-                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+            if (tabName === 'ALL') {
+                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
                 filterBox.classList.add('hidden');
             } else {
-                btnClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 shadow transition';
-                btnAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                tabAll.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                tabClass.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
                 filterBox.classList.remove('hidden');
 
-                const codeInput = document.getElementById('rankFilterCodeInput');
-                const classInput = document.getElementById('rankFilterClassInput');
-                if (!codeInput.value && gameState.classCode) {
-                    codeInput.value = gameState.classCode;
-                    searchFilterCode = gameState.classCode.trim().toUpperCase();
+                if (!searchFilterCode && gameState.classCode) {
+                    searchFilterCode = gameState.classCode;
+                    document.getElementById('rankFilterCodeInput').value = gameState.classCode;
                 }
-                if (!classInput.value && gameState.classNum) {
-                    classInput.value = gameState.classNum;
-                    searchFilterClass = gameState.classNum.trim();
+                if (!searchFilterClass && gameState.classNum) {
+                    searchFilterClass = gameState.classNum;
+                    document.getElementById('rankFilterClassInput').value = gameState.classNum;
                 }
             }
+            renderRankingModal();
+        }
+
+        function updateDevModeUI() {
+            const devBtn = document.getElementById('btnOpenDevModal');
+            const logoutBtn = document.getElementById('btnDevLogout');
+            const resetBtn = document.getElementById('btnDevResetRanking');
+            const confirmBar = document.getElementById('devResetConfirmBar');
+
+            if (isDevLoggedIn) {
+                devBtn.textContent = '🛠️ 개발자 ON';
+                devBtn.className = 'bg-rose-600 border border-amber-300 text-white px-2.5 py-1 rounded text-[11px] font-bold shadow transition';
+                logoutBtn.classList.remove('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+            } else {
+                devBtn.textContent = '🛠️ 개발자';
+                devBtn.className = 'bg-slate-900/90 hover:bg-rose-900/80 border border-slate-600 hover:border-rose-400 text-slate-300 hover:text-rose-200 px-2.5 py-1 rounded text-[11px] font-bold transition';
+                logoutBtn.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.add('hidden');
+                if (confirmBar) confirmBar.classList.add('hidden');
+            }
+        }
+
+        function deletePlayerRecord(classCode, classNum, nickname) {
+            if (!isDevLoggedIn) return;
+            const list = getScoresList();
+            const nextList = list.filter(item => !(
+                (item.classCode || '').trim().toUpperCase() === (classCode || '').trim().toUpperCase() &&
+                (item.classNum || '').trim() === (classNum || '').trim() &&
+                (item.nickname || '').trim() === (nickname || '').trim()
+            ));
+            try {
+                localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(nextList));
+            } catch (e) {}
+            sfx('tick');
             renderRankingModal();
         }
 
@@ -1403,6 +1493,9 @@
                 const playCountBadge = item.plays > 1
                     ? `<span class="ml-1.5 text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">${item.plays}회차 갱신</span>`
                     : '';
+                const deleteBtnHtml = isDevLoggedIn
+                    ? `<button type="button" data-del-code="${encodeURIComponent(item.classCode || '')}" data-del-class="${encodeURIComponent(item.classNum || '')}" data-del-nick="${encodeURIComponent(item.nickname || '')}" class="dev-del-record-btn ml-2 bg-rose-600/90 hover:bg-rose-500 active:scale-95 text-white px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap">삭제</button>`
+                    : '';
                 return `
                     <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-900/50 border-indigo-400' : 'bg-slate-900/80 border-slate-700/80'}">
                         <div class="flex items-center gap-2.5 min-w-0">
@@ -1414,14 +1507,30 @@
                                 <div class="text-[10px] text-slate-400">[${item.classCode}] ${item.classNum}</div>
                             </div>
                         </div>
-                        <span class="font-jua text-base sm:text-lg text-amber-300 ml-2 whitespace-nowrap">${item.score.toLocaleString()}점</span>
+                        <div class="flex items-center ml-2 shrink-0">
+                            <span class="font-jua text-base sm:text-lg text-amber-300 whitespace-nowrap">${item.score.toLocaleString()}점</span>
+                            ${deleteBtnHtml}
+                        </div>
                     </div>
                 `;
             }).join('');
+
+            if (isDevLoggedIn) {
+                container.querySelectorAll('.dev-del-record-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        deletePlayerRecord(
+                            decodeURIComponent(btn.dataset.delCode),
+                            decodeURIComponent(btn.dataset.delClass),
+                            decodeURIComponent(btn.dataset.delNick)
+                        );
+                    });
+                });
+            }
         }
 
         // --- 5. UI MODALS & LAYER CONTROLS ---
         const modals = {
+            dev: document.getElementById('devLoginModal'),
             entry: document.getElementById('entryModal'),
             ranking: document.getElementById('rankingModal'),
             settings: document.getElementById('settingsModal'),
@@ -2093,8 +2202,26 @@
         // Ranking (Hall of Fame) Modal
         document.getElementById('btnOpenRanking').addEventListener('click', () => {
             closeAllModals();
+            document.getElementById('devResetConfirmBar').classList.add('hidden');
+            updateDevModeUI();
             setRankingTab('ALL');
             modals.ranking.classList.remove('hidden');
+        });
+        document.getElementById('btnDevResetRanking').addEventListener('click', () => {
+            if (!isDevLoggedIn) return;
+            document.getElementById('devResetConfirmBar').classList.remove('hidden');
+        });
+        document.getElementById('btnCancelDevReset').addEventListener('click', () => {
+            document.getElementById('devResetConfirmBar').classList.add('hidden');
+        });
+        document.getElementById('btnConfirmDevReset').addEventListener('click', () => {
+            if (!isDevLoggedIn) return;
+            try {
+                localStorage.removeItem(STORAGE_KEY_SCORES);
+            } catch (e) {}
+            document.getElementById('devResetConfirmBar').classList.add('hidden');
+            sfx('warn');
+            renderRankingModal();
         });
         document.getElementById('closeRankingBtn').addEventListener('click', closeAllModals);
         document.getElementById('tabRankAll').addEventListener('click', () => setRankingTab('ALL'));
@@ -2106,6 +2233,40 @@
         });
         document.getElementById('rankingPlayBtn').addEventListener('click', () => {
             openEntryModal();
+        });
+
+        // Developer Mode Login Modal
+        document.getElementById('btnOpenDevModal').addEventListener('click', () => {
+            closeAllModals();
+            document.getElementById('devLoginError').classList.add('hidden');
+            document.getElementById('devIdInput').value = isDevLoggedIn ? DEV_CREDENTIALS.id : '';
+            document.getElementById('devPwInput').value = '';
+            updateDevModeUI();
+            modals.dev.classList.remove('hidden');
+        });
+        document.getElementById('closeDevModalBtn').addEventListener('click', closeAllModals);
+        document.getElementById('devLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const idVal = document.getElementById('devIdInput').value.trim();
+            const pwVal = document.getElementById('devPwInput').value.trim();
+            const errEl = document.getElementById('devLoginError');
+
+            if (idVal === DEV_CREDENTIALS.id && pwVal === DEV_CREDENTIALS.pw) {
+                isDevLoggedIn = true;
+                errEl.classList.add('hidden');
+                updateDevModeUI();
+                sfx('bite');
+                closeAllModals();
+            } else {
+                errEl.classList.remove('hidden');
+                sfx('warn');
+            }
+        });
+        document.getElementById('btnDevLogout').addEventListener('click', () => {
+            isDevLoggedIn = false;
+            updateDevModeUI();
+            sfx('tick');
+            closeAllModals();
         });
 
         // Settings Modal
