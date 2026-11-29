@@ -110,6 +110,20 @@
             animation: countPop 0.95s ease-out forwards;
             text-shadow: 0 6px 0 rgba(10, 14, 32, 0.95), 0 12px 30px rgba(0, 0, 0, 0.8);
         }
+        @keyframes smellUrgentShake {
+            0%, 100% { transform: scale(1.18) translateX(0) rotate(0deg); }
+            20% { transform: scale(1.22) translateX(-4px) rotate(-1.5deg); }
+            40% { transform: scale(1.22) translateX(4px) rotate(1.5deg); }
+            60% { transform: scale(1.22) translateX(-4px) rotate(-1.5deg); }
+            80% { transform: scale(1.22) translateX(4px) rotate(1.5deg); }
+        }
+        .smell-urgent-alert {
+            animation: smellUrgentShake 0.28s infinite;
+            transform-origin: right center;
+            background: rgba(153, 27, 27, 0.96) !important;
+            border-color: #fca5a5 !important;
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.9);
+        }
     </style>
 </head>
 <body class="w-screen h-screen relative overflow-hidden text-white">
@@ -480,10 +494,10 @@
                 </button>
             </div>
 
-            <div class="bg-[#1e233a]/95 border border-slate-700/80 pl-3.5 pr-1.5 py-1.5 rounded-full shadow-lg flex items-center gap-2.5">
+            <div id="smellWidgetBox" class="bg-[#1e233a]/95 border border-slate-700/80 pl-3.5 pr-1.5 py-1.5 rounded-full shadow-lg flex items-center gap-2.5 transition-all duration-150">
                 <span class="text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap">
                     <span>🌶️</span>
-                    <span>냄새</span>
+                    <span id="smellLabelText">냄새</span>
                 </span>
                 <div class="w-20 sm:w-24 h-2.5 bg-[#121629] rounded-full overflow-hidden border border-slate-700/70">
                     <div id="smellGaugeFill" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full transition-all duration-100" style="width: 0%"></div>
@@ -1903,8 +1917,24 @@
             const secs = Math.floor(gameState.elapsedTime % 60);
             document.getElementById('topRightTimer').textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
-            document.getElementById('smellGaugeFill').style.width = `${Math.min(100, gameState.smellGauge)}%`;
+            const smellPct = Math.min(100, gameState.smellGauge);
+            document.getElementById('smellGaugeFill').style.width = `${smellPct}%`;
             document.getElementById('actionProgressFill').style.width = `${Math.min(100, gameState.actionProgress)}%`;
+
+            const smellBox = document.getElementById('smellWidgetBox');
+            const openWinBtn = document.getElementById('btnOpenWindow');
+            const smellLabel = document.getElementById('smellLabelText');
+            if (smellPct >= 80) {
+                smellBox.classList.add('smell-urgent-alert');
+                smellLabel.textContent = `위험 ${Math.floor(smellPct)}%`;
+                openWinBtn.textContent = '🚨 빨리 창문 열어!';
+                openWinBtn.className = 'bg-amber-300 hover:bg-amber-200 active:scale-95 text-rose-950 px-3 py-1 rounded-full text-xs font-black shadow transition whitespace-nowrap';
+            } else {
+                smellBox.classList.remove('smell-urgent-alert');
+                smellLabel.textContent = '냄새';
+                openWinBtn.textContent = '창문 열기';
+                openWinBtn.className = 'bg-white hover:bg-amber-200 active:scale-95 text-slate-900 px-3 py-1 rounded-full text-xs font-bold shadow transition whitespace-nowrap';
+            }
 
             const pill = document.getElementById('teacherStatePill');
             if (gameState.teacherPhase === 'SELF_STUDY') {
