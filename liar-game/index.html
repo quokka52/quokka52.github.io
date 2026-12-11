@@ -484,6 +484,15 @@
                             </div>
                         </div>
 
+                        <!-- 설정 행 2-2: 라이어 유지 방식 (기본 1번: 쭉 이어가기) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">라이어 유지</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-liarPersistMode-group">
+                                <button onclick="setHostSetting('liarPersistMode', 'keep')" data-val="keep" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">쭉 이어가기 (기본)</button>
+                                <button onclick="setHostSetting('liarPersistMode', 'reroll')" data-val="reroll" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">매 라운드 변경</button>
+                            </div>
+                        </div>
+
                         <!-- 설정 행 3: 라운드 시간 (60, 120, 180초) -->
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
                             <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">라운드 시간</span>
@@ -530,7 +539,7 @@
                         <div class="space-y-2.5 pt-1">
                             <div class="flex justify-between items-center">
                                 <span class="text-xs sm:text-sm text-[#cbd5e1]">
-                                    분야 <span class="text-[#34eb77] text-xs">(복수 선택 가능 · <span id="selected-cat-count">4</span>개 선택됨)</span>
+                                    분야 <span class="text-[#34eb77] text-xs">(복수 선택 가능 · <span id="selected-cat-count">5</span>개 선택됨)</span>
                                 </span>
                                 <div class="flex gap-2">
                                     <button onclick="selectAllCategories(true)" class="text-[11px] px-2 py-0.5 bg-[#1a2234] border border-[#334155] text-[#4cc9f0] hover:border-[#4cc9f0]">
@@ -1168,7 +1177,7 @@
                 if (togglePhase === 0) {
                     liarLogo.classList.remove('hidden');
                     odungLogo.classList.add('hidden');
-                    titleText.innerText = "픽셀 라이어 게임";
+                    titleText.innerText = "🎄 픽셀 라이어 게임";
                     titleText.className = "text-xl sm:text-2xl font-bold text-[#34eb77] tracking-wider";
                 } else {
                     liarLogo.classList.add('hidden');
@@ -1299,6 +1308,7 @@
         let hostSettings = {
             mode: 'word',
             liarCount: 1,
+            liarPersistMode: 'keep',
             roundTime: 60,
             totalRounds: 5,
             nextRoundMode: 'manual',
@@ -1388,7 +1398,6 @@
             Object.values(pMap).forEach(p => {
                 if (p && p.id) {
                     const existing = mergedMap.get(p.id) || {};
-                    // 이미 방출(eliminated: true)된 상태는 절대 되살아나지 않도록 유지
                     const isEliminated = Boolean(existing.eliminated || p.eliminated);
                     mergedMap.set(p.id, { ...existing, ...p, eliminated: isEliminated });
                 }
@@ -1426,6 +1435,7 @@
                 status: 'lobby',
                 mode: hostSettings.mode,
                 liarCount: hostSettings.liarCount,
+                liarPersistMode: hostSettings.liarPersistMode,
                 roundTime: hostSettings.roundTime,
                 totalRounds: hostSettings.totalRounds,
                 nextRoundMode: hostSettings.nextRoundMode,
@@ -1514,7 +1524,7 @@
                 btnWord.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
             }
 
-            const settingKeys = ['liarCount', 'roundTime', 'totalRounds', 'nextRoundMode', 'voteTime'];
+            const settingKeys = ['liarCount', 'liarPersistMode', 'roundTime', 'totalRounds', 'nextRoundMode', 'voteTime'];
             settingKeys.forEach(k => {
                 const group = document.getElementById(`setting-${k}-group`);
                 if (!group) return;
@@ -1573,7 +1583,7 @@
             if (selectAll) {
                 hostSettings.selectedCategories = Object.keys(WORD_DATABASE);
             } else {
-                hostSettings.selectedCategories = ['food'];
+                hostSettings.selectedCategories = ['christmas'];
             }
             renderHostCategoryChips();
         };
@@ -1641,7 +1651,7 @@
             clientState.roomCode = 'SOLO';
             clientState.playerName = '나(1P)';
             clientState.colorId = 'white';
-            clientState.hatId = 'crown';
+            clientState.hatId = 'santa';
             clientState.isSoloPractice = true;
 
             const catKeys = Object.keys(WORD_DATABASE);
@@ -1650,10 +1660,10 @@
             const randomWord = catObj.words[Math.floor(Math.random() * catObj.words.length)];
 
             const soloPlayers = [
-                { id: clientState.playerId, name: '나(1P)', colorId: 'white', hatId: 'crown', isBot: false, eliminated: false },
-                { id: 'bot_1', name: '픽셀봇', colorId: 'red', hatId: 'sprout', isBot: true, eliminated: false },
-                { id: 'bot_2', name: '도트봇', colorId: 'blue', hatId: 'party', isBot: true, eliminated: false },
-                { id: 'bot_3', name: '레트로봇', colorId: 'yellow', hatId: 'cat', isBot: true, eliminated: false }
+                { id: clientState.playerId, name: '나(1P)', colorId: 'white', hatId: 'santa', isBot: false, eliminated: false },
+                { id: 'bot_1', name: '픽셀봇', colorId: 'red', hatId: 'rudolph', isBot: true, eliminated: false },
+                { id: 'bot_2', name: '도트봇', colorId: 'blue', hatId: 'xmastree', isBot: true, eliminated: false },
+                { id: 'bot_3', name: '레트로봇', colorId: 'yellow', hatId: 'snowman', isBot: true, eliminated: false }
             ].sort(() => Math.random() - 0.5);
 
             const randomLiar = soloPlayers[Math.floor(Math.random() * soloPlayers.length)];
@@ -1663,6 +1673,7 @@
                 status: 'playing',
                 mode: 'word',
                 liarCount: 1,
+                liarPersistMode: 'keep',
                 roundTime: 60,
                 totalRounds: 5,
                 nextRoundMode: 'auto5',
@@ -1798,13 +1809,13 @@
             clientState.roomCode = code;
             clientState.playerName = name;
             clientState.colorId = 'white';
-            clientState.hatId = 'none';
+            clientState.hatId = 'santa';
 
             const defaultPlayerObj = {
                 id: clientState.playerId,
                 name: name,
                 colorId: 'white',
-                hatId: 'none',
+                hatId: 'santa',
                 eliminated: false,
                 joinedAt: Date.now()
             };
@@ -1902,6 +1913,7 @@
 
                 roomData.mode = hostSettings.mode;
                 roomData.liarCount = actualLiarCount;
+                roomData.liarPersistMode = hostSettings.liarPersistMode || 'keep';
                 roomData.roundTime = hostSettings.roundTime;
                 roomData.totalRounds = hostSettings.totalRounds;
                 roomData.nextRoundMode = hostSettings.nextRoundMode;
@@ -1909,6 +1921,18 @@
                 roomData.currentRound = 1;
             } else {
                 roomData.currentRound = (roomData.currentRound || 1) + 1;
+                // 옵션 2번('reroll'): 매 라운드 새로운 라이어 뽑기 & 전원 복귀
+                if (roomData.liarPersistMode === 'reroll') {
+                    roomData.players.forEach(p => {
+                        p.eliminated = false;
+                        if (roomData.playerMap && roomData.playerMap[p.id]) {
+                            roomData.playerMap[p.id].eliminated = false;
+                        }
+                    });
+                    const shuffled = [...roomData.players].sort(() => Math.random() - 0.5);
+                    const actualLiarCount = Math.min(roomData.liarCount || 1, Math.max(1, roomData.players.length - 1));
+                    roomData.liarIds = shuffled.slice(0, actualLiarCount).map(p => p.id);
+                }
             }
 
             const alivePlayers = roomData.players.filter(p => !p.eliminated);
@@ -2255,14 +2279,21 @@
         function scheduleNextRoundOrEnd(remainingLiars) {
             if (autoNextInterval) clearInterval(autoNextInterval);
 
-            const isAllLiarsCaught = remainingLiars <= 0;
+            const isRerollMode = (roomData.liarPersistMode === 'reroll');
+            const isAllLiarsCaught = !isRerollMode && (remainingLiars <= 0);
             const isMaxRoundReached = roomData.currentRound >= roomData.totalRounds;
 
             if (isAllLiarsCaught || isMaxRoundReached) {
                 setTimeout(async () => {
                     if (!roomData || roomData.status !== 'ejection') return;
                     roomData.status = 'result';
-                    roomData.winner = isAllLiarsCaught ? 'citizens_chance' : 'liar_win_rounds';
+                    if (isAllLiarsCaught) {
+                        roomData.winner = 'citizens_chance';
+                    } else if (isRerollMode) {
+                        roomData.winner = (remainingLiars <= 0) ? 'citizens_win' : 'liar_win_rounds';
+                    } else {
+                        roomData.winner = 'liar_win_rounds';
+                    }
                     await saveRoomData(clientState.roomCode, roomData);
                 }, 4800);
                 return;
@@ -2371,7 +2402,8 @@
                 }
             }
 
-            const isAllDone = (ejectInfo.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
+            const isRerollMode = (roomData.liarPersistMode === 'reroll');
+            const isAllDone = (!isRerollMode && ejectInfo.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
             const hostNextBtn = document.getElementById('host-next-round-btn');
             const autoNextTxt = document.getElementById('auto-next-round-text');
 
@@ -2725,9 +2757,6 @@
             }
 
             // 3. 우주 추방(방출) 연출 화면 (Ejection)
-            // - 전자칠판용(board) 및 혼자 연습(isSoloPractice): 우주 배경 굴러가는 연출 화면 표시
-            // - 학생(student): 검은색 화면에 "전자칠판을 바라봐 주세요." + "투표 수가 많은 학생의 정체가 드러납니다!"
-            // - 선생님(host): 관리창 판정 결과 및 다음 라운드 진행 컨트롤 표시
             if (roomData.status === 'ejection') {
                 if (clientState.role === 'board' || clientState.isSoloPractice) {
                     showScreen('screen-ejection');
@@ -2747,7 +2776,8 @@
                             ? "투표가 스킵(SKIP)되어 아무도 방출되지 않았습니다."
                             : (info.wasLiar ? `${info.ejectedName} 님은 라이어 였습니다.` : `${info.ejectedName}님은 라이어가 아니였습니다.`);
                         document.getElementById('host-eject-summary-2').innerText = `남은 라이어: ${info.remainingLiars}명`;
-                        const isAllDone = (info.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
+                        const isRerollMode = (roomData.liarPersistMode === 'reroll');
+                        const isAllDone = (!isRerollMode && info.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
                         const panelBtn = document.getElementById('host-panel-next-round-btn');
                         if (clientState.role === 'host' && !isAllDone && roomData.nextRoundMode === 'manual') {
                             panelBtn.classList.remove('hidden');
@@ -2899,8 +2929,6 @@
             }, 2500);
         };
 
-        // ==========================================
-        // 15. 페이지 로드 시 초기화
         // ==========================================
         // 15. 크리스마스 눈송이 생성 & 페이지 로드 초기화
         // ==========================================
