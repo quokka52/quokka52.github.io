@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>라이어 게임 - LIAR GAME</title>
+    <title>🎄 픽셀 라이어 게임 : 크리스마스 에디션</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 무조건 갈무리11 (Galmuri11) 폰트 CDN -->
@@ -136,6 +136,45 @@
             animation: starTwinkle 1.6s infinite ease-in-out;
         }
 
+        /* 픽셀 크리스마스 눈 내리기 애니메이션 */
+        @keyframes pixelSnowFall {
+            0% {
+                transform: translateY(-10vh) translateX(0px);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(50vh) translateX(14px);
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(108vh) translateX(-8px);
+                opacity: 0.35;
+            }
+        }
+        .pixel-snowflake {
+            position: fixed;
+            top: -20px;
+            background-color: #ffffff;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            z-index: 30;
+            animation-name: pixelSnowFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* 크리스마스 전구 반짝임 */
+        @keyframes xmasBulbGlow {
+            0%, 100% { filter: brightness(1.2); transform: scale(1.05); }
+            50% { filter: brightness(0.65); transform: scale(0.95); }
+        }
+        .xmas-bulb {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            animation: xmasBulbGlow 1.2s infinite ease-in-out;
+        }
+
         #draw-canvas {
             touch-action: none;
             background-color: #ffffff;
@@ -143,7 +182,10 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative" style="background: radial-gradient(circle at top, #172338 0%, #0d111a 65%, #090d14 100%);">
+
+    <!-- 크리스마스 픽셀 눈송이 컨테이너 -->
+    <div id="xmas-snow-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-30"></div>
 
     <!-- ========================================================= -->
     <!-- 0. 초기 접속 로딩 스크린 (오둥게임즈 & 라이어 게임 로고 교차 + 5초 로딩바) -->
@@ -151,30 +193,33 @@
     <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#0d111a] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
         <div class="max-w-md w-full text-center space-y-6">
             <!-- 로고 교차 디스플레이 박스 -->
-            <div class="mx-auto w-72 sm:w-80 h-44 sm:h-48 bg-[#131926] border-4 border-[#34eb77] p-4 flex items-center justify-center shadow-[0_0_25px_rgba(52,235,119,0.25)] relative overflow-hidden">
+            <div class="mx-auto w-72 sm:w-80 h-44 sm:h-48 bg-[#131926] border-4 border-[#ef4444] p-4 flex items-center justify-center shadow-[0_0_25px_rgba(239,68,68,0.3)] relative overflow-hidden">
                 
                 <!-- 1번 화면: 픽셀 라이어 게임 로고 -->
                 <div id="splash-liar-logo" class="w-full h-full flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
                     <svg viewBox="0 0 16 16" class="w-20 h-20 sm:w-24 sm:h-24" shape-rendering="crispEdges">
+                        <!-- 산타 모자 픽셀 -->
+                        <rect x="6" y="0" width="5" height="1" fill="#ef4444"/>
+                        <rect x="5" y="1" width="7" height="1" fill="#ef4444"/>
+                        <rect x="12" y="1" width="2" height="2" fill="#ffffff"/>
+                        <rect x="4" y="2" width="8" height="1" fill="#ffffff"/>
                         <rect x="2" y="2" width="1" height="1" fill="#fde047"/>
-                        <rect x="13" y="3" width="1" height="1" fill="#4cc9f0"/>
+                        <rect x="13" y="4" width="1" height="1" fill="#4cc9f0"/>
                         <rect x="12" y="12" width="1" height="1" fill="#ff4d94"/>
-                        <rect x="5" y="2" width="6" height="1" fill="#34eb77"/>
-                        <rect x="4" y="3" width="8" height="1" fill="#34eb77"/>
                         <rect x="3" y="4" width="10" height="5" fill="#1e293b"/>
-                        <rect x="4" y="5" width="3" height="2" fill="#ff4d94"/>
+                        <rect x="4" y="5" width="3" height="2" fill="#ef4444"/>
                         <rect x="9" y="5" width="3" height="2" fill="#34eb77"/>
                         <rect x="7" y="5" width="2" height="1" fill="#94a3b8"/>
                         <rect x="6" y="8" width="4" height="1" fill="#fde047"/>
-                        <rect x="4" y="10" width="8" height="4" fill="#334155"/>
-                        <rect x="6" y="11" width="4" height="2" fill="#4cc9f0"/>
-                        <rect x="2" y="10" width="2" height="3" fill="#64748b"/>
-                        <rect x="12" y="10" width="2" height="3" fill="#64748b"/>
-                        <rect x="5" y="14" width="2" height="2" fill="#94a3b8"/>
-                        <rect x="9" y="14" width="2" height="2" fill="#94a3b8"/>
+                        <rect x="4" y="10" width="8" height="4" fill="#b91c1c"/>
+                        <rect x="7" y="10" width="2" height="4" fill="#ffffff"/>
+                        <rect x="2" y="10" width="2" height="3" fill="#15803d"/>
+                        <rect x="12" y="10" width="2" height="3" fill="#15803d"/>
+                        <rect x="5" y="14" width="2" height="2" fill="#1e293b"/>
+                        <rect x="9" y="14" width="2" height="2" fill="#1e293b"/>
                     </svg>
                     <div class="text-lg sm:text-xl font-bold text-[#34eb77] tracking-wider">
-                        픽셀 라이어 게임
+                        🎄 픽셀 라이어 게임
                     </div>
                 </div>
 
@@ -208,53 +253,72 @@
 
             <div class="space-y-1">
                 <div id="loading-title-text" class="text-xl sm:text-2xl font-bold text-[#34eb77] tracking-wider">
-                    픽셀 라이어 게임
+                    🎄 픽셀 라이어 게임
                 </div>
-                <div class="text-xs text-[#64748b] tracking-widest">
-                    ODUNG GAMES × PIXEL LIAR
+                <div class="text-xs text-[#fde047] tracking-widest">
+                    MERRY CHRISTMAS EDITION ❄️
                 </div>
                 <p id="loading-status-text" class="text-xs sm:text-sm text-[#fde047] pt-2">
-                    아케이드 시스템 부팅 중...
+                    산타 아케이드 시스템 부팅 중...
                 </p>
             </div>
 
             <!-- 픽셀 로딩 바 (5초) -->
-            <div class="w-full bg-[#161d2b] border-2 border-[#334155] h-6 p-1">
-                <div id="loading-bar" class="bg-[#34eb77] h-full transition-all duration-100" style="width: 0%;"></div>
+            <div class="w-full bg-[#161d2b] border-2 border-[#ef4444] h-6 p-1">
+                <div id="loading-bar" class="bg-gradient-to-r from-[#ef4444] via-[#fde047] to-[#34eb77] h-full transition-all duration-100" style="width: 0%;"></div>
             </div>
             <div id="loading-percent" class="text-xs text-[#94a3b8] tracking-widest">0%</div>
         </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- 공통 상단 픽셀 로고 헤더 -->
+    <!-- 공통 상단 픽셀 로고 헤더 (크리스마스 에디션) -->
     <!-- ========================================================= -->
-    <header id="main-header" class="w-full max-w-xl text-center mb-6">
+    <header id="main-header" class="w-full max-w-xl text-center mb-6 relative z-20">
+        <!-- 크리스마스 전구 라인 -->
+        <div class="flex items-center justify-center gap-3 mb-2">
+            <span class="xmas-bulb bg-[#ef4444]" style="animation-delay: 0s;"></span>
+            <span class="xmas-bulb bg-[#34eb77]" style="animation-delay: 0.2s;"></span>
+            <span class="xmas-bulb bg-[#fde047]" style="animation-delay: 0.4s;"></span>
+            <span class="xmas-bulb bg-[#4cc9f0]" style="animation-delay: 0.6s;"></span>
+            <span class="xmas-bulb bg-[#ef4444]" style="animation-delay: 0.8s;"></span>
+            <span class="xmas-bulb bg-[#34eb77]" style="animation-delay: 1.0s;"></span>
+            <span class="xmas-bulb bg-[#fde047]" style="animation-delay: 1.2s;"></span>
+        </div>
+
         <div class="inline-flex items-center justify-center gap-3 mb-1">
-            <svg width="32" height="32" viewBox="0 0 5 5" shape-rendering="crispEdges">
-                <rect x="0" y="0" width="1" height="1" fill="#34eb77"/>
-                <rect x="4" y="0" width="1" height="1" fill="#34eb77"/>
-                <rect x="1" y="1" width="1" height="1" fill="#34eb77"/>
-                <rect x="3" y="1" width="1" height="1" fill="#34eb77"/>
-                <rect x="2" y="2" width="1" height="1" fill="#ff4d94"/>
-                <rect x="1" y="3" width="1" height="1" fill="#34eb77"/>
-                <rect x="3" y="3" width="1" height="1" fill="#34eb77"/>
-                <rect x="0" y="4" width="1" height="1" fill="#34eb77"/>
-                <rect x="4" y="4" width="1" height="1" fill="#34eb77"/>
+            <!-- 픽셀 산타 모자 & 트리 아이콘 -->
+            <svg width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                <rect x="3" y="0" width="2" height="1" fill="#fde047"/>
+                <rect x="3" y="1" width="2" height="1" fill="#34eb77"/>
+                <rect x="2" y="2" width="4" height="1" fill="#16a34a"/>
+                <rect x="2" y="3" width="4" height="1" fill="#34eb77"/>
+                <rect x="1" y="4" width="6" height="1" fill="#16a34a"/>
+                <rect x="2" y="4" width="1" height="1" fill="#ef4444"/>
+                <rect x="5" y="4" width="1" height="1" fill="#fde047"/>
+                <rect x="0" y="5" width="8" height="1" fill="#34eb77"/>
+                <rect x="3" y="6" width="2" height="2" fill="#92400e"/>
             </svg>
-            <h1 class="text-2xl sm:text-4xl font-bold text-[#34eb77] tracking-tight">
+            <h1 class="text-2xl sm:text-4xl font-bold text-[#34eb77] tracking-tight drop-shadow-[0_0_10px_rgba(52,235,119,0.3)]">
                 픽셀 라이어 게임
             </h1>
+            <svg width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                <rect x="3" y="1" width="3" height="1" fill="#ef4444"/>
+                <rect x="2" y="2" width="4" height="1" fill="#ef4444"/>
+                <rect x="6" y="2" width="2" height="2" fill="#ffffff"/>
+                <rect x="1" y="3" width="5" height="2" fill="#ef4444"/>
+                <rect x="0" y="5" width="7" height="2" fill="#ffffff"/>
+            </svg>
         </div>
-        <div class="text-[11px] sm:text-xs text-[#94a3b8] tracking-[0.25em]">
-            PIXEL LIAR GAME
+        <div class="text-[11px] sm:text-xs text-[#fde047] tracking-[0.22em] font-bold">
+            ❄️ MERRY CHRISTMAS EDITION · PIXEL LIAR GAME ❄️
         </div>
         <div class="mt-2 flex items-center justify-center gap-2">
             <div id="cloud-status-badge" class="inline-block bg-[#161d2b] border border-[#475569] text-[#94a3b8] px-2.5 py-1 text-[11px]">
                 ● 서버 연결 중...
             </div>
-            <div id="header-room-badge" class="hidden inline-block bg-[#161d2b] border border-[#fde047] text-[#fde047] px-3 py-1 text-xs">
-                ROOM CODE: ----
+            <div id="header-room-badge" class="hidden inline-block bg-[#241016] border border-[#ef4444] text-[#fde047] px-3 py-1 text-xs font-bold">
+                🎅 ROOM CODE: ----
             </div>
         </div>
     </header>
@@ -262,37 +326,37 @@
     <!-- ========================================================= -->
     <!-- 메인 컨테이너 -->
     <!-- ========================================================= -->
-    <main id="app" class="w-full max-w-4xl">
+    <main id="app" class="w-full max-w-4xl relative z-20">
 
         <!-- 1. 메인 홈 화면 -->
         <section id="screen-home" class="max-w-xl mx-auto space-y-4">
             <div class="text-center text-sm sm:text-base text-[#fde047] tracking-widest blink-text mb-4">
-                PRESS START
+                🎄 MERRY CHRISTMAS · PRESS START 🎄
             </div>
 
             <button onclick="goToStudentJoin()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-green flex items-center justify-between text-left">
-                <span class="text-lg sm:text-xl font-bold">학생 · 방 들어가기</span>
+                <span class="text-lg sm:text-xl font-bold">🎄 학생 · 방 들어가기</span>
                 <span class="text-xs sm:text-sm font-bold tracking-wider">PLAYER</span>
             </button>
 
             <button onclick="createHostRoom()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-pink flex items-center justify-between text-left">
-                <span class="text-lg sm:text-xl font-bold">선생님 · 방 만들기</span>
+                <span class="text-lg sm:text-xl font-bold">🎅 선생님 · 방 만들기</span>
                 <span class="text-xs sm:text-sm font-bold tracking-wider">HOST</span>
             </button>
 
             <button onclick="toggleRuleBox()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-blue flex items-center justify-between text-left">
-                <span class="text-lg sm:text-xl font-bold">게임 방법 · 룰 보기</span>
+                <span class="text-lg sm:text-xl font-bold">❄️ 게임 방법 · 룰 보기</span>
                 <span class="text-xs sm:text-sm font-bold">GUIDE</span>
             </button>
 
             <button onclick="startSoloPractice()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-yellow flex items-center justify-between text-left">
-                <span class="text-lg sm:text-xl font-bold">혼자 연습 · 컴퓨터 친구와</span>
+                <span class="text-lg sm:text-xl font-bold">🦌 혼자 연습 · 컴퓨터 친구와</span>
                 <span class="text-xs sm:text-sm font-bold">1P</span>
             </button>
 
-            <div id="home-guide-box" class="mt-6 border border-dashed border-[#334155] bg-[#0f141f] p-4 text-xs leading-relaxed text-[#94a3b8] space-y-1">
-                <p>선생님은 전자칠판에서 방을 만들고, 학생은 휴대폰이나 노트북으로 들어와요.</p>
-                <p>뽑힌 라이어 1명을 제외한 친구들은 제시어를 보고, 한 단어 또는 픽셀 그림으로 설명해요!</p>
+            <div id="home-guide-box" class="mt-6 border-2 border-dashed border-[#ef4444] bg-[#14121d] p-4 text-xs leading-relaxed text-[#cbd5e1] space-y-1">
+                <p>🎅 선생님은 전자칠판에서 방을 만들고, 학생은 휴대폰이나 노트북으로 들어와요.</p>
+                <p>🎁 뽑힌 라이어를 제외한 친구들은 제시어를 보고 설명하고, 투표로 라이어를 찾아내요!</p>
             </div>
         </section>
 
@@ -368,7 +432,7 @@
                     
                     <!-- 오른쪽 상단: 분홍색 테두리 박스 (PLAYERS) -->
                     <div class="bg-[#111622] border-2 border-[#ff4d94] p-5 space-y-3 min-h-[155px] flex flex-col justify-between">
-                        <div class="flex justify-between items-center">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
                             <div class="flex items-center gap-3">
                                 <span class="text-sm sm:text-base font-bold text-[#ff4d94] tracking-wider">
                                     PLAYERS <span id="host-player-count">0</span>
@@ -377,7 +441,12 @@
                                     + AI 친구 추가
                                 </button>
                             </div>
-                            <span class="text-xs text-[#94a3b8]">들어온 친구 (클릭 시 내보내기)</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-[#94a3b8] hidden sm:inline">클릭 시 내보내기</span>
+                                <button onclick="openSmartboardWindow()" class="px-3 py-1.5 bg-[#4cc9f0] hover:bg-[#67d4f5] text-[#061821] text-xs sm:text-sm font-bold border-2 border-white shadow-[0_3px_0_#0369a1] active:translate-y-0.5">
+                                    전자칠판용
+                                </button>
+                            </div>
                         </div>
 
                         <div id="host-player-list" class="flex flex-wrap gap-2 items-center my-auto py-2">
@@ -397,7 +466,7 @@
                             <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">설명 방식</span>
                             <div class="flex flex-wrap gap-1.5">
                                 <button id="host-mode-word" onclick="setHostSetting('mode', 'word')" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">
-                                    한 단어 (최대 6글자)
+                                    한 줄 설명 (자유 입력)
                                 </button>
                                 <button id="host-mode-draw" onclick="setHostSetting('mode', 'draw')" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">
                                     그림 릴레이 (1~2획)
@@ -543,215 +612,262 @@
             </button>
         </section>
 
-        <!-- 5. 게임 진행 화면 (호스트 & 플레이어 실시간 동기화) -->
-        <section id="screen-game-live" class="hidden max-w-3xl mx-auto space-y-4">
+        <!-- 4-2. 전자칠판 전용 대기 화면 (게임 시작 전) -->
+        <section id="screen-board-lobby" class="hidden max-w-4xl mx-auto text-center bg-[#111622] border-4 border-[#4cc9f0] p-10 sm:p-16 space-y-6 shadow-[0_0_40px_rgba(76,201,240,0.25)]">
+            <div class="inline-block px-4 py-1.5 bg-[#0d111a] border-2 border-[#fde047] text-sm sm:text-base font-bold text-[#fde047]">
+                📺 SMARTBOARD DISPLAY · ROOM <span id="board-lobby-code">----</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white leading-relaxed tracking-wide">
+                선생님께서 게임을 시작하시면<br>화면이 띄워집니다!
+            </h2>
+            <p class="text-sm sm:text-lg text-[#34eb77] blink-text">
+                현재 접속 중인 친구들: <span id="board-lobby-count" class="font-bold">0</span>명
+            </p>
+            <div id="board-lobby-players" class="flex flex-wrap justify-center gap-3 pt-2"></div>
+        </section>
+
+        <!-- 5. 게임 진행 화면 (호스트 & 플레이어 & 전자칠판 실시간 동기화) -->
+        <section id="screen-game-live" class="hidden w-full max-w-7xl mx-auto space-y-6">
             <!-- 상단 상태 바 -->
-            <div class="flex justify-between items-center bg-[#111622] border-2 border-[#4cc9f0] p-3">
+            <div class="flex justify-between items-center bg-[#111622] border-4 border-[#4cc9f0] p-5 sm:p-6">
                 <div>
-                    <span class="text-[10px] text-[#4cc9f0] block">ROUND / CATEGORY</span>
-                    <span class="text-sm sm:text-base font-bold text-[#fde047]" id="live-round-badge">R 1/5</span>
-                    <span class="text-white mx-1">·</span>
-                    <span id="live-category" class="text-sm sm:text-base font-bold text-white">음식</span>
+                    <span class="text-xs sm:text-sm text-[#4cc9f0] block mb-1">ROUND / CATEGORY</span>
+                    <span class="text-xl sm:text-3xl font-bold text-[#fde047]" id="live-round-badge">R 1/5</span>
+                    <span class="text-white mx-2 text-xl sm:text-2xl">·</span>
+                    <span id="live-category" class="text-xl sm:text-3xl font-bold text-white">음식</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div id="live-phase-badge" class="px-2.5 py-1 bg-[#1e293b] border border-[#fde047] text-[#fde047] text-xs">
+                <div class="flex items-center gap-3">
+                    <div id="live-phase-badge" class="px-4 py-2 bg-[#1e293b] border-2 border-[#fde047] text-[#fde047] text-sm sm:text-base font-bold">
                         PLAYING
                     </div>
-                    <button id="host-skip-to-vote-btn" onclick="hostForceVotePhase()" class="hidden px-2.5 py-1 bg-[#ff4d94] text-[#1f0510] text-xs font-bold">
+                    <button id="host-skip-to-vote-btn" onclick="hostForceVotePhase()" class="hidden px-4 py-2 bg-[#ff4d94] text-[#1f0510] text-sm sm:text-base font-bold">
                         바로 투표 ▶
                     </button>
                 </div>
                 <div class="text-right">
-                    <span class="text-[10px] text-[#ff4d94] block">TIME</span>
-                    <span id="live-timer" class="text-lg sm:text-xl font-bold text-[#ff4d94]">60s</span>
+                    <span class="text-xs sm:text-sm text-[#ff4d94] block mb-1">TIME</span>
+                    <span id="live-timer" class="text-2xl sm:text-4xl font-bold text-[#ff4d94]">60s</span>
+                </div>
+            </div>
+
+            <!-- [선생님 관리창 전용] 제시어 & 라이어 정체 & 실시간 투표 현황 모니터 -->
+            <div id="host-monitor-banner" class="hidden bg-[#1b1024] border-4 border-[#ff4d94] p-5 sm:p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-[#ff4d94] text-[#1f0510] text-xs sm:text-sm font-bold">🎅 선생님 전용 관리 모니터</span>
+                        <span class="text-sm sm:text-lg text-[#cbd5e1]">제시어: <strong id="host-monitor-word" class="text-[#fde047] text-xl sm:text-2xl">---</strong></span>
+                    </div>
+                    <div class="text-sm sm:text-lg text-[#cbd5e1]">
+                        라이어: <strong id="host-monitor-liars" class="text-[#ff4d94] text-xl sm:text-2xl">---</strong>
+                    </div>
+                </div>
+                <div id="host-live-vote-log" class="hidden pt-2 border-t border-[#3b1d4a] text-xs sm:text-sm text-[#4cc9f0]">
+                    실시간 투표 현황: 대기 중...
                 </div>
             </div>
 
             <!-- [학생 전용] 내 비밀 제시어/라이어 확인 배너 -->
-            <div id="student-secret-banner" class="hidden bg-[#111622] border-2 border-[#fde047] p-4 text-center space-y-1">
+            <div id="student-secret-banner" class="hidden bg-[#111622] border-4 border-[#fde047] p-6 sm:p-8 text-center space-y-2">
                 <div class="flex items-center justify-between">
-                    <span id="student-role-tag" class="px-2 py-0.5 text-xs font-bold bg-[#34eb77] text-[#07190e]">시민</span>
-                    <button onclick="toggleSecretMask()" class="text-xs text-[#94a3b8] underline">가리기/보기</button>
+                    <span id="student-role-tag" class="px-3 py-1 text-sm sm:text-base font-bold bg-[#34eb77] text-[#07190e]">시민</span>
+                    <button onclick="toggleSecretMask()" class="text-sm text-[#94a3b8] underline">가리기/보기</button>
                 </div>
-                <div class="pt-1">
-                    <p class="text-[11px] text-[#94a3b8]">SECRET WORD</p>
-                    <p id="student-secret-word" class="text-2xl sm:text-3xl font-bold text-[#fde047] tracking-wider">떡볶이</p>
+                <div class="pt-2">
+                    <p class="text-xs sm:text-sm text-[#94a3b8] tracking-widest">SECRET WORD</p>
+                    <p id="student-secret-word" class="text-3xl sm:text-5xl font-bold text-[#fde047] tracking-wider mt-1">떡볶이</p>
                 </div>
             </div>
 
             <!-- [한 단어 모드] 키워드 보드 -->
-            <div id="live-word-board-container" class="hidden bg-[#111622] border border-[#334155] p-4 space-y-3">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs sm:text-sm text-[#34eb77]">힌트 키워드 보드 (남은 라이어: <span id="live-remaining-liars-word">1</span>명)</span>
-                    <span id="live-turn-indicator" class="text-xs bg-[#fde047] text-[#0d111a] font-bold px-2.5 py-0.5">
+            <div id="live-word-board-container" class="hidden bg-[#111622] border-2 border-[#334155] p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="text-base sm:text-xl font-bold text-[#34eb77]">힌트 키워드 보드 (남은 라이어: <span id="live-remaining-liars-word">1</span>명)</span>
+                    <span id="live-turn-indicator" class="text-sm sm:text-base bg-[#fde047] text-[#0d111a] font-bold px-3.5 py-1.5">
                         차례: ---
                     </span>
                 </div>
-                <div id="live-word-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 min-h-[100px]">
+                <div id="live-word-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 min-h-[220px]">
                     <!-- 제출된 단어 카드 -->
                 </div>
             </div>
 
             <!-- [학생 전용] 내 차례 단어 입력창 -->
-            <div id="student-word-input-box" class="hidden bg-[#162b22] border-2 border-[#34eb77] p-4 space-y-2.5">
-                <label class="block text-xs sm:text-sm text-[#34eb77]">
-                    내 차례입니다! 한 단어 입력 (최대 6글자)
+            <div id="student-word-input-box" class="hidden bg-[#162b22] border-4 border-[#34eb77] p-6 space-y-3">
+                <label class="block text-sm sm:text-lg font-bold text-[#34eb77]">
+                    내 차례입니다! 제시어에 대해 설명해 주세요
                 </label>
-                <div class="flex gap-2">
-                    <input type="text" id="student-word-field" maxlength="6" placeholder="단어 입력"
-                           class="flex-1 p-3 bg-[#0d111a] border-2 border-[#34eb77] text-white text-base focus:outline-none"
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="student-word-field" placeholder="설명 입력 (글자 수 제한 없음)"
+                           class="flex-1 p-4 bg-[#0d111a] border-2 border-[#34eb77] text-white text-lg sm:text-xl focus:outline-none"
                            onkeypress="if(event.key === 'Enter') studentSubmitWord()">
-                    <button onclick="studentSubmitWord()" class="px-5 arcade-btn arcade-btn-green font-bold text-base">
+                    <button onclick="studentSubmitWord()" class="px-8 py-4 arcade-btn arcade-btn-green font-bold text-lg sm:text-xl">
                         전송
                     </button>
                 </div>
             </div>
 
             <!-- [그림 릴레이 모드] 캔버스 -->
-            <div id="live-draw-container" class="hidden space-y-3">
-                <div class="flex justify-between items-center bg-[#111622] border border-[#334155] px-3 py-2">
-                    <span id="draw-status-label" class="text-xs sm:text-sm text-[#fde047]">화가: ---</span>
-                    <div id="draw-color-palette" class="hidden flex gap-2">
-                        <button onclick="setPenColor('#000000')" class="w-5 h-5 bg-black border border-white"></button>
-                        <button onclick="setPenColor('#ff4d94')" class="w-5 h-5 bg-[#ff4d94] border border-white"></button>
-                        <button onclick="setPenColor('#34eb77')" class="w-5 h-5 bg-[#34eb77] border border-white"></button>
-                        <button onclick="setPenColor('#4cc9f0')" class="w-5 h-5 bg-[#4cc9f0] border border-white"></button>
+            <div id="live-draw-container" class="hidden space-y-4">
+                <div class="flex justify-between items-center bg-[#111622] border-2 border-[#334155] px-5 py-3">
+                    <span id="draw-status-label" class="text-base sm:text-xl font-bold text-[#fde047]">화가: ---</span>
+                    <div id="draw-color-palette" class="hidden flex gap-3">
+                        <button onclick="setPenColor('#000000')" class="w-7 h-7 bg-black border-2 border-white"></button>
+                        <button onclick="setPenColor('#ff4d94')" class="w-7 h-7 bg-[#ff4d94] border-2 border-white"></button>
+                        <button onclick="setPenColor('#34eb77')" class="w-7 h-7 bg-[#34eb77] border-2 border-white"></button>
+                        <button onclick="setPenColor('#4cc9f0')" class="w-7 h-7 bg-[#4cc9f0] border-2 border-white"></button>
                     </div>
                 </div>
-                <div class="w-full h-64 sm:h-72 border-4 border-[#34eb77] bg-white">
+                <div class="w-full h-96 sm:h-[30rem] border-4 border-[#34eb77] bg-white">
                     <canvas id="draw-canvas" class="w-full h-full"></canvas>
                 </div>
-                <button id="student-draw-done-btn" onclick="studentSubmitDraw()" class="hidden w-full p-3.5 arcade-btn arcade-btn-green font-bold text-base">
+                <button id="student-draw-done-btn" onclick="studentSubmitDraw()" class="hidden w-full p-4 arcade-btn arcade-btn-green font-bold text-lg sm:text-xl">
                     그리기 완료 ▶
                 </button>
             </div>
 
             <!-- [투표 진입 전 3초 반투명 검은색 오버레이] -->
             <div id="vote-intro-overlay" class="fixed inset-0 z-40 bg-black/80 hidden flex-col items-center justify-center p-6 text-center">
-                <div class="space-y-3">
-                    <h2 class="text-3xl sm:text-5xl font-bold text-white tracking-wider">
+                <div class="space-y-4">
+                    <h2 class="text-4xl sm:text-6xl font-bold text-white tracking-wider">
                         라이어는 누구 일까요?
                     </h2>
-                    <p class="text-base sm:text-xl text-[#cbd5e1]">
+                    <p class="text-xl sm:text-2xl text-[#cbd5e1]">
                         투표해 봅시다.
                     </p>
                 </div>
             </div>
 
             <!-- [어몽어스 스타일 네모 박스 투표창 & 투표 결과 공개창] -->
-            <div id="live-vote-container" class="hidden bg-[#1e293b] border-4 border-[#94a3b8] p-4 sm:p-5 space-y-4 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+            <div id="live-vote-container" class="hidden bg-[#1e293b] border-4 border-[#94a3b8] p-6 sm:p-8 space-y-6 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
                 <!-- 상단 헤더 -->
-                <div class="flex flex-col sm:flex-row justify-between items-center gap-2 bg-[#0f172a] border-2 border-[#475569] px-4 py-2.5">
-                    <h3 id="vote-header-title" class="text-lg sm:text-2xl font-bold text-white tracking-wide">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-[#0f172a] border-2 border-[#475569] px-5 py-4">
+                    <h3 id="vote-header-title" class="text-xl sm:text-3xl font-bold text-white tracking-wide">
                         라이어는 누구 일까요?
                     </h3>
-                    <div class="flex items-center gap-3">
-                        <span id="vote-instruction-text" class="text-xs text-[#fde047]">투표해 봅시다!</span>
-                        <span id="vote-timer-badge" class="px-2.5 py-1 bg-[#ff4d94] text-[#1f0510] text-xs font-bold">10초</span>
+                    <div class="flex items-center gap-4">
+                        <span id="vote-instruction-text" class="text-sm sm:text-base text-[#fde047]">투표해 봅시다!</span>
+                        <span id="vote-timer-badge" class="px-3.5 py-1.5 bg-[#ff4d94] text-[#1f0510] text-sm sm:text-base font-bold">10초</span>
                     </div>
                 </div>
 
                 <!-- 어몽어스 네모 박스 플레이어 카드 Grid -->
-                <div id="live-vote-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div id="live-vote-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- JS에서 네모 박스 카드로 렌더링 -->
                 </div>
 
                 <!-- 하단 바: 왼쪽 밑 초록색 SKIP 버튼 & SKIP 투표자 배지 + 우측 현황 -->
-                <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t-2 border-[#334155]">
-                    <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap justify-between items-center gap-4 pt-4 border-t-2 border-[#334155]">
+                    <div class="flex flex-wrap items-center gap-3.5">
                         <button id="student-skip-vote-btn" onclick="studentCastVote('SKIP')"
-                            class="px-5 py-2.5 arcade-btn arcade-btn-green text-sm sm:text-base font-bold tracking-wider">
+                            class="px-7 py-3.5 arcade-btn arcade-btn-green text-base sm:text-lg font-bold tracking-wider">
                             SKIP
                         </button>
-                        <span id="skip-vote-count-label" class="text-xs font-bold text-[#cbd5e1]">SKIP: 0표</span>
+                        <span id="skip-vote-count-label" class="text-sm sm:text-base font-bold text-[#cbd5e1]">SKIP: 0표</span>
                         <!-- 투표 종료 후 SKIP을 누른 플레이어 미니 크루원 아이콘들 -->
-                        <div id="skip-voters-icons" class="flex flex-wrap items-center gap-1"></div>
+                        <div id="skip-voters-icons" class="flex flex-wrap items-center gap-1.5"></div>
                     </div>
 
                     <div id="host-vote-controls" class="hidden">
-                        <button onclick="hostFinalizeVote()" class="px-4 py-2.5 arcade-btn arcade-btn-pink font-bold text-xs sm:text-sm">
+                        <button onclick="hostFinalizeVote()" class="px-5 py-3.5 arcade-btn arcade-btn-pink font-bold text-sm sm:text-base">
                             투표 즉시 마감 ▶
                         </button>
                     </div>
                 </div>
             </div>
+
+            <!-- [선생님 관리창 전용] 우주 방출 진행 중 컨트롤 패널 (전자칠판에서 애니메이션 재생 중) -->
+            <div id="host-ejection-control-panel" class="hidden bg-[#111622] border-4 border-[#fde047] p-6 text-center space-y-4">
+                <div class="text-sm text-[#4cc9f0] font-bold">📺 전자칠판에서 우주 방출 연출이 재생 중입니다</div>
+                <p id="host-eject-summary-1" class="text-xl sm:text-2xl font-bold text-white">판정 결과</p>
+                <p id="host-eject-summary-2" class="text-base text-[#fde047]">남은 라이어 수</p>
+                <button id="host-panel-next-round-btn" onclick="hostProceedAfterEjection()" class="hidden px-8 py-4 arcade-btn arcade-btn-green text-lg font-bold">
+                    다음 라운드 진행 ▶
+                </button>
+            </div>
         </section>
 
-        <!-- 5-2. 우주 추방(방출) 연출 화면 -->
-        <section id="screen-ejection" class="hidden fixed inset-0 z-40 bg-[#04060c] flex flex-col items-center justify-center overflow-hidden p-6">
-            <!-- 별 배경 컨테이너 -->
+        <!-- 5-2. [학생 화면 전용] 우주 방출 연출 중 검은색 대기 화면 -->
+        <section id="screen-student-ejection-wait" class="hidden fixed inset-0 z-40 bg-black flex flex-col items-center justify-center p-6 text-center">
+            <div class="space-y-4">
+                <h2 class="text-3xl sm:text-5xl font-bold text-white tracking-wider leading-snug">
+                    전자칠판을 바라봐 주세요.
+                </h2>
+                <p class="text-sm sm:text-lg text-[#94a3b8] tracking-wide">
+                    투표 수가 많은 학생의 정체가 드러납니다!
+                </p>
+            </div>
+        </section>
+
+        <!-- 6. [전자칠판 전용] 어몽어스 스타일 우주 방출 연출 화면 -->
+        <section id="screen-ejection" class="hidden fixed inset-0 z-40 bg-[#04060b] flex flex-col items-center justify-between p-6 overflow-hidden">
             <div id="space-stars-container" class="absolute inset-0 pointer-events-none"></div>
 
-            <!-- 빙글빙글 날아가는 캐릭터 -->
-            <div id="eject-character-flyer" class="eject-fly-anim flex flex-col items-center gap-2 z-10">
-                <div id="eject-avatar-box" class="w-24 h-28 flex items-center justify-center drop-shadow-[0_0_18px_rgba(255,255,255,0.65)]">
-                    <!-- 어몽어스 캐릭터 SVG -->
-                </div>
-                <span id="eject-avatar-name" class="px-2.5 py-0.5 bg-black/75 border border-white text-xs sm:text-sm text-white font-bold">
+            <div class="relative z-10 text-xs sm:text-sm text-[#4cc9f0] tracking-widest pt-2">
+                EJECTION SEQUENCE · SMARTBOARD
+            </div>
+
+            <!-- 우주 공간에서 회전하며 날아가는 방출 플레이어 -->
+            <div id="eject-character-flyer" class="eject-fly-anim z-10 flex flex-col items-center gap-2">
+                <div id="eject-avatar-box"></div>
+                <span id="eject-avatar-name" class="px-3 py-1 bg-black/80 border border-white text-sm sm:text-base font-bold text-white">
                     플레이어
                 </span>
             </div>
 
-            <!-- 중앙 판정 텍스트 -->
-            <div class="relative z-20 mt-44 sm:mt-52 text-center space-y-3 bg-black/65 border-2 border-[#334155] px-6 py-5 max-w-xl w-full">
+            <!-- 하단 판정 자막 & 다음 라운드 안내 -->
+            <div class="relative z-10 text-center space-y-3 pb-8 max-w-2xl">
                 <p id="eject-line-1" class="text-xl sm:text-3xl font-bold text-white tracking-wide leading-snug">
-                    (플레이어)님은 라이어가 아니였습니다.
+                    판정 결과
                 </p>
                 <p id="eject-line-2" class="text-base sm:text-xl font-bold text-[#fde047]">
                     라이어가 1명 남았습니다.
                 </p>
-
-                <!-- 다음 라운드 전환 컨트롤 (호스트 / 자동 카운트다운) -->
-                <div id="eject-next-controls" class="pt-4">
-                    <button id="host-next-round-btn" onclick="hostProceedAfterEjection()" class="hidden w-full p-3.5 arcade-btn arcade-btn-green text-base sm:text-lg font-bold">
-                        다음 라운드 진행 ▶
-                    </button>
-                    <p id="auto-next-round-text" class="hidden text-xs sm:text-sm text-[#4cc9f0] blink-text">
-                        5초 후 다음 라운드로 넘어갑니다...
-                    </p>
-                </div>
+                <p id="auto-next-round-text" class="hidden text-sm sm:text-base text-[#34eb77] blink-text pt-2">
+                    5초 후 다음 라운드로 넘어갑니다...
+                </p>
+                <button id="host-next-round-btn" onclick="hostProceedAfterEjection()" class="hidden mt-3 px-8 py-4 arcade-btn arcade-btn-green text-lg font-bold">
+                    다음 라운드 진행 ▶
+                </button>
             </div>
         </section>
 
-        <!-- 6. 최종 결과 화면 -->
-        <section id="screen-result" class="hidden max-w-xl mx-auto text-center space-y-5 bg-[#111622] border-2 border-[#fde047] p-6">
-            <div class="space-y-2">
-                <div id="result-emoji" class="text-4xl text-[#34eb77]">WIN!</div>
-                <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-[#fde047]">라이어 검거 성공!</h2>
-                <p id="result-desc" class="text-xs sm:text-sm text-[#cbd5e1]">모든 라이어를 찾아냈습니다!</p>
-            </div>
+        <!-- 7. 최종 결과 화면 -->
+        <section id="screen-result" class="hidden max-w-2xl mx-auto bg-[#111622] border-4 border-[#fde047] p-6 sm:p-8 text-center space-y-6">
+            <div id="result-emoji" class="text-4xl text-[#34eb77]">WIN!</div>
+            <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-[#fde047]">게임 종료!</h2>
+            <p id="result-desc" class="text-sm sm:text-base text-[#cbd5e1]">결과 설명</p>
 
-            <!-- 라이어 역전 찬스 -->
-            <div id="liar-chance-box" class="hidden bg-[#1f0a14] border-2 border-[#ff4d94] p-4 space-y-3">
-                <h3 class="text-base font-bold text-[#ff4d94]">FINAL CHANCE (라이어 역전 기회)</h3>
-                <p class="text-xs text-[#cbd5e1]">
-                    라이어(<span id="caught-liar-name" class="text-[#fde047] font-bold"></span>)가 제시어를 맞히면 역전승합니다!
+            <!-- 라이어 최후 역전 찬스 박스 -->
+            <div id="liar-chance-box" class="hidden bg-[#241016] border-2 border-[#ff4d94] p-5 space-y-3">
+                <div class="text-sm sm:text-base font-bold text-[#ff4d94]">FINAL CHANCE (라이어 역전 기회)</div>
+                <p class="text-xs sm:text-sm text-white">
+                    라이어(<span id="caught-liar-name" class="text-[#fde047] font-bold">---</span>)가 제시어를 맞히면 역전승합니다!
                 </p>
-                <div id="host-liar-chance-btns" class="hidden flex gap-2 pt-1">
-                    <button onclick="hostResolveLiarGuess(true)" class="flex-1 p-2.5 arcade-btn arcade-btn-yellow text-xs font-bold">
-                        정답 맞힘 (라이어 승)
+                <div id="host-liar-chance-btns" class="hidden flex gap-3 pt-2">
+                    <button onclick="hostResolveLiarGuess(true)" class="flex-1 p-3 arcade-btn arcade-btn-pink font-bold text-sm">
+                        라이어 정답 (역전승)
                     </button>
-                    <button onclick="hostResolveLiarGuess(false)" class="flex-1 p-2.5 bg-[#1e293b] border border-[#475569] text-white text-xs">
-                        틀림 (시민 팀 승)
+                    <button onclick="hostResolveLiarGuess(false)" class="flex-1 p-3 arcade-btn arcade-btn-green font-bold text-sm">
+                        오답 (시민 승리)
                     </button>
                 </div>
             </div>
 
-            <!-- 정답 공개 박스 -->
-            <div id="final-answer-card" class="bg-[#0d111a] border-2 border-[#34eb77] p-5 space-y-2">
-                <p class="text-xs text-[#34eb77]">SECRET WORD</p>
-                <p id="final-word" class="text-3xl sm:text-4xl font-bold text-white">떡볶이</p>
-                <p class="text-xs sm:text-sm text-[#94a3b8] pt-2">
-                    LIAR: <span id="final-liar" class="text-[#ff4d94] font-bold">홍길동</span>
-                </p>
+            <!-- 정답 제시어 & 라이어 공개 박스 -->
+            <div class="bg-[#0d111a] border-2 border-[#34eb77] p-5 space-y-2">
+                <div class="text-xs text-[#34eb77] tracking-widest">SECRET WORD</div>
+                <div id="final-word" class="text-3xl sm:text-4xl font-bold text-white">제시어</div>
+                <div class="text-sm text-[#94a3b8] pt-1">
+                    LIAR: <span id="final-liar" class="text-[#ff4d94] font-bold">라이어</span>
+                </div>
             </div>
 
-            <!-- 호스트 다음 게임 버튼 -->
+            <!-- 선생님 전용 다시하기/대기실 복귀 컨트롤 -->
             <div id="host-result-controls" class="hidden flex gap-3">
-                <button onclick="hostStartGame()" class="flex-1 p-3.5 arcade-btn arcade-btn-green font-bold text-base">
+                <button onclick="hostStartGame()" class="flex-1 p-4 arcade-btn arcade-btn-green font-bold text-base">
                     새 게임 시작 ▶
                 </button>
-                <button onclick="hostBackToLobby()" class="px-4 py-3.5 border border-[#334155] bg-[#0d111a] text-xs text-white">
+                <button onclick="hostBackToLobby()" class="flex-1 p-4 arcade-btn arcade-btn-blue font-bold text-base">
                     대기실로
                 </button>
             </div>
@@ -784,9 +900,13 @@
         import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. 제시어 데이터베이스 (다중 선택용 분야 확장)
+        // 1. 제시어 데이터베이스 (크리스마스 특별 분야 포함)
         // ==========================================
         const WORD_DATABASE = {
+            christmas: {
+                name: "🎄 크리스마스",
+                words: ["산타클로스", "루돌프", "크리스마스트리", "눈사람", "선물상자", "산타썰매", "캐럴", "진저브레드", "크리스마스양말", "굴뚝", "화이트크리스마스", "스노우볼", "케이크", "트리장식", "징글벨"]
+            },
             food: {
                 name: "음식",
                 words: ["떡볶이", "김밥", "라면", "치킨", "피자", "탕후루", "마라탕", "햄버거", "돈가스", "비빔밥", "붕어빵", "수박", "아이스크림", "초밥", "삼겹살"]
@@ -875,6 +995,11 @@
 
         const CREW_HATS = [
             { id: 'none',       name: '없음' },
+            { id: 'santa',      name: '🎅 산타모자' },
+            { id: 'rudolph',    name: '🦌 루돌프뿔' },
+            { id: 'xmastree',   name: '🎄 트리모자' },
+            { id: 'snowman',    name: '⛄ 눈사람' },
+            { id: 'gift',       name: '🎁 선물리본' },
             { id: 'sprout',     name: '🌱 새싹' },
             { id: 'crown',      name: '👑 왕관' },
             { id: 'party',      name: '🎉 파티모자' },
@@ -883,7 +1008,6 @@
             { id: 'bunny',      name: '🐰 토끼귀' },
             { id: 'glasses',    name: '🕶️ 선글라스' },
             { id: 'cat',        name: '🐱 고양이귀' },
-            { id: 'santa',      name: '🎅 산타모자' },
             { id: 'halo',       name: '😇 천사링' },
             { id: 'egg',        name: '🍳 계란후라이' }
         ];
@@ -894,6 +1018,32 @@
 
         function getHatSVG(hatId) {
             switch (hatId) {
+                case 'rudolph':
+                    return `
+                        <path d="M36,27 L28,11 M28,17 L22,14 M32,14 L36,9" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M70,27 L78,11 M78,17 L84,14 M74,14 L70,9" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="81" cy="54" r="5" fill="#ef4444" stroke="#000000" stroke-width="2"/>
+                    `;
+                case 'xmastree':
+                    return `
+                        <polygon points="53,2 35,26 71,26" fill="#16a34a" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+                        <polygon points="53,0 50,5 56,5" fill="#fde047"/>
+                        <circle cx="48" cy="16" r="2.5" fill="#ef4444"/>
+                        <circle cx="58" cy="20" r="2.5" fill="#38bdf8"/>
+                    `;
+                case 'snowman':
+                    return `
+                        <circle cx="53" cy="18" r="10" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+                        <rect x="44" y="6" width="18" height="6" fill="#1e293b" stroke="#000000" stroke-width="2"/>
+                        <rect x="40" y="11" width="26" height="3" fill="#ef4444"/>
+                        <polygon points="53,18 61,19 53,21" fill="#f97316"/>
+                    `;
+                case 'gift':
+                    return `
+                        <rect x="39" y="13" width="28" height="14" fill="#ef4444" stroke="#000000" stroke-width="2.5"/>
+                        <rect x="50" y="13" width="6" height="14" fill="#fde047"/>
+                        <path d="M53,13 C46,6 42,10 50,13 M53,13 C60,6 64,10 56,13" stroke="#fde047" stroke-width="3" fill="none"/>
+                    `;
                 case 'sprout':
                     return `
                         <path d="M52,26 Q52,14 54,10" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -1153,7 +1303,7 @@
             totalRounds: 5,
             nextRoundMode: 'manual',
             voteTime: 10,
-            selectedCategories: ['food', 'school', 'animal', 'item']
+            selectedCategories: ['christmas', 'food', 'school', 'animal', 'item']
         };
 
         let roomData = null;
@@ -1238,7 +1388,9 @@
             Object.values(pMap).forEach(p => {
                 if (p && p.id) {
                     const existing = mergedMap.get(p.id) || {};
-                    mergedMap.set(p.id, { ...existing, ...p });
+                    // 이미 방출(eliminated: true)된 상태는 절대 되살아나지 않도록 유지
+                    const isEliminated = Boolean(existing.eliminated || p.eliminated);
+                    mergedMap.set(p.id, { ...existing, ...p, eliminated: isEliminated });
                 }
             });
 
@@ -1738,7 +1890,12 @@
             const randomWord = catObj.words[Math.floor(Math.random() * catObj.words.length)];
 
             if (isFirstGame) {
-                roomData.players.forEach(p => { p.eliminated = false; });
+                roomData.players.forEach(p => {
+                    p.eliminated = false;
+                    if (roomData.playerMap && roomData.playerMap[p.id]) {
+                        roomData.playerMap[p.id].eliminated = false;
+                    }
+                });
                 const shuffled = [...roomData.players].sort(() => Math.random() - 0.5);
                 const actualLiarCount = Math.min(hostSettings.liarCount, Math.max(1, roomData.players.length - 1));
                 roomData.liarIds = shuffled.slice(0, actualLiarCount).map(p => p.id);
@@ -1798,7 +1955,7 @@
                 if (roomData.status === 'playing') {
                     if (roomData.timer > 0) {
                         roomData.timer -= 1;
-                        await saveRoomData(clientState.roomCode, roomData);
+                        await saveRoomData(clientState.roomCode, roomData, { timer: roomData.timer });
                     } else {
                         clearInterval(hostTimerInterval);
                         await triggerVoteIntroPhase();
@@ -1806,7 +1963,7 @@
                 } else if (roomData.status === 'voting') {
                     if (roomData.voteTimer > 0) {
                         roomData.voteTimer -= 1;
-                        await saveRoomData(clientState.roomCode, roomData);
+                        await saveRoomData(clientState.roomCode, roomData, { voteTimer: roomData.voteTimer });
                     } else {
                         clearInterval(hostTimerInterval);
                         await hostFinalizeVote();
@@ -1883,21 +2040,31 @@
         }
 
         window.studentSubmitWord = async function() {
+            const me = roomData ? roomData.players.find(p => p.id === clientState.playerId) : null;
+            if (me && me.eliminated) {
+                showBottomToast("관전자는 채팅을 칠 수 없습니다.");
+                return;
+            }
             const input = document.getElementById('student-word-field');
             const word = input.value.trim();
-            if (!word || word.length > 6) {
-                showModal("1~6글자 사이의 한 단어를 입력하세요!");
+            if (!word) {
+                showModal("설명을 입력해 주세요!");
                 return;
             }
             playSound('submit');
             input.value = '';
-            roomData.submissions.push({
+            const submissionObj = {
                 playerId: clientState.playerId,
                 playerName: clientState.playerName,
                 word: word
+            };
+            const nextIdx = getNextAliveTurnIdx(roomData.currentTurnIdx);
+            roomData.submissions.push(submissionObj);
+            roomData.currentTurnIdx = nextIdx;
+            await saveRoomData(clientState.roomCode, roomData, {
+                submissions: arrayUnion(submissionObj),
+                currentTurnIdx: nextIdx
             });
-            roomData.currentTurnIdx = getNextAliveTurnIdx(roomData.currentTurnIdx);
-            await saveRoomData(clientState.roomCode, roomData);
             if (clientState.isSoloPractice) checkBotTurn();
         };
 
@@ -1957,9 +2124,14 @@
 
         window.studentSubmitDraw = async function() {
             playSound('submit');
-            roomData.canvasDataUrl = canvas.toDataURL('image/png');
-            roomData.currentTurnIdx = getNextAliveTurnIdx(roomData.currentTurnIdx);
-            await saveRoomData(clientState.roomCode, roomData);
+            const dataUrl = canvas.toDataURL('image/png');
+            const nextIdx = getNextAliveTurnIdx(roomData.currentTurnIdx);
+            roomData.canvasDataUrl = dataUrl;
+            roomData.currentTurnIdx = nextIdx;
+            await saveRoomData(clientState.roomCode, roomData, {
+                canvasDataUrl: dataUrl,
+                currentTurnIdx: nextIdx
+            });
         };
 
         // ==========================================
@@ -1969,6 +2141,10 @@
             if (!roomData || roomData.status !== 'voting') return;
             if (clientState.role === 'host') {
                 showBottomToast("선생님은 투표가 불가합니다.");
+                return;
+            }
+            if (targetId === clientState.playerId) {
+                showBottomToast("자기 자신은 투표할 수 없어요.");
                 return;
             }
             const me = roomData.players.find(p => p.id === clientState.playerId);
@@ -2055,6 +2231,9 @@
             if (targetPlayer) {
                 targetPlayer.eliminated = true;
             }
+            if (roomData.playerMap && roomData.playerMap[topPlayerId]) {
+                roomData.playerMap[topPlayerId].eliminated = true;
+            }
             const wasLiar = roomData.liarIds.includes(topPlayerId);
             const remainingLiarsAfter = roomData.players.filter(p => !p.eliminated && roomData.liarIds.includes(p.id)).length;
 
@@ -2106,6 +2285,19 @@
                 }, 1000);
             }
         }
+
+        window.openSmartboardWindow = function() {
+            if (!clientState.roomCode) return;
+            playSound('click');
+            const boardUrl = `${window.location.origin}${window.location.pathname}?board=${clientState.roomCode}`;
+            const width = Math.min(1440, window.screen.availWidth || 1280);
+            const height = Math.min(900, window.screen.availHeight || 800);
+            window.open(
+                boardUrl,
+                'PixelLiarSmartboard',
+                `popup=yes,width=${width},height=${height},left=40,top=40,menubar=no,toolbar=no,location=no,status=no,personalbar=no,scrollbars=yes,resizable=yes`
+            );
+        };
 
         window.hostProceedAfterEjection = async function() {
             if (autoNextInterval) clearInterval(autoNextInterval);
@@ -2218,7 +2410,17 @@
 
             // 1. 대기실 (Lobby)
             if (roomData.status === 'lobby') {
-                if (clientState.role === 'host') {
+                if (clientState.role === 'board') {
+                    showScreen('screen-board-lobby');
+                    document.getElementById('board-lobby-code').innerText = roomData.code;
+                    document.getElementById('board-lobby-count').innerText = roomData.players.length;
+                    document.getElementById('board-lobby-players').innerHTML = roomData.players.map(p => `
+                        <div class="flex items-center gap-2 px-4 py-2 bg-[#0d111a] border-2 border-[#34eb77] text-sm sm:text-base font-bold text-white">
+                            ${renderCrewSVG(p.colorId || 'white', p.hatId || 'none', 'w-8 h-9')}
+                            <span>${p.name}</span>
+                        </div>
+                    `).join('');
+                } else if (clientState.role === 'host') {
                     showScreen('screen-host-lobby');
                     document.getElementById('host-player-count').innerText = roomData.players.length;
                     const list = document.getElementById('host-player-list');
@@ -2254,6 +2456,8 @@
             // 2. 게임 진행 / 투표 진입 안내 / 투표 / 투표 결과 공개
             if (roomData.status === 'playing' || roomData.status === 'vote_intro' || roomData.status === 'voting' || roomData.status === 'vote_reveal') {
                 showScreen('screen-game-live');
+                const hostEjectPanel = document.getElementById('host-ejection-control-panel');
+                if (hostEjectPanel) hostEjectPanel.classList.add('hidden');
 
                 document.getElementById('live-round-badge').innerText = `R ${roomData.currentRound}/${roomData.totalRounds}`;
                 document.getElementById('live-category').innerText = roomData.categoryName;
@@ -2277,6 +2481,33 @@
                     skipToVoteBtn.classList.add('hidden');
                 }
 
+                // 선생님 전용 관리 모니터 (제시어 + 라이어 + 실시간 투표 내역)
+                const hostMonitor = document.getElementById('host-monitor-banner');
+                if (clientState.role === 'host') {
+                    hostMonitor.classList.remove('hidden');
+                    const liarNames = roomData.players.filter(p => roomData.liarIds.includes(p.id)).map(p => p.name).join(', ');
+                    document.getElementById('host-monitor-word').innerText = roomData.secretWord;
+                    document.getElementById('host-monitor-liars').innerText = liarNames || '없음';
+
+                    const voteLogEl = document.getElementById('host-live-vote-log');
+                    if (roomData.status === 'voting' || roomData.status === 'vote_reveal') {
+                        voteLogEl.classList.remove('hidden');
+                        const entries = Object.entries(roomData.votes || {}).map(([voterId, targetId]) => {
+                            const voter = roomData.players.find(p => p.id === voterId);
+                            const target = targetId === 'SKIP' ? { name: 'SKIP' } : roomData.players.find(p => p.id === targetId);
+                            return `${voter ? voter.name : '?'} → ${target ? target.name : '?'}`;
+                        });
+                        voteLogEl.innerText = entries.length > 0
+                            ? `실시간 투표 현황: ${entries.join('  |  ')}`
+                            : '실시간 투표 현황: 아직 투표한 학생이 없습니다.';
+                    } else {
+                        voteLogEl.classList.add('hidden');
+                    }
+                } else {
+                    hostMonitor.classList.add('hidden');
+                }
+
+                // 학생 전용 비밀 배너 (전자칠판 및 선생님 화면에는 절대 표시 안 함)
                 const secretBanner = document.getElementById('student-secret-banner');
                 if (clientState.role === 'student') {
                     secretBanner.classList.remove('hidden');
@@ -2331,12 +2562,15 @@
 
                     const isReveal = (roomData.status === 'vote_reveal');
                     document.getElementById('vote-header-title').innerText = isReveal ? '투표 결과 공개!' : '라이어는 누구 일까요?';
-                    document.getElementById('vote-instruction-text').innerText = isReveal ? '최다 득표자가 곧 방출됩니다...' : '투표해 봅시다!';
+                    document.getElementById('vote-instruction-text').innerText = isReveal
+                        ? '최다 득표자가 곧 방출됩니다...'
+                        : (clientState.role === 'board' ? '학생들이 스마트폰으로 투표 중입니다...' : '투표해 봅시다!');
                     document.getElementById('vote-timer-badge').innerText = isReveal ? 'RESULT' : `${roomData.voteTimer}초`;
 
                     const myVote = roomData.votes[clientState.playerId];
                     const meObj = roomData.players.find(p => p.id === clientState.playerId);
                     const amIEliminated = meObj && meObj.eliminated;
+                    const isNonVoterRole = (clientState.role === 'host' || clientState.role === 'board');
 
                     const votersByTarget = {};
                     const skipVotersList = [];
@@ -2356,7 +2590,7 @@
                         const isSelected = myVote === p.id;
                         const votersForThis = votersByTarget[p.id] || [];
                         const voteCount = votersForThis.length;
-                        const disabled = isDead || isReveal || (clientState.role === 'student' && (!!myVote || amIEliminated));
+                        const disabled = isDead || isReveal || isNonVoterRole || (clientState.role === 'student' && (!!myVote || amIEliminated));
 
                         let cardBorder = 'border-[#64748b] bg-[#0f172a] hover:border-[#34eb77]';
                         if (isDead) cardBorder = 'border-[#334155] bg-[#090d16] opacity-50 cursor-not-allowed';
@@ -2402,8 +2636,13 @@
                     }).join('');
 
                     const skipBtn = document.getElementById('student-skip-vote-btn');
-                    skipBtn.disabled = isReveal || (clientState.role === 'student' && (!!myVote || amIEliminated));
-                    skipBtn.innerText = myVote === 'SKIP' ? "SKIP (선택됨)" : "SKIP";
+                    if (clientState.role === 'board') {
+                        skipBtn.classList.add('hidden');
+                    } else {
+                        skipBtn.classList.remove('hidden');
+                        skipBtn.disabled = isReveal || isNonVoterRole || (clientState.role === 'student' && (!!myVote || amIEliminated));
+                        skipBtn.innerText = myVote === 'SKIP' ? "SKIP (선택됨)" : "SKIP";
+                    }
 
                     document.getElementById('skip-vote-count-label').innerText = `SKIP: ${skipVotersList.length}표`;
                     const skipIconsBox = document.getElementById('skip-voters-icons');
@@ -2425,7 +2664,7 @@
                     return;
                 }
 
-                // 설명 단계 (playing)
+                // 설명 단계 (playing) - 전자칠판(board)은 채팅 입력창 숨김, 설명 보드만 표시
                 voteContainer.classList.add('hidden');
                 if (roomData.mode === 'word') {
                     wordBoard.classList.remove('hidden');
@@ -2435,19 +2674,30 @@
                     document.getElementById('live-word-grid').innerHTML = roomData.submissions.map(sub => {
                         const subPlayer = roomData.players.find(pl => pl.id === sub.playerId);
                         return `
-                            <div class="bg-[#0d111a] border border-[#34eb77] p-3 text-center">
-                                <div class="flex items-center justify-center gap-1.5 mb-1">
-                                    ${renderCrewSVG(subPlayer ? (subPlayer.colorId || 'white') : 'white', subPlayer ? (subPlayer.hatId || 'none') : 'none', 'w-5 h-6')}
-                                    <span class="text-[11px] text-[#94a3b8]">${sub.playerName}</span>
+                            <div class="bg-[#0d111a] border-2 border-[#34eb77] p-5 text-center flex flex-col justify-center">
+                                <div class="flex items-center justify-center gap-2 mb-2">
+                                    ${renderCrewSVG(subPlayer ? (subPlayer.colorId || 'white') : 'white', subPlayer ? (subPlayer.hatId || 'none') : 'none', 'w-7 h-8')}
+                                    <span class="text-xs sm:text-sm text-[#94a3b8]">${sub.playerName}</span>
                                 </div>
-                                <div class="text-base sm:text-lg font-bold text-[#fde047]">"${sub.word}"</div>
+                                <div class="text-xl sm:text-2xl font-bold text-[#fde047] break-words">"${sub.word}"</div>
                             </div>
                         `;
                     }).join('');
 
                     const myInputBox = document.getElementById('student-word-input-box');
-                    if (clientState.role === 'student' && curPlayer && curPlayer.id === clientState.playerId && !curPlayer.eliminated && roomData.status === 'playing') {
-                        myInputBox.classList.remove('hidden');
+                    const meStudent = roomData.players.find(pl => pl.id === clientState.playerId);
+                    if (clientState.role === 'student' && roomData.status === 'playing') {
+                        if (meStudent && meStudent.eliminated) {
+                            myInputBox.classList.remove('hidden');
+                            const field = document.getElementById('student-word-field');
+                            if (field) field.placeholder = "관전자 모드입니다 (채팅 불가)";
+                        } else if (curPlayer && curPlayer.id === clientState.playerId) {
+                            myInputBox.classList.remove('hidden');
+                            const field = document.getElementById('student-word-field');
+                            if (field) field.placeholder = "설명 입력 (글자 수 제한 없음)";
+                        } else {
+                            myInputBox.classList.add('hidden');
+                        }
                     } else {
                         myInputBox.classList.add('hidden');
                     }
@@ -2475,10 +2725,36 @@
             }
 
             // 3. 우주 추방(방출) 연출 화면 (Ejection)
+            // - 전자칠판용(board) 및 혼자 연습(isSoloPractice): 우주 배경 굴러가는 연출 화면 표시
+            // - 학생(student): 검은색 화면에 "전자칠판을 바라봐 주세요." + "투표 수가 많은 학생의 정체가 드러납니다!"
+            // - 선생님(host): 관리창 판정 결과 및 다음 라운드 진행 컨트롤 표시
             if (roomData.status === 'ejection') {
-                showScreen('screen-ejection');
-                if (prevPhase !== 'ejection' && roomData.ejectionInfo) {
-                    triggerEjectionSpaceAnimation(roomData.ejectionInfo);
+                if (clientState.role === 'board' || clientState.isSoloPractice) {
+                    showScreen('screen-ejection');
+                    if (prevPhase !== 'ejection' && roomData.ejectionInfo) {
+                        triggerEjectionSpaceAnimation(roomData.ejectionInfo);
+                    }
+                } else if (clientState.role === 'student') {
+                    showScreen('screen-student-ejection-wait');
+                } else {
+                    showScreen('screen-game-live');
+                    document.getElementById('live-vote-container').classList.add('hidden');
+                    const hostEjectPanel = document.getElementById('host-ejection-control-panel');
+                    if (hostEjectPanel && roomData.ejectionInfo) {
+                        hostEjectPanel.classList.remove('hidden');
+                        const info = roomData.ejectionInfo;
+                        document.getElementById('host-eject-summary-1').innerText = info.isSkipped
+                            ? "투표가 스킵(SKIP)되어 아무도 방출되지 않았습니다."
+                            : (info.wasLiar ? `${info.ejectedName} 님은 라이어 였습니다.` : `${info.ejectedName}님은 라이어가 아니였습니다.`);
+                        document.getElementById('host-eject-summary-2').innerText = `남은 라이어: ${info.remainingLiars}명`;
+                        const isAllDone = (info.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
+                        const panelBtn = document.getElementById('host-panel-next-round-btn');
+                        if (clientState.role === 'host' && !isAllDone && roomData.nextRoundMode === 'manual') {
+                            panelBtn.classList.remove('hidden');
+                        } else {
+                            panelBtn.classList.add('hidden');
+                        }
+                    }
                 }
                 return;
             }
@@ -2495,28 +2771,55 @@
                 const chanceBox = document.getElementById('liar-chance-box');
                 const hostChanceBtns = document.getElementById('host-liar-chance-btns');
                 const hostResultCtrls = document.getElementById('host-result-controls');
+                const amILiar = clientState.role === 'student' && roomData.liarIds.includes(clientState.playerId);
 
                 if (roomData.winner === 'citizens_chance') {
-                    document.getElementById('result-emoji').innerText = "CAUGHT!";
-                    document.getElementById('result-title').innerText = "모든 라이어 검거 완료!";
-                    document.getElementById('result-desc').innerText = "라이어에게 최후의 제시어 맞히기 역전 찬스가 주어집니다!";
-                    chanceBox.classList.remove('hidden');
-                    document.getElementById('caught-liar-name').innerText = liarNamesText;
-                    hostChanceBtns.classList.toggle('hidden', clientState.role !== 'host');
+                    if (amILiar) {
+                        document.getElementById('result-emoji').innerText = "DEFEAT...";
+                        document.getElementById('result-emoji').className = "text-4xl text-[#ff4d94]";
+                        document.getElementById('result-title').innerText = "라이어인 내가 검거 되었다!";
+                        document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#ff4d94]";
+                        document.getElementById('result-desc').innerText = "정체가 들통나 시민 팀에게 패배했습니다...";
+                        chanceBox.classList.add('hidden');
+                        hostChanceBtns.classList.add('hidden');
+                    } else {
+                        document.getElementById('result-emoji').innerText = "CAUGHT!";
+                        document.getElementById('result-emoji').className = "text-4xl text-[#34eb77]";
+                        document.getElementById('result-title').innerText = "모든 라이어 검거 완료!";
+                        document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
+                        document.getElementById('result-desc').innerText = "라이어에게 최후의 제시어 맞히기 역전 찬스가 주어집니다!";
+                        chanceBox.classList.remove('hidden');
+                        document.getElementById('caught-liar-name').innerText = liarNamesText;
+                        hostChanceBtns.classList.toggle('hidden', clientState.role !== 'host');
+                    }
                 } else if (roomData.winner === 'liar_reverse') {
                     document.getElementById('result-emoji').innerText = "REVERSE!";
+                    document.getElementById('result-emoji').className = "text-4xl text-[#34eb77]";
                     document.getElementById('result-title').innerText = "라이어 대역전승!";
+                    document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
                     document.getElementById('result-desc').innerText = `라이어(${liarNamesText})가 제시어를 맞혔습니다!`;
                     chanceBox.classList.add('hidden');
                 } else if (roomData.winner === 'liar_win_rounds') {
                     document.getElementById('result-emoji').innerText = "LIAR WIN!";
+                    document.getElementById('result-emoji').className = "text-4xl text-[#34eb77]";
                     document.getElementById('result-title').innerText = "라이어 승리!";
+                    document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
                     document.getElementById('result-desc').innerText = "설정한 라운드가 모두 끝나도록 라이어가 살아남았습니다!";
                     chanceBox.classList.add('hidden');
                 } else {
-                    document.getElementById('result-emoji').innerText = "WIN!";
-                    document.getElementById('result-title').innerText = "시민 팀 최종 승리!";
-                    document.getElementById('result-desc').innerText = "라이어를 모두 찾아내고 제시어도 지켜냈습니다!";
+                    if (amILiar) {
+                        document.getElementById('result-emoji').innerText = "DEFEAT...";
+                        document.getElementById('result-emoji').className = "text-4xl text-[#ff4d94]";
+                        document.getElementById('result-title').innerText = "라이어인 내가 검거 되었다!";
+                        document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#ff4d94]";
+                        document.getElementById('result-desc').innerText = "최후의 역전 찬스까지 실패하여 패배했습니다...";
+                    } else {
+                        document.getElementById('result-emoji').innerText = "WIN!";
+                        document.getElementById('result-emoji').className = "text-4xl text-[#34eb77]";
+                        document.getElementById('result-title').innerText = "시민 팀 최종 승리!";
+                        document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
+                        document.getElementById('result-desc').innerText = "라이어를 모두 찾아내고 제시어도 지켜냈습니다!";
+                    }
                     chanceBox.classList.add('hidden');
                 }
 
@@ -2528,7 +2831,7 @@
         // 14. 공통 UI 헬퍼 (화면 전환, 모달, 토스트)
         // ==========================================
         window.showScreen = function(screenId) {
-            const screens = ['screen-home', 'screen-student-join', 'screen-host-lobby', 'screen-student-lobby', 'screen-game-live', 'screen-ejection', 'screen-result'];
+            const screens = ['screen-home', 'screen-student-join', 'screen-host-lobby', 'screen-student-lobby', 'screen-board-lobby', 'screen-game-live', 'screen-student-ejection-wait', 'screen-ejection', 'screen-result'];
             screens.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
@@ -2541,13 +2844,19 @@
             if (screenId === 'screen-host-lobby') {
                 if (header) header.classList.add('hidden');
                 if (appMain) {
-                    appMain.classList.remove('max-w-4xl');
+                    appMain.classList.remove('max-w-4xl', 'max-w-7xl');
                     appMain.classList.add('max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
+                }
+            } else if (screenId === 'screen-game-live' || screenId === 'screen-board-lobby') {
+                if (header) header.classList.remove('hidden');
+                if (appMain) {
+                    appMain.classList.remove('max-w-4xl', 'max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
+                    appMain.classList.add('max-w-7xl');
                 }
             } else {
                 if (header) header.classList.remove('hidden');
                 if (appMain) {
-                    appMain.classList.remove('max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
+                    appMain.classList.remove('max-w-7xl', 'max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
                     appMain.classList.add('max-w-4xl');
                 }
             }
@@ -2593,14 +2902,59 @@
         // ==========================================
         // 15. 페이지 로드 시 초기화
         // ==========================================
+        // 15. 크리스마스 눈송이 생성 & 페이지 로드 초기화
+        // ==========================================
+        function startChristmasSnowEffect() {
+            const snowLayer = document.getElementById('xmas-snow-layer');
+            if (!snowLayer) return;
+            snowLayer.innerHTML = '';
+            const count = 36;
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'pixel-snowflake';
+                const size = (Math.floor(Math.random() * 4) + 3) + 'px';
+                flake.style.width = size;
+                flake.style.height = size;
+                flake.style.left = (Math.random() * 100) + 'vw';
+                flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                flake.style.animationDelay = (-Math.random() * 10) + 's';
+                snowLayer.appendChild(flake);
+            }
+        }
+
         window.onload = async function() {
+            startChristmasSnowEffect();
+            const params = new URLSearchParams(window.location.search);
+            const boardParam = params.get('board');
+            const roomParam = params.get('room');
+
+            if (boardParam && boardParam.length === 4) {
+                const overlay = document.getElementById('loading-overlay');
+                if (overlay) overlay.classList.add('hidden');
+                await initCloud();
+                clientState.role = 'board';
+                clientState.roomCode = boardParam.toUpperCase();
+                clientState.playerName = '전자칠판(DISPLAY)';
+                document.getElementById('header-room-badge').innerText = `📺 SMARTBOARD · ${clientState.roomCode}`;
+                document.getElementById('header-room-badge').classList.remove('hidden');
+                if (useCloud && db) {
+                    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', clientState.roomCode);
+                    const snap = await getDoc(roomRef);
+                    if (snap.exists()) {
+                        roomData = normalizeRoomPlayers(snap.data());
+                    }
+                    subscribeToRoom(clientState.roomCode);
+                }
+                showScreen('screen-board-lobby');
+                renderRoomState();
+                return;
+            }
+
             runLoadingSequence();
             await initCloud();
             renderHostCategoryChips();
             renderAvatarCustomizerUI();
 
-            const params = new URLSearchParams(window.location.search);
-            const roomParam = params.get('room');
             if (roomParam && roomParam.length === 4) {
                 document.getElementById('join-room-code').value = roomParam.toUpperCase();
                 showScreen('screen-student-join');
