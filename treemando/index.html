@@ -82,6 +82,24 @@
             animation: windowSnowFall linear infinite;
         }
 
+        /* 모달 및 드롭다운 부드러운 팝업 애니메이션 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 상단 별/배너 은은한 부유 애니메이션 */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: gentleFloat 3.2s ease-in-out infinite;
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
@@ -128,41 +146,41 @@
     </div>
 
     <!-- 상단 헤더 -->
-    <header class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 z-30 mb-3 relative">
+    <header class="w-full max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4 z-30 mb-4 relative">
         <div class="text-center sm:text-left">
-            <div class="flex items-center justify-center sm:justify-start gap-2">
-                <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full">3D INTERACTIVE</span>
-                <h1 class="christmas-font text-3xl md:text-5xl font-bold text-yellow-400 tracking-wider drop-shadow-md">
+            <div class="flex items-center justify-center sm:justify-start gap-2.5">
+                <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 text-sm font-bold px-3 py-0.5 rounded-full">3D INTERACTIVE</span>
+                <h1 class="christmas-font text-4xl md:text-6xl font-bold text-yellow-400 tracking-wider drop-shadow-md">
                     Merry Christmas!
                 </h1>
             </div>
-            <p class="text-xs md:text-sm text-gray-300 mt-1">3D 트리를 360도 돌려가며 장식을 달고 친구에게 공유해보세요 ✨</p>
+            <p class="text-sm md:text-base text-gray-200 mt-1">3D 트리를 360도 돌려가며 장식을 달고 친구에게 공유해보세요 ✨</p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
             <!-- 배경 테마 변경 버튼 -->
             <div class="relative z-50">
-                <button id="bg-toggle" class="glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium hover:bg-white/20 transition flex items-center gap-1.5">
+                <button id="bg-toggle" class="glass-panel px-4 py-2.5 rounded-full text-sm md:text-base font-medium hover:bg-white/20 transition flex items-center gap-2">
                     <i class="fas fa-palette text-amber-300"></i>
                     <span id="bg-text">배경: 겨울 밤하늘</span>
                 </button>
-                <div id="bg-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 bg-slate-950/95 backdrop-blur-xl border border-amber-300/30 rounded-2xl p-2 shadow-[0_15px_40px_rgba(0,0,0,0.85)] z-50 flex flex-col gap-1">
+                <div id="bg-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-52 bg-slate-950/95 backdrop-blur-xl border border-amber-300/30 rounded-2xl p-2.5 shadow-[0_15px_40px_rgba(0,0,0,0.85)] z-50 flex flex-col gap-1.5">
                     <!-- JS로 배경 옵션 동적 생성 -->
                 </div>
             </div>
-            <button id="rotate-toggle" class="glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium hover:bg-white/20 transition flex items-center gap-1.5">
+            <button id="rotate-toggle" class="glass-panel px-4 py-2.5 rounded-full text-sm md:text-base font-medium hover:bg-white/20 transition flex items-center gap-2">
                 <i class="fas fa-sync-alt text-sky-400"></i>
                 <span id="rotate-text">자동 회전</span>
             </button>
-            <button id="music-toggle" class="glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium hover:bg-white/20 transition flex items-center gap-1.5">
+            <button id="music-toggle" class="glass-panel px-4 py-2.5 rounded-full text-sm md:text-base font-medium hover:bg-white/20 transition flex items-center gap-2">
                 <i class="fas fa-music text-pink-400"></i>
                 <span id="music-text">캐롤 켜기</span>
             </button>
-            <button id="header-share-btn" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white shadow-lg shadow-rose-500/30 transition flex items-center gap-1.5">
+            <button id="header-share-btn" class="px-5 py-2.5 rounded-full text-sm md:text-base font-bold bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white shadow-lg shadow-rose-500/30 transition flex items-center gap-2">
                 <i class="fas fa-share-nodes"></i>
                 <span>트리 공유</span>
             </button>
-            <button id="new-tree-btn" class="hidden glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-emerald-600/40 hover:bg-emerald-600/60 border-emerald-400/30 transition flex items-center gap-1.5">
+            <button id="new-tree-btn" class="hidden glass-panel px-4 py-2.5 rounded-full text-sm md:text-base font-medium bg-emerald-600/40 hover:bg-emerald-600/60 border-emerald-400/30 transition flex items-center gap-2">
                 <i class="fas fa-plus"></i>
                 <span>나도 트리 만들기</span>
             </button>
@@ -170,93 +188,93 @@
     </header>
 
     <!-- 메인 컨텐츠 영역 -->
-    <main id="main-layout" class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center z-10 my-auto">
+    <main id="main-layout" class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-7 items-center z-10 my-auto">
         
         <!-- 왼쪽/중앙: 3D 크리스마스 트리 뷰포트 -->
         <div id="tree-viewport-wrapper" class="lg:col-span-7 flex flex-col items-center justify-center relative w-full">
             
             <!-- 트리 제목 배너 (클릭해서 이름 바로 수정 가능) -->
-            <div class="glass-panel px-6 py-2 rounded-full mb-3 text-center max-w-md w-full z-10 flex items-center justify-center gap-2">
-                <span id="display-title" class="text-base sm:text-lg font-bold text-amber-300">🎄 나의 3D 크리스마스 트리</span>
-                <button id="edit-title-badge" class="text-xs text-gray-300 hover:text-yellow-300 transition" title="트리 이름 지정하기">
+            <div class="glass-panel px-7 py-2.5 rounded-full mb-3.5 text-center max-w-lg w-full z-10 flex items-center justify-center gap-2.5 animate-float">
+                <span id="display-title" class="text-lg sm:text-xl font-bold text-amber-300">🎄 나의 3D 크리스마스 트리</span>
+                <button id="edit-title-badge" class="text-sm text-gray-300 hover:text-yellow-300 transition p-1" title="트리 이름 지정하기">
                     <i class="fas fa-pen"></i>
                 </button>
             </div>
 
             <!-- 3D 캔버스 래퍼 -->
-            <div id="canvas-wrapper" class="relative w-full h-[420px] sm:h-[480px] rounded-3xl overflow-hidden glass-panel shadow-2xl border border-white/15 transition-all duration-300">
+            <div id="canvas-wrapper" class="relative w-full h-[470px] sm:h-[550px] rounded-3xl overflow-hidden glass-panel shadow-2xl border border-white/15 transition-all duration-300">
                 <div id="canvas-container"></div>
 
                 <!-- 조작 가이드 뱃지 -->
-                <div class="absolute top-3 left-3 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full text-[11px] text-gray-200 pointer-events-none flex items-center gap-2">
+                <div class="absolute top-3.5 left-3.5 bg-black/55 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs sm:text-sm text-gray-200 pointer-events-none flex items-center gap-2.5">
                     <span><i class="fas fa-arrows-rotate text-yellow-400"></i> 드래그: 회전</span>
                     <span>•</span>
                     <span><i class="fas fa-search-plus text-sky-400"></i> 휠/핀치: 확대</span>
                 </div>
 
                 <!-- 안내 문구 -->
-                <div id="empty-guide" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-xs text-yellow-200 pointer-events-none whitespace-nowrap border border-yellow-400/30">
-                    장식을 고른 뒤 3D 트리 표면을 클릭(터치)해 붙여보세요!
+                <div id="empty-guide" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/65 backdrop-blur-md px-5 py-2.5 rounded-full text-xs sm:text-sm text-yellow-200 pointer-events-none whitespace-nowrap border border-yellow-400/30">
+                    장식을 고른 뒤 트리에 달고, 한 번 더 누르면 메모를 남길 수 있어요!
                 </div>
             </div>
 
             <!-- 하단 컨트롤 버튼 (편집 모드일 때만 보임) -->
-            <div id="editor-controls" class="flex flex-wrap items-center justify-center gap-2 mt-3">
-                <div class="glass-panel p-1 rounded-xl flex items-center gap-1">
-                    <button id="mode-add-btn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-1.5">
+            <div id="editor-controls" class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
+                <div class="glass-panel p-1.5 rounded-2xl flex items-center gap-1.5">
+                    <button id="mode-add-btn" class="px-4 py-2 rounded-xl text-sm sm:text-base font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-2">
                         <i class="fas fa-plus-circle"></i> 추가 모드
                     </button>
-                    <button id="mode-del-btn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+                    <button id="mode-del-btn" class="px-4 py-2 rounded-xl text-sm sm:text-base font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-2">
                         <i class="fas fa-eraser"></i> 삭제 모드
                     </button>
                 </div>
-                <button id="undo-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-1.5">
+                <button id="undo-btn" class="glass-panel px-4 py-2.5 rounded-2xl text-sm sm:text-base text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-2">
                     <i class="fas fa-undo"></i> 마지막 취소
                 </button>
-                <button id="clear-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+                <button id="clear-btn" class="glass-panel px-4 py-2.5 rounded-2xl text-sm sm:text-base text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-2">
                     <i class="fas fa-trash-alt"></i> 전체 초기화
                 </button>
-                <button id="magic-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5">
+                <button id="magic-btn" class="glass-panel px-4 py-2.5 rounded-2xl text-sm sm:text-base text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-2">
                     <i class="fas fa-wand-magic-sparkles"></i> 360° 자동 꾸미기
                 </button>
             </div>
         </div>
 
         <!-- 오른쪽: 장식 팔레트 & 메시지 작성 패널 -->
-        <div class="lg:col-span-5 flex flex-col gap-4 w-full">
+        <div class="lg:col-span-5 flex flex-col gap-5 w-full">
             
             <!-- 1. 편집 모드 패널 -->
-            <div id="edit-panel" class="glass-panel p-5 rounded-3xl flex flex-col gap-4 shadow-xl">
+            <div id="edit-panel" class="glass-panel p-6 sm:p-7 rounded-3xl flex flex-col gap-5 shadow-xl">
                 
                 <!-- 장식 선택 섹션 -->
                 <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-gray-100 flex items-center gap-2">
                             <i class="fas fa-holly-berry text-red-400"></i> 1. 입체 장식 선택 후 트리 클릭
                         </h2>
-                        <span id="selected-label" class="text-xs font-bold text-yellow-400">선택: 🔴 빨간 볼</span>
+                        <span id="selected-label" class="text-sm sm:text-base font-bold text-yellow-400">선택: 🔴 빨간 볼</span>
                     </div>
                     
                     <!-- 오너먼트 그리드 -->
-                    <div id="ornament-palette" class="grid grid-cols-6 gap-2 bg-black/25 p-3 rounded-2xl max-h-44 overflow-y-auto">
+                    <div id="ornament-palette" class="grid grid-cols-6 gap-2.5 bg-black/25 p-3.5 rounded-2xl max-h-56 overflow-y-auto">
                         <!-- JS로 동적 생성 -->
                     </div>
-                    <p id="mode-helper-text" class="text-[11px] text-amber-200/90 mt-1.5 text-right">* 추가 모드: 트리 클릭 시 장식 부착 / 부착된 장식 클릭 시 메모 작성!</p>
+                    <p id="mode-helper-text" class="text-xs sm:text-sm text-amber-200/90 mt-2 text-right">* 추가 모드: 트리 클릭 시 장식 부착 / 달린 장식을 한 번 더 누르면 메모 작성!</p>
                 </div>
 
                 <!-- 트리 이름 설정 섹션 -->
-                <div class="border-t border-white/10 pt-3">
-                    <h2 class="text-sm font-bold text-gray-200 mb-2 flex items-center gap-2">
+                <div class="border-t border-white/10 pt-4">
+                    <h2 class="text-base sm:text-lg font-bold text-gray-100 mb-2.5 flex items-center gap-2">
                         <i class="fas fa-tree text-emerald-400"></i> 2. 트리 이름 지정
                     </h2>
                     <div>
                         <input type="text" id="input-title" maxlength="25" placeholder="예: 민지의 반짝이는 3D 트리" 
-                               class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
+                               class="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-base text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
                     </div>
                 </div>
 
                 <!-- 공유하기 버튼 -->
-                <button id="share-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-bold text-base shadow-lg shadow-rose-500/30 transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+                <button id="share-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-bold text-lg shadow-lg shadow-rose-500/30 transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2.5">
                     <i class="fas fa-share-nodes"></i> 트리 공유 링크 만들기
                 </button>
             </div>
@@ -269,41 +287,41 @@
 
     <!-- 오너먼트 메모 작성 / 확인 모달 -->
     <div id="memo-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
-            <div id="memo-ornament-icon" class="w-16 h-16 bg-amber-400/20 rounded-full flex items-center justify-center mx-auto mb-3 text-4xl">
+        <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl animate-pop-in">
+            <div id="memo-ornament-icon" class="w-20 h-20 bg-amber-400/20 rounded-full flex items-center justify-center mx-auto mb-3.5 text-5xl animate-float">
                 🔴
             </div>
-            <h3 id="memo-modal-title" class="text-xl font-bold text-yellow-300 mb-1">장식에 메모 남기기</h3>
-            <p id="memo-modal-subtitle" class="text-xs text-gray-300 mb-4">이 장식을 누르면 보낸 사람과 따뜻한 메시지가 열립니다 ✨</p>
+            <h3 id="memo-modal-title" class="text-2xl font-bold text-yellow-300 mb-1.5">장식에 메모 남기기</h3>
+            <p id="memo-modal-subtitle" class="text-sm text-gray-300 mb-5">이 장식을 누르면 보낸 사람과 따뜻한 메시지가 열립니다 ✨</p>
 
             <!-- 작성 폼 (편집 모드용) -->
-            <div id="memo-form-area" class="space-y-3 text-left">
+            <div id="memo-form-area" class="space-y-3.5 text-left">
                 <div>
-                    <label class="block text-xs text-amber-200 mb-1">보낸 사람</label>
+                    <label class="block text-sm text-amber-200 mb-1.5">보낸 사람</label>
                     <input type="text" id="memo-sender-input" maxlength="16" placeholder="예: 산타할아버지, 지민이"
-                           class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
+                           class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-base text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
                 </div>
                 <div>
-                    <label class="block text-xs text-amber-200 mb-1">메모 내용</label>
+                    <label class="block text-sm text-amber-200 mb-1.5">메모 내용</label>
                     <textarea id="memo-text-input" rows="3" maxlength="120" placeholder="메리 크리스마스! 올 한 해도 정말 고생 많았어 🎄❤️"
-                              class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition resize-none"></textarea>
+                              class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-base text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition resize-none"></textarea>
                 </div>
-                <div class="flex gap-2 pt-2">
-                    <button id="close-memo-btn" type="button" class="w-1/3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm text-gray-300 transition">
+                <div class="flex gap-2.5 pt-2">
+                    <button id="close-memo-btn" type="button" class="w-1/3 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-sm sm:text-base text-gray-300 transition">
                         닫기
                     </button>
-                    <button id="save-memo-btn" type="button" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">
+                    <button id="save-memo-btn" type="button" class="w-2/3 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition">
                         등록하기
                     </button>
                 </div>
             </div>
 
             <!-- 읽기 전용 카드 (공유 링크 조회용) -->
-            <div id="memo-read-area" class="hidden text-left bg-white/10 border border-amber-300/30 rounded-2xl p-4 mt-2">
-                <p id="memo-read-text" class="text-sm sm:text-base text-white leading-relaxed whitespace-pre-wrap break-words min-h-[64px]">메모 내용</p>
-                <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between">
-                    <span class="text-xs text-amber-300">From. <strong id="memo-read-sender" class="text-sm">보낸 사람</strong></span>
-                    <button id="close-read-memo-btn" type="button" class="px-4 py-1.5 rounded-full bg-yellow-400 text-slate-950 font-bold text-xs hover:bg-yellow-300 transition">
+            <div id="memo-read-area" class="hidden text-left bg-white/10 border border-amber-300/30 rounded-2xl p-5 mt-2">
+                <p id="memo-read-text" class="text-base sm:text-lg text-white leading-relaxed whitespace-pre-wrap break-words min-h-[76px]">메모 내용</p>
+                <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+                    <span class="text-sm text-amber-300">From. <strong id="memo-read-sender" class="text-base">보낸 사람</strong></span>
+                    <button id="close-read-memo-btn" type="button" class="px-5 py-2 rounded-full bg-yellow-400 text-slate-950 font-bold text-sm hover:bg-yellow-300 transition">
                         확인
                     </button>
                 </div>
@@ -313,34 +331,34 @@
 
     <!-- 공유 모달 (트리 이름 최종 확인 및 링크 공유) -->
     <div id="share-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
-            <div class="w-16 h-16 bg-yellow-400/20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+        <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-3xl max-w-lg w-full p-7 text-center shadow-2xl animate-pop-in">
+            <div class="w-20 h-20 bg-yellow-400/20 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl animate-float">
                 🎄
             </div>
-            <h3 class="text-xl font-bold text-white mb-1">나만의 3D 트리 공유하기</h3>
-            <p class="text-xs text-gray-300 mb-4">링크에 접속하면 지정한 트리 이름과 함께 3D 트리만 깔끔하게 보여집니다.</p>
+            <h3 class="text-2xl font-bold text-white mb-1.5">나만의 3D 트리 공유하기</h3>
+            <p class="text-sm text-gray-300 mb-5">링크에 접속하면 지정한 트리 이름과 함께 3D 트리만 깔끔하게 보여집니다.</p>
             
-            <div class="text-left mb-3">
-                <label class="block text-xs text-amber-300 font-semibold mb-1">표시될 트리 이름</label>
+            <div class="text-left mb-4">
+                <label class="block text-sm text-amber-300 font-semibold mb-1.5">표시될 트리 이름</label>
                 <input type="text" id="modal-title-input" maxlength="25" placeholder="예: 민지의 크리스마스 트리"
-                       class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
+                       class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-base text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
             </div>
 
-            <div class="flex items-center gap-2 bg-black/40 p-2 rounded-xl border border-white/10 mb-5">
-                <input type="text" id="share-url-input" readonly class="bg-transparent text-xs text-gray-300 w-full focus:outline-none px-2">
-                <button id="copy-url-btn" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-lg shrink-0 transition">
+            <div class="flex items-center gap-2 bg-black/40 p-2.5 rounded-xl border border-white/10 mb-6">
+                <input type="text" id="share-url-input" readonly class="bg-transparent text-sm text-gray-300 w-full focus:outline-none px-2">
+                <button id="copy-url-btn" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold text-sm px-5 py-2.5 rounded-lg shrink-0 transition">
                     복사하기
                 </button>
             </div>
 
-            <button id="close-modal-btn" class="text-sm text-gray-400 hover:text-white underline">
+            <button id="close-modal-btn" class="text-base text-gray-400 hover:text-white underline">
                 닫고 계속 꾸미기
             </button>
         </div>
     </div>
 
     <!-- 토스트 알림 -->
-    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white text-slate-900 font-bold px-6 py-3 rounded-full shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 text-sm flex items-center gap-2">
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white text-slate-900 font-bold px-7 py-3.5 rounded-full shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 text-base flex items-center gap-2.5">
         <i class="fas fa-check-circle text-emerald-600"></i>
         <span id="toast-msg">알림 메시지</span>
     </div>
@@ -401,8 +419,10 @@
         let ornamentGroup;          // 배치된 3D 장식 그룹
         let placedMeshList = [];    // 삭제 검사용 메쉬 배열
         let snowParticles;          // 3D 눈 파티클
+        let sparkleParticles;       // 3D 반짝이 먼지 파티클
         let garlandLights = [];     // 반짝이는 전구 배열
         let topStarMesh;            // 꼭대기 별
+        let animatedOrnaments = []; // 등장 바운스 및 메모 배지 애니메이션 대상
         const textureCache = {};    // 이모지 텍스처 캐시
 
         // DOM 요소
@@ -418,6 +438,7 @@
             initThreeScene();
             build3DTree();
             create3DSnow();
+            create3DSparkles();
             initWindowSnow();
             renderPalette();
             renderBgMenu();
@@ -482,8 +503,8 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.id = theme.id;
-                btn.className = 'bg-option-btn w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm hover:bg-white/15 transition flex items-center gap-2';
-                btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0" style="background: ${theme.preview || theme.css}"></span><span>${theme.label}</span>`;
+                btn.className = 'bg-option-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm sm:text-base hover:bg-white/15 transition flex items-center gap-2.5';
+                btn.innerHTML = `<span class="w-4 h-4 rounded-full border border-white/40 shrink-0" style="background: ${theme.preview || theme.css}"></span><span>${theme.label}</span>`;
                 btn.addEventListener('click', () => {
                     applyBgTheme(theme.id);
                     bgMenu.classList.add('hidden');
@@ -878,6 +899,37 @@
             scene.add(snowParticles);
         }
 
+        // 6-1. 트리 주변 은은한 황금빛 반짝이(Sparkle) 파티클 생성
+        function create3DSparkles() {
+            const count = 90;
+            const positions = new Float32Array(count * 3);
+            const phases = new Float32Array(count);
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 0.8 + Math.random() * 2.8;
+                positions[i * 3] = Math.cos(angle) * radius;
+                positions[i * 3 + 1] = 0.6 + Math.random() * 5.2;
+                positions[i * 3 + 2] = Math.sin(angle) * radius;
+                phases[i] = Math.random() * Math.PI * 2;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('phase', new THREE.BufferAttribute(phases, 1));
+
+            const mat = new THREE.PointsMaterial({
+                color: 0xffe066,
+                size: 0.085,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            sparkleParticles = new THREE.Points(geo, mat);
+            scene.add(sparkleParticles);
+        }
+
         // 7. 이모지 -> 고해상도 3D 스프라이트 텍스처 변환기
         function getEmojiTexture(emoji) {
             if (textureCache[emoji]) return textureCache[emoji];
@@ -897,9 +949,10 @@
         }
 
         // 8. 3D 오너먼트 메쉬 생성 및 배치
-        function createOrnamentMesh(ornData, x, y, z) {
+        function createOrnamentMesh(ornData, x, y, z, animateSpawn = false) {
             const def = ORNAMENTS.find(o => o.id === ornData.id) || ORNAMENTS[0];
             let mesh;
+            const baseScale = def.type === 'sprite' ? 0.45 : 1.0;
 
             if (def.type === 'sphere') {
                 // 입체 광택 크리스마스 볼
@@ -917,16 +970,17 @@
                     transparent: true
                 });
                 mesh = new THREE.Sprite(mat);
-                mesh.scale.set(0.45, 0.45, 1);
+                mesh.scale.set(baseScale, baseScale, 1);
             }
 
-            // 메모가 등록된 장식에는 작은 황금 별빛 표시(링/글로우) 추가
+            let badge = null;
+            // 메모가 등록된 장식에는 작은 편지 배지 추가
             if (ornData.memo || ornData.sender) {
                 const badgeMat = new THREE.SpriteMaterial({
                     map: getEmojiTexture('💌'),
                     transparent: true
                 });
-                const badge = new THREE.Sprite(badgeMat);
+                badge = new THREE.Sprite(badgeMat);
                 badge.scale.set(0.24, 0.24, 1);
                 badge.position.set(0.14, 0.16, 0.14);
                 mesh.add(badge);
@@ -934,18 +988,41 @@
 
             mesh.position.set(x, y, z);
             mesh.userData = { ornData };
+
+            // 새로 달린 장식일 때 탄력 등장(Elastic Pop) 애니메이션 적용
+            if (animateSpawn) {
+                mesh.scale.setScalar(0.01 * baseScale);
+                animatedOrnaments.push({
+                    mesh,
+                    baseScale,
+                    badge,
+                    spawnProgress: 0,
+                    phase: Math.random() * Math.PI * 2
+                });
+            } else if (badge) {
+                animatedOrnaments.push({
+                    mesh,
+                    baseScale,
+                    badge,
+                    spawnProgress: 1,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
             return mesh;
         }
 
         // 8-1. 상태(placedOrnaments)를 3D 씬의 오너먼트 그룹과 동기화
-        function syncOrnamentsToScene() {
+        function syncOrnamentsToScene(lastAddedOrnament = null) {
             while (ornamentGroup.children.length > 0) {
                 ornamentGroup.remove(ornamentGroup.children[0]);
             }
             placedMeshList = [];
+            animatedOrnaments = [];
 
             state.placedOrnaments.forEach(ornData => {
-                const mesh = createOrnamentMesh(ornData, ornData.x, ornData.y, ornData.z);
+                const isNew = lastAddedOrnament === ornData;
+                const mesh = createOrnamentMesh(ornData, ornData.x, ornData.y, ornData.z, isNew);
                 ornamentGroup.add(mesh);
                 placedMeshList.push(mesh);
             });
@@ -1011,7 +1088,7 @@
                 // 공유 보기 모드나 삭제 모드에서는 새 장식을 달지 않음
                 if (state.isViewMode || state.interactionMode === 'delete') return;
 
-                // 2) 트리 나뭇잎 표면을 클릭했는지 확인 -> 해당 3D 좌표에 장식 추가 후 메모 모달 오픈
+                // 2) 트리 나뭇잎 표면을 클릭했는지 확인 -> 해당 3D 좌표에 장식만 먼저 부착
                 const hitTree = raycaster.intersectObjects(treeFoliageMeshes);
                 if (hitTree.length > 0) {
                     const hit = hitTree[0];
@@ -1027,8 +1104,11 @@
                         memo: ''
                     };
                     state.placedOrnaments.push(newOrnament);
-                    syncOrnamentsToScene();
-                    openMemoModal(newOrnament, false);
+                    syncOrnamentsToScene(newOrnament);
+
+                    if (state.placedOrnaments.length === 1) {
+                        showToast('장식을 달았어요! 한 번 더 누르면 메모를 남길 수 있어요 💌');
+                    }
                 }
             });
         }
@@ -1071,15 +1151,15 @@
             const helperText = document.getElementById('mode-helper-text');
 
             if (mode === 'add') {
-                addBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-1.5';
-                delBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5';
-                helperText.textContent = '* 추가 모드: 트리 클릭 시 장식 부착 / 장식 클릭 시 보낸 사람 & 메모 등록!';
-                helperText.className = 'text-[11px] text-amber-200/90 mt-1.5 text-right';
+                addBtn.className = 'px-4 py-2 rounded-xl text-sm sm:text-base font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-2';
+                delBtn.className = 'px-4 py-2 rounded-xl text-sm sm:text-base font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-2';
+                helperText.textContent = '* 추가 모드: 트리 클릭 시 장식 부착 / 달린 장식을 한 번 더 누르면 메모 작성!';
+                helperText.className = 'text-xs sm:text-sm text-amber-200/90 mt-2 text-right';
             } else {
-                delBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-500 text-white shadow transition flex items-center gap-1.5';
-                addBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-emerald-300 hover:bg-emerald-500/20 transition flex items-center gap-1.5';
+                delBtn.className = 'px-4 py-2 rounded-xl text-sm sm:text-base font-bold bg-rose-500 text-white shadow transition flex items-center gap-2';
+                addBtn.className = 'px-4 py-2 rounded-xl text-sm sm:text-base font-bold text-emerald-300 hover:bg-emerald-500/20 transition flex items-center gap-2';
                 helperText.textContent = '* 삭제 모드: 지우고 싶은 트리 위 장식을 클릭하면 바로 삭제됩니다.';
-                helperText.className = 'text-[11px] text-rose-300 mt-1.5 text-right';
+                helperText.className = 'text-xs sm:text-sm text-rose-300 mt-2 text-right';
             }
         }
 
@@ -1089,7 +1169,7 @@
             ORNAMENTS.forEach(item => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `ornament-btn aspect-square flex items-center justify-center text-2xl sm:text-3xl bg-white/5 hover:bg-white/20 rounded-xl transition cursor-pointer ${state.selectedOrnamentId === item.id ? 'selected' : ''}`;
+                btn.className = `ornament-btn aspect-square flex items-center justify-center text-3xl sm:text-4xl bg-white/5 hover:bg-white/20 rounded-2xl transition cursor-pointer ${state.selectedOrnamentId === item.id ? 'selected' : ''}`;
                 btn.textContent = item.emoji;
                 btn.title = item.label;
 
@@ -1109,9 +1189,11 @@
             requestAnimationFrame(animate);
             const time = Date.now() * 0.003;
 
-            // 꼭대기 별 천천히 회전
+            // 꼭대기 별 회전 및 은은한 맥동(Pulse)
             if (topStarMesh) {
-                topStarMesh.rotation.y = time * 0.6;
+                topStarMesh.rotation.y = time * 0.65;
+                const starPulse = 1 + Math.sin(time * 2.2) * 0.06;
+                topStarMesh.scale.setScalar(starPulse);
             }
 
             // 전구 반짝임 애니메이션
@@ -1119,6 +1201,38 @@
                 const scale = 0.8 + Math.sin(time * 2 + bulb.userData.phase) * 0.35;
                 bulb.scale.setScalar(scale);
             });
+
+            // 부착된 장식 등장 탄력 애니메이션 & 메모 배지 부유 연출
+            for (let i = animatedOrnaments.length - 1; i >= 0; i--) {
+                const item = animatedOrnaments[i];
+                if (item.spawnProgress < 1) {
+                    item.spawnProgress = Math.min(1, item.spawnProgress + 0.075);
+                    // 탄력 있는 오버슈트 곡선 (easeOutBack 근사)
+                    const p = item.spawnProgress;
+                    const elastic = 1 + Math.sin(p * Math.PI * 1.35) * (1 - p) * 0.45;
+                    item.mesh.scale.setScalar(item.baseScale * p * elastic);
+                    if (item.spawnProgress >= 1) {
+                        item.mesh.scale.setScalar(item.baseScale);
+                        if (!item.badge) {
+                            animatedOrnaments.splice(i, 1);
+                        }
+                    }
+                }
+                if (item.badge) {
+                    const floatOffset = Math.sin(time * 2.4 + item.phase) * 0.035;
+                    item.badge.position.y = 0.16 + floatOffset;
+                }
+            }
+
+            // 3D 반짝이 먼지 부유 애니메이션
+            if (sparkleParticles) {
+                sparkleParticles.rotation.y = time * 0.08;
+                const spArr = sparkleParticles.geometry.attributes.position.array;
+                for (let i = 0; i < spArr.length; i += 3) {
+                    spArr[i + 1] += Math.sin(time * 1.5 + i) * 0.003;
+                }
+                sparkleParticles.geometry.attributes.position.needsUpdate = true;
+            }
 
             // 3D 눈 내리기 애니메이션
             if (snowParticles) {
@@ -1371,20 +1485,20 @@
                 emptyGuide.classList.remove('hidden');
 
                 treeViewportWrapper.classList.remove('lg:col-span-7');
-                treeViewportWrapper.classList.add('lg:col-span-12', 'max-w-4xl', 'mx-auto');
-                canvasWrapper.classList.remove('h-[420px]', 'sm:h-[480px]');
-                canvasWrapper.classList.add('h-[500px]', 'sm:h-[580px]');
+                treeViewportWrapper.classList.add('lg:col-span-12', 'max-w-5xl', 'mx-auto');
+                canvasWrapper.classList.remove('h-[470px]', 'sm:h-[550px]');
+                canvasWrapper.classList.add('h-[560px]', 'sm:h-[650px]');
             } else {
                 editPanel.classList.remove('hidden');
                 editorControls.classList.remove('hidden');
                 editTitleBadge.classList.remove('hidden');
                 newTreeBtn.classList.add('hidden');
-                emptyGuide.textContent = '장식을 고른 뒤 3D 트리 표면을 클릭(터치)해 붙여보세요!';
+                emptyGuide.textContent = '장식을 고른 뒤 트리에 달고, 한 번 더 누르면 메모를 남길 수 있어요!';
 
                 treeViewportWrapper.classList.add('lg:col-span-7');
-                treeViewportWrapper.classList.remove('lg:col-span-12', 'max-w-4xl', 'mx-auto');
-                canvasWrapper.classList.add('h-[420px]', 'sm:h-[480px]');
-                canvasWrapper.classList.remove('h-[500px]', 'sm:h-[580px]');
+                treeViewportWrapper.classList.remove('lg:col-span-12', 'max-w-5xl', 'mx-auto');
+                canvasWrapper.classList.add('h-[470px]', 'sm:h-[550px]');
+                canvasWrapper.classList.remove('h-[560px]', 'sm:h-[650px]');
             }
 
             // 레이아웃 크기 변경 후 3D 캔버스 리사이즈 반영
