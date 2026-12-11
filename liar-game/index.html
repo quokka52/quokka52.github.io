@@ -1936,6 +1936,23 @@
             }
 
             const alivePlayers = roomData.players.filter(p => !p.eliminated);
+            const aliveLiarsCount = alivePlayers.filter(p => roomData.liarIds.includes(p.id)).length;
+            const aliveCitizensCount = alivePlayers.length - aliveLiarsCount;
+
+            // 라운드 시작 시점에 이미 라이어가 전멸했거나, 라이어와 시민 2명(또는 시민 수 <= 라이어 수)만 남았다면 즉시 게임 종료
+            if (aliveLiarsCount <= 0) {
+                roomData.status = 'result';
+                roomData.winner = 'citizens_chance';
+                await saveRoomData(clientState.roomCode, roomData);
+                return;
+            }
+            if (alivePlayers.length <= 2 || aliveCitizensCount <= aliveLiarsCount) {
+                roomData.status = 'result';
+                roomData.winner = 'liar_win_rounds';
+                await saveRoomData(clientState.roomCode, roomData);
+                return;
+            }
+
             const turnOrder = [...alivePlayers].sort(() => Math.random() - 0.5);
             const orderedIds = new Set(turnOrder.map(p => p.id));
             const eliminatedPlayers = roomData.players.filter(p => !orderedIds.has(p.id));
@@ -2280,15 +2297,23 @@
             if (autoNextInterval) clearInterval(autoNextInterval);
 
             const isRerollMode = (roomData.liarPersistMode === 'reroll');
+            const alivePlayers = roomData.players.filter(p => !p.eliminated);
+            const aliveCitizens = alivePlayers.length - remainingLiars;
+
+            // 1. 라이어가 모두 죽으면 시민 승리 (역전 찬스)
             const isAllLiarsCaught = !isRerollMode && (remainingLiars <= 0);
+            // 2. 라이어와 시민 2명만 남았거나(총 생존 2명 이하) 시민 수가 라이어 수 이하가 되면 라이어 즉시 승리
+            const isLiarMajorityOrDuel = !isRerollMode && (remainingLiars > 0) && (alivePlayers.length <= 2 || aliveCitizens <= remainingLiars);
             const isMaxRoundReached = roomData.currentRound >= roomData.totalRounds;
 
-            if (isAllLiarsCaught || isMaxRoundReached) {
+            if (isAllLiarsCaught || isLiarMajorityOrDuel || isMaxRoundReached) {
                 setTimeout(async () => {
                     if (!roomData || roomData.status !== 'ejection') return;
                     roomData.status = 'result';
                     if (isAllLiarsCaught) {
                         roomData.winner = 'citizens_chance';
+                    } else if (isLiarMajorityOrDuel) {
+                        roomData.winner = 'liar_win_rounds';
                     } else if (isRerollMode) {
                         roomData.winner = (remainingLiars <= 0) ? 'citizens_win' : 'liar_win_rounds';
                     } else {
@@ -2403,7 +2428,10 @@
             }
 
             const isRerollMode = (roomData.liarPersistMode === 'reroll');
-            const isAllDone = (!isRerollMode && ejectInfo.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
+            const alivePlayersNow = roomData.players.filter(p => !p.eliminated);
+            const aliveCitizensNow = alivePlayersNow.length - ejectInfo.remainingLiars;
+            const isLiarMajorityOrDuel = !isRerollMode && (ejectInfo.remainingLiars > 0) && (alivePlayersNow.length <= 2 || aliveCitizensNow <= ejectInfo.remainingLiars);
+            const isAllDone = (!isRerollMode && ejectInfo.remainingLiars <= 0) || isLiarMajorityOrDuel || (roomData.currentRound >= roomData.totalRounds);
             const hostNextBtn = document.getElementById('host-next-round-btn');
             const autoNextTxt = document.getElementById('auto-next-round-text');
 
@@ -2777,7 +2805,10 @@
                             : (info.wasLiar ? `${info.ejectedName} 님은 라이어 였습니다.` : `${info.ejectedName}님은 라이어가 아니였습니다.`);
                         document.getElementById('host-eject-summary-2').innerText = `남은 라이어: ${info.remainingLiars}명`;
                         const isRerollMode = (roomData.liarPersistMode === 'reroll');
-                        const isAllDone = (!isRerollMode && info.remainingLiars <= 0) || (roomData.currentRound >= roomData.totalRounds);
+                        const alivePlayersNow = roomData.players.filter(p => !p.eliminated);
+                        const aliveCitizensNow = alivePlayersNow.length - info.remainingLiars;
+                        const isLiarMajorityOrDuel = !isRerollMode && (info.remainingLiars > 0) && (alivePlayersNow.length <= 2 || aliveCitizensNow <= info.remainingLiars);
+                        const isAllDone = (!isRerollMode && info.remainingLiars <= 0) || isLiarMajorityOrDuel || (roomData.currentRound >= roomData.totalRounds);
                         const panelBtn = document.getElementById('host-panel-next-round-btn');
                         if (clientState.role === 'host' && !isAllDone && roomData.nextRoundMode === 'manual') {
                             panelBtn.classList.remove('hidden');
@@ -2834,7 +2865,10 @@
                     document.getElementById('result-emoji').className = "text-4xl text-[#34eb77]";
                     document.getElementById('result-title').innerText = "라이어 승리!";
                     document.getElementById('result-title').className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
-                    document.getElementById('result-desc').innerText = "설정한 라운드가 모두 끝나도록 라이어가 살아남았습니다!";
+                    const aliveCount = roomData.players.filter(p => !p.eliminated).length;
+                    document.getElementById('result-desc').innerText = aliveCount <= 2
+                        ? "최후의 2인(라이어와 시민 1:1)까지 살아남아 라이어가 승리했습니다!"
+                        : "라이어가 끝까지 살아남아 승리했습니다!";
                     chanceBox.classList.add('hidden');
                 } else {
                     if (amILiar) {
