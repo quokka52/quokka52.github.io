@@ -55,6 +55,33 @@
             transform: scale(1.08);
         }
 
+        /* 빨간색 체크무늬 (크리스마스 타탄 체크 패턴) */
+        .bg-red-plaid {
+            background-color: #7f1d1d !important;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(220, 38, 38, 0.45) 0px, rgba(220, 38, 38, 0.45) 36px, transparent 36px, transparent 72px),
+                repeating-linear-gradient(0deg, rgba(220, 38, 38, 0.45) 0px, rgba(220, 38, 38, 0.45) 36px, transparent 36px, transparent 72px),
+                repeating-linear-gradient(90deg, rgba(6, 78, 59, 0.55) 0px, rgba(6, 78, 59, 0.55) 14px, transparent 14px, transparent 72px),
+                repeating-linear-gradient(0deg, rgba(6, 78, 59, 0.55) 0px, rgba(6, 78, 59, 0.55) 14px, transparent 14px, transparent 72px),
+                repeating-linear-gradient(90deg, transparent 0px, transparent 17px, rgba(250, 204, 21, 0.25) 17px, rgba(250, 204, 21, 0.25) 19px, transparent 19px, transparent 53px, rgba(255, 255, 255, 0.18) 53px, rgba(255, 255, 255, 0.18) 55px, transparent 55px, transparent 72px),
+                repeating-linear-gradient(0deg, transparent 0px, transparent 17px, rgba(250, 204, 21, 0.25) 17px, rgba(250, 204, 21, 0.25) 19px, transparent 19px, transparent 53px, rgba(255, 255, 255, 0.18) 53px, rgba(255, 255, 255, 0.18) 55px, transparent 55px, transparent 72px) !important;
+        }
+
+        /* 창문 밖 눈 내리는 애니메이션 */
+        @keyframes windowSnowFall {
+            0% { transform: translateY(-20px) translateX(0px); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.9; }
+            100% { transform: translateY(340px) translateX(18px); opacity: 0; }
+        }
+        .window-flake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: windowSnowFall linear infinite;
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
@@ -62,8 +89,46 @@
 </head>
 <body class="flex flex-col items-center justify-between p-4 md:p-6 relative">
 
+    <!-- 창문에 눈이 내리는 집 배경 오버레이 (선택 시 활성화) -->
+    <div id="cozy-house-bg" class="hidden fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- 따뜻한 실내 벽면 & 바닥 분위기 -->
+        <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 35%, #592e1b 0%, #2c150c 68%, #160904 100%);"></div>
+        <!-- 벽지 은은한 세로 줄무늬 -->
+        <div class="absolute inset-0 opacity-20" style="background-image: repeating-linear-gradient(90deg, rgba(255,220,180,0.12) 0px, rgba(255,220,180,0.12) 2px, transparent 2px, transparent 48px);"></div>
+        <!-- 하단 원목 마루 바닥 -->
+        <div class="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-[#1a0b05] via-[#2b1309] to-transparent border-t border-amber-900/30"></div>
+
+        <!-- 왼쪽 큰 격자 창문 (창밖으로 눈이 내리는 밤풍경) -->
+        <div class="hidden sm:block absolute top-16 left-6 lg:left-14 w-56 md:w-64 h-72 md:h-80 rounded-t-2xl border-[10px] border-[#3d1e10] bg-gradient-to-b from-[#0b192c] via-[#162d4c] to-[#1e3f66] shadow-[0_0_50px_rgba(255,210,140,0.18)] overflow-hidden">
+            <!-- 창밖 초승달과 별빛 -->
+            <div class="absolute top-5 right-6 w-7 h-7 rounded-full bg-amber-100 shadow-[0_0_15px_#fef08a] opacity-90"></div>
+            <div class="absolute top-4 right-4 w-6 h-6 rounded-full bg-[#0f2138]"></div>
+            <!-- 창밖 눈 쌓인 먼 산과 전나무 실루엣 -->
+            <div class="absolute bottom-0 inset-x-0 h-16 bg-slate-200/85 rounded-t-[100%]"></div>
+            <div class="absolute bottom-8 left-4 w-0 h-0 border-l-[18px] border-l-transparent border-r-[18px] border-r-transparent border-b-[46px] border-b-[#0f291e]"></div>
+            <div class="absolute bottom-7 left-10 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[36px] border-b-[#163a2b]"></div>
+            <!-- 창문 안 눈송이 컨테이너 -->
+            <div id="window-snow-left" class="absolute inset-0"></div>
+            <!-- 나무 창틀 십자 격자 & 창턱 쌓인 눈 -->
+            <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2.5 bg-[#3d1e10] shadow"></div>
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2.5 bg-[#3d1e10] shadow"></div>
+            <div class="absolute bottom-0 inset-x-0 h-2.5 bg-white/90 blur-[0.5px]"></div>
+        </div>
+
+        <!-- 오른쪽 큰 격자 창문 -->
+        <div class="hidden md:block absolute top-16 right-6 lg:right-14 w-56 md:w-64 h-72 md:h-80 rounded-t-2xl border-[10px] border-[#3d1e10] bg-gradient-to-b from-[#0b192c] via-[#162d4c] to-[#1e3f66] shadow-[0_0_50px_rgba(255,210,140,0.18)] overflow-hidden">
+            <div class="absolute bottom-0 inset-x-0 h-16 bg-slate-200/85 rounded-t-[100%]"></div>
+            <div class="absolute bottom-8 right-6 w-0 h-0 border-l-[20px] border-l-transparent border-r-[20px] border-r-transparent border-b-[52px] border-b-[#0f291e]"></div>
+            <div class="absolute bottom-7 right-14 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[34px] border-b-[#163a2b]"></div>
+            <div id="window-snow-right" class="absolute inset-0"></div>
+            <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2.5 bg-[#3d1e10] shadow"></div>
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2.5 bg-[#3d1e10] shadow"></div>
+            <div class="absolute bottom-0 inset-x-0 h-2.5 bg-white/90 blur-[0.5px]"></div>
+        </div>
+    </div>
+
     <!-- 상단 헤더 -->
-    <header class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 z-10 mb-3">
+    <header class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 z-30 mb-3 relative">
         <div class="text-center sm:text-left">
             <div class="flex items-center justify-center sm:justify-start gap-2">
                 <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full">3D INTERACTIVE</span>
@@ -76,12 +141,12 @@
 
         <div class="flex flex-wrap items-center justify-center gap-2">
             <!-- 배경 테마 변경 버튼 -->
-            <div class="relative">
+            <div class="relative z-50">
                 <button id="bg-toggle" class="glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium hover:bg-white/20 transition flex items-center gap-1.5">
                     <i class="fas fa-palette text-amber-300"></i>
                     <span id="bg-text">배경: 겨울 밤하늘</span>
                 </button>
-                <div id="bg-menu" class="hidden absolute right-0 mt-2 w-44 glass-panel bg-slate-900/95 border border-white/20 rounded-2xl p-1.5 shadow-2xl z-30 flex flex-col gap-1">
+                <div id="bg-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 bg-slate-950/95 backdrop-blur-xl border border-amber-300/30 rounded-2xl p-2 shadow-[0_15px_40px_rgba(0,0,0,0.85)] z-50 flex flex-col gap-1">
                     <!-- JS로 배경 옵션 동적 생성 -->
                 </div>
             </div>
@@ -136,14 +201,22 @@
             </div>
 
             <!-- 하단 컨트롤 버튼 (편집 모드일 때만 보임) -->
-            <div id="editor-controls" class="flex flex-wrap items-center justify-center gap-2.5 mt-3">
-                <button id="undo-btn" class="glass-panel px-4 py-2 rounded-xl text-xs sm:text-sm text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-1.5">
+            <div id="editor-controls" class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                <div class="glass-panel p-1 rounded-xl flex items-center gap-1">
+                    <button id="mode-add-btn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-1.5">
+                        <i class="fas fa-plus-circle"></i> 추가 모드
+                    </button>
+                    <button id="mode-del-btn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+                        <i class="fas fa-eraser"></i> 삭제 모드
+                    </button>
+                </div>
+                <button id="undo-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-sky-300 hover:bg-sky-500/20 transition flex items-center gap-1.5">
                     <i class="fas fa-undo"></i> 마지막 취소
                 </button>
-                <button id="clear-btn" class="glass-panel px-4 py-2 rounded-xl text-xs sm:text-sm text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+                <button id="clear-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
                     <i class="fas fa-trash-alt"></i> 전체 초기화
                 </button>
-                <button id="magic-btn" class="glass-panel px-4 py-2 rounded-xl text-xs sm:text-sm text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5">
+                <button id="magic-btn" class="glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5">
                     <i class="fas fa-wand-magic-sparkles"></i> 360° 자동 꾸미기
                 </button>
             </div>
@@ -168,26 +241,17 @@
                     <div id="ornament-palette" class="grid grid-cols-6 gap-2 bg-black/25 p-3 rounded-2xl max-h-44 overflow-y-auto">
                         <!-- JS로 동적 생성 -->
                     </div>
-                    <p class="text-[11px] text-gray-400 mt-1.5 text-right">* 배치된 3D 장식을 직접 클릭하면 삭제됩니다.</p>
+                    <p id="mode-helper-text" class="text-[11px] text-amber-200/90 mt-1.5 text-right">* 추가 모드: 트리 클릭 시 장식 부착 / 부착된 장식 클릭 시 메모 작성!</p>
                 </div>
 
-                <!-- 카드 메시지 작성 섹션 -->
+                <!-- 트리 이름 설정 섹션 -->
                 <div class="border-t border-white/10 pt-3">
-                    <h2 class="text-sm font-bold text-gray-200 mb-2.5 flex items-center gap-2">
-                        <i class="fas fa-envelope-open-text text-yellow-400"></i> 2. 크리스마스 카드 쓰기
+                    <h2 class="text-sm font-bold text-gray-200 mb-2 flex items-center gap-2">
+                        <i class="fas fa-tree text-emerald-400"></i> 2. 트리 이름 지정
                     </h2>
-                    
-                    <div class="space-y-2.5">
-                        <div>
-                            <label class="block text-xs text-gray-300 mb-1">트리 이름 지정</label>
-                            <input type="text" id="input-title" maxlength="25" placeholder="예: 민지의 반짝이는 3D 트리" 
-                                   class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-300 mb-1">메모 (선택)</label>
-                            <textarea id="input-message" rows="2" maxlength="150" placeholder="나만의 트리 메모를 남겨보세요 🎄✨" 
-                                      class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition resize-none"></textarea>
-                        </div>
+                    <div>
+                        <input type="text" id="input-title" maxlength="25" placeholder="예: 민지의 반짝이는 3D 트리" 
+                               class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
                     </div>
                 </div>
 
@@ -197,16 +261,55 @@
                 </button>
             </div>
 
-            <!-- 2. 공유 보기 모드 전용 하단 간단 안내 (패널 대신 3D 트리만 집중 감상) -->
+            <!-- 2. 공유 보기 모드 전용 하단 간단 안내 (장식 클릭 시 메모 확인 가능) -->
             <div id="view-panel" class="hidden"></div>
 
         </div>
     </main>
 
-    <!-- 푸터 -->
-    <footer class="w-full text-center text-xs text-gray-400 mt-4 z-10">
-        Made with Three.js & ❤️ for a Warm Holiday Season
-    </footer>
+    <!-- 오너먼트 메모 작성 / 확인 모달 -->
+    <div id="memo-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div id="memo-ornament-icon" class="w-16 h-16 bg-amber-400/20 rounded-full flex items-center justify-center mx-auto mb-3 text-4xl">
+                🔴
+            </div>
+            <h3 id="memo-modal-title" class="text-xl font-bold text-yellow-300 mb-1">장식에 메모 남기기</h3>
+            <p id="memo-modal-subtitle" class="text-xs text-gray-300 mb-4">이 장식을 누르면 보낸 사람과 따뜻한 메시지가 열립니다 ✨</p>
+
+            <!-- 작성 폼 (편집 모드용) -->
+            <div id="memo-form-area" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs text-amber-200 mb-1">보낸 사람</label>
+                    <input type="text" id="memo-sender-input" maxlength="16" placeholder="예: 산타할아버지, 지민이"
+                           class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition">
+                </div>
+                <div>
+                    <label class="block text-xs text-amber-200 mb-1">메모 내용</label>
+                    <textarea id="memo-text-input" rows="3" maxlength="120" placeholder="메리 크리스마스! 올 한 해도 정말 고생 많았어 🎄❤️"
+                              class="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400 transition resize-none"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button id="close-memo-btn" type="button" class="w-1/3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm text-gray-300 transition">
+                        닫기
+                    </button>
+                    <button id="save-memo-btn" type="button" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">
+                        등록하기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 읽기 전용 카드 (공유 링크 조회용) -->
+            <div id="memo-read-area" class="hidden text-left bg-white/10 border border-amber-300/30 rounded-2xl p-4 mt-2">
+                <p id="memo-read-text" class="text-sm sm:text-base text-white leading-relaxed whitespace-pre-wrap break-words min-h-[64px]">메모 내용</p>
+                <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between">
+                    <span class="text-xs text-amber-300">From. <strong id="memo-read-sender" class="text-sm">보낸 사람</strong></span>
+                    <button id="close-read-memo-btn" type="button" class="px-4 py-1.5 rounded-full bg-yellow-400 text-slate-950 font-bold text-xs hover:bg-yellow-300 transition">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 공유 모달 (트리 이름 최종 확인 및 링크 공유) -->
     <div id="share-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -274,20 +377,22 @@
 
         // 2. 앱 상태
         const BG_THEMES = [
-            { id: 'night', label: '겨울 밤하늘', css: 'radial-gradient(circle at top, #16243d 0%, #070b14 100%)', fog: 0x070c18 },
-            { id: 'aurora', label: '북극 오로라', css: 'radial-gradient(circle at top, #0f4c5c 0%, #1b263b 55%, #090d16 100%)', fog: 0x0b1f2a },
-            { id: 'cozy', label: '따뜻한 벽난로', css: 'radial-gradient(circle at top, #5c2018 0%, #2b0f0e 60%, #120606 100%)', fog: 0x240b0a },
-            { id: 'forest', label: '눈 내리는 숲', css: 'radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%)', fog: 0x081c15 },
-            { id: 'twilight', label: '보랏빛 새벽', css: 'radial-gradient(circle at top, #3c1e5b 0%, #1a102e 60%, #0a0614 100%)', fog: 0x160d29 }
+            { id: 'night', label: '겨울 밤하늘', css: 'radial-gradient(circle at top, #16243d 0%, #070b14 100%)', fog: 0x070c18, preview: 'radial-gradient(circle, #1e3a5f, #070b14)' },
+            { id: 'window_house', label: '눈 내리는 집 창문', css: '#2c150c', fog: 0x26120a, preview: 'linear-gradient(135deg, #592e1b 50%, #162d4c 50%)' },
+            { id: 'red_plaid', label: '빨간색 체크무늬', css: '#7f1d1d', fog: 0x3b0d0d, preview: 'repeating-linear-gradient(45deg, #b91c1c 0 6px, #065f46 6px 10px)' },
+            { id: 'aurora', label: '북극 오로라', css: 'radial-gradient(circle at top, #0f4c5c 0%, #1b263b 55%, #090d16 100%)', fog: 0x0b1f2a, preview: 'radial-gradient(circle, #0f4c5c, #090d16)' },
+            { id: 'cozy', label: '따뜻한 벽난로', css: 'radial-gradient(circle at top, #5c2018 0%, #2b0f0e 60%, #120606 100%)', fog: 0x240b0a, preview: 'radial-gradient(circle, #7c2d12, #120606)' },
+            { id: 'forest', label: '눈 내리는 숲', css: 'radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%)', fog: 0x081c15, preview: 'radial-gradient(circle, #1b4332, #040d0a)' }
         ];
 
         let state = {
             isViewMode: false,
+            interactionMode: 'add', // 'add' (추가 및 메모 작성) | 'delete' (삭제 모드)
+            activeMemoOrnament: null, // 현재 메모를 편집/조회 중인 장식 객체
             selectedOrnamentId: 'red_ball',
             bgTheme: 'night',
             title: '',
-            message: '',
-            placedOrnaments: [] // { id, x, y, z }
+            placedOrnaments: [] // { id, x, y, z, sender, memo }
         };
 
         // Three.js 전역 변수
@@ -305,7 +410,6 @@
         const paletteEl = document.getElementById('ornament-palette');
         const emptyGuide = document.getElementById('empty-guide');
         const inputTitle = document.getElementById('input-title');
-        const inputMessage = document.getElementById('input-message');
         const displayTitle = document.getElementById('display-title');
         const selectedLabel = document.getElementById('selected-label');
 
@@ -314,6 +418,7 @@
             initThreeScene();
             build3DTree();
             create3DSnow();
+            initWindowSnow();
             renderPalette();
             renderBgMenu();
             checkSharedUrl();
@@ -321,11 +426,44 @@
             animate();
         }
 
+        // 창문 배경 속 내리는 눈송이 생성
+        function initWindowSnow() {
+            ['window-snow-left', 'window-snow-right'].forEach(id => {
+                const containerEl = document.getElementById(id);
+                if (!containerEl) return;
+                for (let i = 0; i < 24; i++) {
+                    const flake = document.createElement('div');
+                    flake.className = 'window-flake';
+                    const size = 2.5 + Math.random() * 3.5;
+                    flake.style.width = `${size}px`;
+                    flake.style.height = `${size}px`;
+                    flake.style.left = `${Math.random() * 100}%`;
+                    flake.style.animationDuration = `${3.5 + Math.random() * 4}s`;
+                    flake.style.animationDelay = `${-Math.random() * 6}s`;
+                    containerEl.appendChild(flake);
+                }
+            });
+        }
+
         // 배경 테마 적용 및 메뉴 렌더링
         function applyBgTheme(themeId) {
             const theme = BG_THEMES.find(t => t.id === themeId) || BG_THEMES[0];
             state.bgTheme = theme.id;
-            document.body.style.background = theme.css;
+
+            const houseBg = document.getElementById('cozy-house-bg');
+            document.body.classList.remove('bg-red-plaid');
+            if (houseBg) houseBg.classList.add('hidden');
+
+            if (theme.id === 'red_plaid') {
+                document.body.style.background = '';
+                document.body.classList.add('bg-red-plaid');
+            } else if (theme.id === 'window_house') {
+                document.body.style.background = theme.css;
+                if (houseBg) houseBg.classList.remove('hidden');
+            } else {
+                document.body.style.background = theme.css;
+            }
+
             if (scene && scene.fog) {
                 scene.fog.color.setHex(theme.fog);
             }
@@ -345,7 +483,7 @@
                 btn.type = 'button';
                 btn.dataset.id = theme.id;
                 btn.className = 'bg-option-btn w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm hover:bg-white/15 transition flex items-center gap-2';
-                btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0" style="background: ${theme.css}"></span><span>${theme.label}</span>`;
+                btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0" style="background: ${theme.preview || theme.css}"></span><span>${theme.label}</span>`;
                 btn.addEventListener('click', () => {
                     applyBgTheme(theme.id);
                     bgMenu.classList.add('hidden');
@@ -782,28 +920,147 @@
                 mesh.scale.set(0.45, 0.45, 1);
             }
 
+            // 메모가 등록된 장식에는 작은 황금 별빛 표시(링/글로우) 추가
+            if (ornData.memo || ornData.sender) {
+                const badgeMat = new THREE.SpriteMaterial({
+                    map: getEmojiTexture('💌'),
+                    transparent: true
+                });
+                const badge = new THREE.Sprite(badgeMat);
+                badge.scale.set(0.24, 0.24, 1);
+                badge.position.set(0.14, 0.16, 0.14);
+                mesh.add(badge);
+            }
+
             mesh.position.set(x, y, z);
             mesh.userData = { ornData };
             return mesh;
         }
+        // 10. 3D 트리 클릭(탭) 상호작용 (추가 모드: 부착 및 메모 등록 / 삭제 모드: 장식 제거)
+        function setupCanvasInteraction() {
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2();
+            let downPos = { x: 0, y: 0 };
+            let downTime = 0;
 
-        function syncOrnamentsToScene() {
-            // 기존 장식 제거
-            while (ornamentGroup.children.length > 0) {
-                ornamentGroup.remove(ornamentGroup.children[0]);
-            }
-            placedMeshList = [];
-
-            state.placedOrnaments.forEach(item => {
-                const mesh = createOrnamentMesh(item, item.x, item.y, item.z);
-                ornamentGroup.add(mesh);
-                placedMeshList.push(mesh);
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+                downTime = Date.now();
             });
 
-            if (state.placedOrnaments.length > 0 || state.isViewMode) {
-                emptyGuide.classList.add('hidden');
+            renderer.domElement.addEventListener('pointerup', (e) => {
+                // 드래그 회전과 단순 클릭 구분 (이동 거리 6px 이하, 350ms 이하)
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                const elapsed = Date.now() - downTime;
+                if (dist > 6 || elapsed > 350) return;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+
+                // 1) 기존 장식을 클릭했는지 먼저 확인 (Sprite의 자식 배지 클릭까지 감지하기 위해 true 전달)
+                const hitOrnaments = raycaster.intersectObjects(placedMeshList, true);
+                if (hitOrnaments.length > 0) {
+                    let targetObj = hitOrnaments[0].object;
+                    while (targetObj && !targetObj.userData.ornData && targetObj.parent) {
+                        targetObj = targetObj.parent;
+                    }
+                    const targetData = targetObj?.userData?.ornData;
+                    if (!targetData) return;
+
+                    // 공유 보기 모드: 메모 확인 모달 열기
+                    if (state.isViewMode) {
+                        openMemoModal(targetData, true);
+                        return;
+                    }
+
+                    // 편집 - 삭제 모드: 장식 즉시 삭제
+                    if (state.interactionMode === 'delete') {
+                        state.placedOrnaments = state.placedOrnaments.filter(o => o !== targetData);
+                        syncOrnamentsToScene();
+                        showToast('장식을 삭제했습니다.');
+                        return;
+                    }
+
+                    // 편집 - 추가 모드: 장식을 눌러 메모 및 보낸 사람 등록/수정 모달 열기
+                    openMemoModal(targetData, false);
+                    return;
+                }
+
+                // 공유 보기 모드나 삭제 모드에서는 새 장식을 달지 않음
+                if (state.isViewMode || state.interactionMode === 'delete') return;
+
+                // 2) 트리 나뭇잎 표면을 클릭했는지 확인 -> 해당 3D 좌표에 장식 추가 후 메모 모달 오픈
+                const hitTree = raycaster.intersectObjects(treeFoliageMeshes);
+                if (hitTree.length > 0) {
+                    const hit = hitTree[0];
+                    const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+                    const pos = hit.point.clone().addScaledVector(normal, 0.11);
+
+                    const newOrnament = {
+                        id: state.selectedOrnamentId,
+                        x: Number(pos.x.toFixed(2)),
+                        y: Number(pos.y.toFixed(2)),
+                        z: Number(pos.z.toFixed(2)),
+                        sender: '',
+                        memo: ''
+                    };
+                    state.placedOrnaments.push(newOrnament);
+                    syncOrnamentsToScene();
+                    openMemoModal(newOrnament, false);
+                }
+            });
+        }
+
+        // 장식 메모 작성 및 조회 모달 제어
+        function openMemoModal(ornData, readOnly) {
+            state.activeMemoOrnament = ornData;
+            const def = ORNAMENTS.find(o => o.id === ornData.id) || ORNAMENTS[0];
+            const modal = document.getElementById('memo-modal');
+            const formArea = document.getElementById('memo-form-area');
+            const readArea = document.getElementById('memo-read-area');
+
+            document.getElementById('memo-ornament-icon').textContent = def.emoji;
+
+            if (readOnly) {
+                document.getElementById('memo-modal-title').textContent = `${def.label} 속 카드 메시지`;
+                document.getElementById('memo-modal-subtitle').textContent = '트리 장식에 담긴 따뜻한 마음이에요 🎄';
+                formArea.classList.add('hidden');
+                readArea.classList.remove('hidden');
+
+                document.getElementById('memo-read-sender').textContent = ornData.sender?.trim() || '익명의 산타';
+                document.getElementById('memo-read-text').textContent = ornData.memo?.trim() || '메리 크리스마스! 행복한 연말 보내세요 ✨';
             } else {
-                emptyGuide.classList.remove('hidden');
+                document.getElementById('memo-modal-title').textContent = `${def.label}에 메모 달기`;
+                document.getElementById('memo-modal-subtitle').textContent = '보낸 사람과 메모를 입력하고 등록하기를 눌러주세요!';
+                readArea.classList.add('hidden');
+                formArea.classList.remove('hidden');
+
+                document.getElementById('memo-sender-input').value = ornData.sender || '';
+                document.getElementById('memo-text-input').value = ornData.memo || '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function setInteractionMode(mode) {
+            state.interactionMode = mode;
+            const addBtn = document.getElementById('mode-add-btn');
+            const delBtn = document.getElementById('mode-del-btn');
+            const helperText = document.getElementById('mode-helper-text');
+
+            if (mode === 'add') {
+                addBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 shadow transition flex items-center gap-1.5';
+                delBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1.5';
+                helperText.textContent = '* 추가 모드: 트리 클릭 시 장식 부착 / 장식 클릭 시 보낸 사람 & 메모 등록!';
+                helperText.className = 'text-[11px] text-amber-200/90 mt-1.5 text-right';
+            } else {
+                delBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-500 text-white shadow transition flex items-center gap-1.5';
+                addBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-emerald-300 hover:bg-emerald-500/20 transition flex items-center gap-1.5';
+                helperText.textContent = '* 삭제 모드: 지우고 싶은 트리 위 장식을 클릭하면 바로 삭제됩니다.';
+                helperText.className = 'text-[11px] text-rose-300 mt-1.5 text-right';
             }
         }
 
@@ -954,8 +1211,27 @@
                 inputTitle.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
 
-            inputMessage.addEventListener('input', (e) => {
-                state.message = e.target.value;
+            // 추가 모드 / 삭제 모드 전환
+            document.getElementById('mode-add-btn').addEventListener('click', () => setInteractionMode('add'));
+            document.getElementById('mode-del-btn').addEventListener('click', () => setInteractionMode('delete'));
+
+            // 메모 모달 등록하기 & 닫기 이벤트
+            document.getElementById('save-memo-btn').addEventListener('click', () => {
+                if (state.activeMemoOrnament) {
+                    state.activeMemoOrnament.sender = document.getElementById('memo-sender-input').value.trim();
+                    state.activeMemoOrnament.memo = document.getElementById('memo-text-input').value.trim();
+                    syncOrnamentsToScene();
+                    showToast('장식에 메모가 등록되었습니다! 💌');
+                }
+                document.getElementById('memo-modal').classList.add('hidden');
+            });
+
+            document.getElementById('close-memo-btn').addEventListener('click', () => {
+                document.getElementById('memo-modal').classList.add('hidden');
+            });
+
+            document.getElementById('close-read-memo-btn').addEventListener('click', () => {
+                document.getElementById('memo-modal').classList.add('hidden');
             });
 
             // 마지막 취소 (Undo)
@@ -991,7 +1267,9 @@
                         id: randomOrn.id,
                         x: Number((Math.cos(angle) * radius).toFixed(2)),
                         y: Number(y.toFixed(2)),
-                        z: Number((Math.sin(angle) * radius).toFixed(2))
+                        z: Number((Math.sin(angle) * radius).toFixed(2)),
+                        sender: '',
+                        memo: ''
                     });
                 }
                 syncOrnamentsToScene();
@@ -1034,15 +1312,16 @@
                 window.history.pushState({}, document.title, window.location.pathname);
                 state = {
                     isViewMode: false,
+                    interactionMode: 'add',
+                    activeMemoOrnament: null,
                     selectedOrnamentId: 'red_ball',
                     bgTheme: 'night',
                     title: '',
-                    message: '',
                     placedOrnaments: []
                 };
+                setInteractionMode('add');
                 applyBgTheme('night');
                 inputTitle.value = '';
-                inputMessage.value = '';
                 displayTitle.textContent = '🎄 나의 3D 크리스마스 트리';
                 controls.autoRotate = false;
                 rotateText.textContent = '자동 회전';
@@ -1054,12 +1333,19 @@
             document.getElementById('new-tree-btn').addEventListener('click', resetToEditMode);
         }
 
-        // 13. URL 인코딩 / 디코딩 (3D 좌표 데이터 압축 공유)
+        // 13. URL 인코딩 / 디코딩 (3D 좌표 및 장식별 보낸 사람/메모 압축 공유)
         function generateShareUrl() {
             const payload = {
                 t: state.title.trim() || '나의 3D 크리스마스 트리',
                 b: state.bgTheme,
-                o: state.placedOrnaments.map(item => [item.id, item.x, item.y, item.z])
+                o: state.placedOrnaments.map(item => [
+                    item.id,
+                    item.x,
+                    item.y,
+                    item.z,
+                    item.sender || '',
+                    item.memo || ''
+                ])
             };
             const jsonStr = JSON.stringify(payload);
             const encoded = btoa(encodeURIComponent(jsonStr));
@@ -1082,7 +1368,9 @@
                         id: arr[0],
                         x: arr[1],
                         y: arr[2],
-                        z: arr[3]
+                        z: arr[3],
+                        sender: arr[4] || '',
+                        memo: arr[5] || ''
                     }));
 
                     displayTitle.textContent = `🎄 ${state.title}`;
@@ -1115,6 +1403,8 @@
                 editorControls.classList.add('hidden');
                 editTitleBadge.classList.add('hidden');
                 newTreeBtn.classList.remove('hidden');
+                emptyGuide.textContent = '트리 위 장식을 클릭하면 남긴 메모를 볼 수 있어요 💌';
+                emptyGuide.classList.remove('hidden');
 
                 treeViewportWrapper.classList.remove('lg:col-span-7');
                 treeViewportWrapper.classList.add('lg:col-span-12', 'max-w-4xl', 'mx-auto');
@@ -1125,6 +1415,7 @@
                 editorControls.classList.remove('hidden');
                 editTitleBadge.classList.remove('hidden');
                 newTreeBtn.classList.add('hidden');
+                emptyGuide.textContent = '장식을 고른 뒤 3D 트리 표면을 클릭(터치)해 붙여보세요!';
 
                 treeViewportWrapper.classList.add('lg:col-span-7');
                 treeViewportWrapper.classList.remove('lg:col-span-12', 'max-w-4xl', 'mx-auto');
