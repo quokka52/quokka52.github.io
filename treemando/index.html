@@ -936,6 +936,25 @@
             mesh.userData = { ornData };
             return mesh;
         }
+
+        // 8-1. 상태(placedOrnaments)를 3D 씬의 오너먼트 그룹과 동기화
+        function syncOrnamentsToScene() {
+            while (ornamentGroup.children.length > 0) {
+                ornamentGroup.remove(ornamentGroup.children[0]);
+            }
+            placedMeshList = [];
+
+            state.placedOrnaments.forEach(ornData => {
+                const mesh = createOrnamentMesh(ornData, ornData.x, ornData.y, ornData.z);
+                ornamentGroup.add(mesh);
+                placedMeshList.push(mesh);
+            });
+
+            if (emptyGuide && !state.isViewMode) {
+                emptyGuide.classList.toggle('hidden', state.placedOrnaments.length > 0);
+            }
+        }
+
         // 10. 3D 트리 클릭(탭) 상호작용 (추가 모드: 부착 및 메모 등록 / 삭제 모드: 장식 제거)
         function setupCanvasInteraction() {
             const raycaster = new THREE.Raycaster();
@@ -1082,61 +1101,6 @@
                 });
 
                 paletteEl.appendChild(btn);
-            });
-        }
-
-        // 10. 3D 트리 클릭(탭) 상호작용 (Raycaster로 배치 및 삭제)
-        function setupCanvasInteraction() {
-            const raycaster = new THREE.Raycaster();
-            const pointer = new THREE.Vector2();
-            let downPos = { x: 0, y: 0 };
-            let downTime = 0;
-
-            renderer.domElement.addEventListener('pointerdown', (e) => {
-                downPos = { x: e.clientX, y: e.clientY };
-                downTime = Date.now();
-            });
-
-            renderer.domElement.addEventListener('pointerup', (e) => {
-                if (state.isViewMode) return;
-
-                // 드래그 회전과 단순 클릭 구분 (이동 거리 6px 이하, 300ms 이하)
-                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-                const elapsed = Date.now() - downTime;
-                if (dist > 6 || elapsed > 350) return;
-
-                const rect = renderer.domElement.getBoundingClientRect();
-                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-                raycaster.setFromCamera(pointer, camera);
-
-                // 1) 기존 장식을 클릭했는지 먼저 확인 -> 클릭 시 삭제
-                const hitOrnaments = raycaster.intersectObjects(placedMeshList);
-                if (hitOrnaments.length > 0) {
-                    const targetMesh = hitOrnaments[0].object;
-                    const targetData = targetMesh.userData.ornData;
-                    state.placedOrnaments = state.placedOrnaments.filter(o => o !== targetData);
-                    syncOrnamentsToScene();
-                    return;
-                }
-
-                // 2) 트리 나뭇잎 표면을 클릭했는지 확인 -> 해당 3D 좌표에 장식 추가
-                const hitTree = raycaster.intersectObjects(treeFoliageMeshes);
-                if (hitTree.length > 0) {
-                    const hit = hitTree[0];
-                    // 표면에서 바깥쪽으로 살짝 띄워서 파묻히지 않게 배치
-                    const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
-                    const pos = hit.point.clone().addScaledVector(normal, 0.11);
-
-                    state.placedOrnaments.push({
-                        id: state.selectedOrnamentId,
-                        x: Number(pos.x.toFixed(2)),
-                        y: Number(pos.y.toFixed(2)),
-                        z: Number(pos.z.toFixed(2))
-                    });
-                    syncOrnamentsToScene();
-                }
             });
         }
 
