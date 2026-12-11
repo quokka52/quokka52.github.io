@@ -334,7 +334,7 @@
                             휴대폰으로 QR을 찍거나<br>코드를 입력해서 들어와요
                         </p>
 
-                        <div class="mx-auto inline-block bg-white p-3 border-2 border-[#34eb77]">
+                        <div class="mx-auto inline-block bg-white p-4 border-4 border-[#34eb77] shadow-[0_0_20px_rgba(52,235,119,0.3)]">
                             <div id="qrcode-box"></div>
                         </div>
 
@@ -831,6 +831,16 @@
         // ==========================================
         // 2. 전역 상태 및 Firebase 초기화
         // ==========================================
+        const MY_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCySXAJgTP-w3GUATdhbpbrEQcsOVxQhKY",
+            authDomain: "liar-game-36b41.firebaseapp.com",
+            projectId: "liar-game-36b41",
+            storageBucket: "liar-game-36b41.firebasestorage.app",
+            messagingSenderId: "562181729744",
+            appId: "1:562181729744:web:85f52cbf60649ffddd9dd5",
+            measurementId: "G-CWYR5BMLY2"
+        };
+
         let db = null;
         let auth = null;
         let useCloud = false;
@@ -1003,8 +1013,14 @@
 
         async function initFirebase() {
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const config = JSON.parse(__firebase_config);
+                let config = null;
+                if (MY_FIREBASE_CONFIG.apiKey && MY_FIREBASE_CONFIG.projectId) {
+                    config = MY_FIREBASE_CONFIG;
+                } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    config = JSON.parse(__firebase_config);
+                }
+
+                if (config) {
                     const app = initializeApp(config);
                     auth = getAuth(app);
                     db = getFirestore(app);
@@ -1017,7 +1033,7 @@
                     useCloud = true;
                 }
             } catch (err) {
-                console.warn("로컬 브로드캐스트 모드로 동작합니다.", err);
+                console.warn("Firebase 연결 실패 - 로컬 테스트 모드로 동작합니다.", err);
                 useCloud = false;
             }
         }
@@ -1150,6 +1166,9 @@
                         roomData = snap.data();
                         renderRoomState();
                     }
+                }, (error) => {
+                    console.error("실시간 동기화 오류:", error);
+                    showModal("Firebase 데이터베이스 권한 오류입니다!\nFirebase 콘솔에서 [Authentication -> 익명 로그인 사용] 및 [Firestore -> 테스트 모드(규칙)]를 확인해주세요.");
                 });
             } else {
                 const saved = localStorage.getItem('pixel_liar_room_' + code);
@@ -1333,8 +1352,8 @@
             qrContainer.innerHTML = '';
             new QRCode(qrContainer, {
                 text: joinUrl,
-                width: 150,
-                height: 150,
+                width: 240,
+                height: 240,
                 colorDark: "#0d111a",
                 colorLight: "#ffffff"
             });
