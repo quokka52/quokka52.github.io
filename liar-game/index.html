@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>픽셀 라이어 게임 - PIXEL LIAR GAME</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 무조건 갈무리11 (Galmuri11) 폰트 CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+    <!-- Tone.js (레트로 8비트 효과음) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- QRCode.js (방 접속용 QR 코드 생성) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        /* 모든 요소에 갈무리11 폰트 강제 적용 */
+        *, *::before, *::after {
+            font-family: 'Galmuri11', monospace !important;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #0d111a;
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+            image-rendering: pixelated;
+        }
+        /* 아케이드 입체 그림자 버튼 스타일 */
+        .arcade-btn {
+            position: relative;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            border-radius: 0px;
+        }
+        .arcade-btn-green {
+            background-color: #34eb77;
+            color: #07190e;
+            box-shadow: 0 6px 0 #15803d;
+        }
+        .arcade-btn-green:hover {
+            background-color: #4ade80;
+        }
+        .arcade-btn-green:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #15803d;
+        }
+
+        .arcade-btn-pink {
+            background-color: #ff4d94;
+            color: #1f0510;
+            box-shadow: 0 6px 0 #9d174d;
+        }
+        .arcade-btn-pink:hover {
+            background-color: #ff66a3;
+        }
+        .arcade-btn-pink:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #9d174d;
+        }
+
+        .arcade-btn-blue {
+            background-color: #4cc9f0;
+            color: #061821;
+            box-shadow: 0 6px 0 #0369a1;
+        }
+        .arcade-btn-blue:hover {
+            background-color: #67d4f5;
+        }
+        .arcade-btn-blue:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #0369a1;
+        }
+
+        .arcade-btn-yellow {
+            background-color: #fde047;
+            color: #1c1904;
+            box-shadow: 0 6px 0 #a16207;
+        }
+        .arcade-btn-yellow:hover {
+            background-color: #fef08a;
+        }
+        .arcade-btn-yellow:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #a16207;
+        }
+
+        /* 픽셀 로고 애니메이션 */
+        @keyframes blinkSlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .blink-text {
+            animation: blinkSlow 1.4s infinite;
+        }
+
+        /* 주제 칩 복수 선택 픽셀 팝 애니메이션 */
+        @keyframes pixelChipPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.14) translateY(-2px); }
+            75% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .chip-animate {
+            animation: pixelChipPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .topic-chip {
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        /* 어몽어스 스타일 우주 방출 회전 애니메이션 */
+        @keyframes spaceEjectFly {
+            0% {
+                left: -18%;
+                transform: translateY(-50%) rotate(0deg) scale(0.95);
+            }
+            50% {
+                transform: translateY(-56%) rotate(540deg) scale(1.08);
+            }
+            100% {
+                left: 118%;
+                transform: translateY(-50%) rotate(1080deg) scale(0.95);
+            }
+        }
+        .eject-fly-anim {
+            position: absolute;
+            top: 44%;
+            animation: spaceEjectFly 4.2s linear forwards;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 1; }
+        }
+        .space-star {
+            position: absolute;
+            background-color: #ffffff;
+            animation: starTwinkle 1.6s infinite ease-in-out;
+        }
+
+        #draw-canvas {
+            touch-action: none;
+            background-color: #ffffff;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- ========================================================= -->
+    <!-- 0. 초기 접속 로딩 스크린 (오둥게임즈 & 라이어 게임 로고 교차 + 5초 로딩바) -->
+    <!-- ========================================================= -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#0d111a] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+        <div class="max-w-md w-full text-center space-y-6">
+            <!-- 로고 교차 디스플레이 박스 -->
+            <div class="mx-auto w-72 sm:w-80 h-44 sm:h-48 bg-[#131926] border-4 border-[#34eb77] p-4 flex items-center justify-center shadow-[0_0_25px_rgba(52,235,119,0.25)] relative overflow-hidden">
+                
+                <!-- 1번 화면: 픽셀 라이어 게임 로고 -->
+                <div id="splash-liar-logo" class="w-full h-full flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
+                    <svg viewBox="0 0 16 16" class="w-20 h-20 sm:w-24 sm:h-24" shape-rendering="crispEdges">
+                        <rect x="2" y="2" width="1" height="1" fill="#fde047"/>
+                        <rect x="13" y="3" width="1" height="1" fill="#4cc9f0"/>
+                        <rect x="12" y="12" width="1" height="1" fill="#ff4d94"/>
+                        <rect x="5" y="2" width="6" height="1" fill="#34eb77"/>
+                        <rect x="4" y="3" width="8" height="1" fill="#34eb77"/>
+                        <rect x="3" y="4" width="10" height="5" fill="#1e293b"/>
+                        <rect x="4" y="5" width="3" height="2" fill="#ff4d94"/>
+                        <rect x="9" y="5" width="3" height="2" fill="#34eb77"/>
+                        <rect x="7" y="5" width="2" height="1" fill="#94a3b8"/>
+                        <rect x="6" y="8" width="4" height="1" fill="#fde047"/>
+                        <rect x="4" y="10" width="8" height="4" fill="#334155"/>
+                        <rect x="6" y="11" width="4" height="2" fill="#4cc9f0"/>
+                        <rect x="2" y="10" width="2" height="3" fill="#64748b"/>
+                        <rect x="12" y="10" width="2" height="3" fill="#64748b"/>
+                        <rect x="5" y="14" width="2" height="2" fill="#94a3b8"/>
+                        <rect x="9" y="14" width="2" height="2" fill="#94a3b8"/>
+                    </svg>
+                    <div class="text-lg sm:text-xl font-bold text-[#34eb77] tracking-wider">
+                        픽셀 라이어 게임
+                    </div>
+                </div>
+
+                <!-- 2번 화면: 오둥게임즈 로고 -->
+                <div id="splash-odung-logo" class="hidden w-full h-full bg-white p-3 flex items-center justify-center transition-opacity duration-300">
+                    <img src="오둥게임즈.png" alt="오둥게임즈" class="max-h-full max-w-full object-contain"
+                         onerror="this.style.display='none'; document.getElementById('odung-fallback-svg').classList.remove('hidden');">
+                    <svg id="odung-fallback-svg" viewBox="0 0 380 110" class="hidden w-full h-full">
+                        <rect x="5" y="10" width="90" height="90" rx="22" fill="#f59e0b"/>
+                        <g transform="translate(56, 22)">
+                            <path d="M5,22 C2,10 12,4 22,8 C32,12 34,24 26,30 Z" fill="#f59e0b" stroke="#18181b" stroke-width="3.5"/>
+                            <circle cx="15" cy="15" r="2" fill="#18181b"/>
+                            <circle cx="24" cy="17" r="2" fill="#18181b"/>
+                            <ellipse cx="19" cy="20" rx="5.5" ry="2.8" fill="#fb923c" stroke="#18181b" stroke-width="2.5"/>
+                        </g>
+                        <path d="M8,100 C8,58 32,46 54,50 C76,54 88,72 86,100 Z" fill="#ffffff" stroke="#18181b" stroke-width="4"/>
+                        <circle cx="43" cy="69" r="7" fill="#ffffff" stroke="#18181b" stroke-width="3"/>
+                        <circle cx="56" cy="70" r="7" fill="#ffffff" stroke="#18181b" stroke-width="3"/>
+                        <circle cx="44" cy="69" r="2.2" fill="#18181b"/>
+                        <circle cx="55" cy="70" r="2.2" fill="#18181b"/>
+                        <ellipse cx="46" cy="85" rx="26" ry="9" fill="#f59e0b" stroke="#18181b" stroke-width="3.5"/>
+                        <g transform="translate(108, 30)" font-weight="900" font-size="44" letter-spacing="2">
+                            <text x="0" y="46" fill="#c2410c">오둥게임즈</text>
+                            <text x="0" y="42" fill="#ea580c">오둥게임즈</text>
+                            <text x="0" y="38" fill="#f59e0b">오둥게임즈</text>
+                        </g>
+                    </svg>
+                </div>
+
+            </div>
+
+            <div class="space-y-1">
+                <div id="loading-title-text" class="text-xl sm:text-2xl font-bold text-[#34eb77] tracking-wider">
+                    픽셀 라이어 게임
+                </div>
+                <div class="text-xs text-[#64748b] tracking-widest">
+                    ODUNG GAMES × PIXEL LIAR
+                </div>
+                <p id="loading-status-text" class="text-xs sm:text-sm text-[#fde047] pt-2">
+                    아케이드 시스템 부팅 중...
+                </p>
+            </div>
+
+            <!-- 픽셀 로딩 바 (5초) -->
+            <div class="w-full bg-[#161d2b] border-2 border-[#334155] h-6 p-1">
+                <div id="loading-bar" class="bg-[#34eb77] h-full transition-all duration-100" style="width: 0%;"></div>
+            </div>
+            <div id="loading-percent" class="text-xs text-[#94a3b8] tracking-widest">0%</div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 공통 상단 픽셀 로고 헤더 -->
+    <!-- ========================================================= -->
+    <header id="main-header" class="w-full max-w-xl text-center mb-6">
+        <div class="inline-flex items-center justify-center gap-3 mb-1">
+            <svg width="32" height="32" viewBox="0 0 5 5" shape-rendering="crispEdges">
+                <rect x="0" y="0" width="1" height="1" fill="#34eb77"/>
+                <rect x="4" y="0" width="1" height="1" fill="#34eb77"/>
+                <rect x="1" y="1" width="1" height="1" fill="#34eb77"/>
+                <rect x="3" y="1" width="1" height="1" fill="#34eb77"/>
+                <rect x="2" y="2" width="1" height="1" fill="#ff4d94"/>
+                <rect x="1" y="3" width="1" height="1" fill="#34eb77"/>
+                <rect x="3" y="3" width="1" height="1" fill="#34eb77"/>
+                <rect x="0" y="4" width="1" height="1" fill="#34eb77"/>
+                <rect x="4" y="4" width="1" height="1" fill="#34eb77"/>
+            </svg>
+            <h1 class="text-2xl sm:text-4xl font-bold text-[#34eb77] tracking-tight">
+                픽셀 라이어 게임
+            </h1>
+        </div>
+        <div class="text-[11px] sm:text-xs text-[#94a3b8] tracking-[0.25em]">
+            PIXEL LIAR GAME
+        </div>
+        <div id="header-room-badge" class="hidden mt-2 inline-block bg-[#161d2b] border border-[#fde047] text-[#fde047] px-3 py-1 text-xs">
+            ROOM CODE: ----
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 메인 컨테이너 -->
+    <!-- ========================================================= -->
+    <main id="app" class="w-full max-w-4xl">
+
+        <!-- 1. 메인 홈 화면 -->
+        <section id="screen-home" class="max-w-xl mx-auto space-y-4">
+            <div class="text-center text-sm sm:text-base text-[#fde047] tracking-widest blink-text mb-4">
+                PRESS START
+            </div>
+
+            <button onclick="goToStudentJoin()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-green flex items-center justify-between text-left">
+                <span class="text-lg sm:text-xl font-bold">학생 · 방 들어가기</span>
+                <span class="text-xs sm:text-sm font-bold tracking-wider">PLAYER</span>
+            </button>
+
+            <button onclick="createHostRoom()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-pink flex items-center justify-between text-left">
+                <span class="text-lg sm:text-xl font-bold">선생님 · 방 만들기</span>
+                <span class="text-xs sm:text-sm font-bold tracking-wider">HOST</span>
+            </button>
+
+            <button onclick="toggleRuleBox()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-blue flex items-center justify-between text-left">
+                <span class="text-lg sm:text-xl font-bold">게임 방법 · 룰 보기</span>
+                <span class="text-xs sm:text-sm font-bold">GUIDE</span>
+            </button>
+
+            <button onclick="startSoloPractice()" class="w-full p-4 sm:p-5 arcade-btn arcade-btn-yellow flex items-center justify-between text-left">
+                <span class="text-lg sm:text-xl font-bold">혼자 연습 · 컴퓨터 친구와</span>
+                <span class="text-xs sm:text-sm font-bold">1P</span>
+            </button>
+
+            <div id="home-guide-box" class="mt-6 border border-dashed border-[#334155] bg-[#0f141f] p-4 text-xs leading-relaxed text-[#94a3b8] space-y-1">
+                <p>선생님은 전자칠판에서 방을 만들고, 학생은 휴대폰이나 노트북으로 들어와요.</p>
+                <p>뽑힌 라이어 1명을 제외한 친구들은 제시어를 보고, 한 단어 또는 픽셀 그림으로 설명해요!</p>
+            </div>
+        </section>
+
+        <!-- 2. 학생 방 입장 화면 -->
+        <section id="screen-student-join" class="hidden max-w-xl mx-auto space-y-6">
+            <div class="text-center text-sm sm:text-base text-[#34eb77] tracking-widest">
+                INSERT COIN
+            </div>
+
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-[#34eb77]">방 코드</label>
+                    <input type="text" id="join-room-code" maxlength="4" placeholder="0 0 0 0"
+                           class="w-full p-4 bg-[#111622] border-2 border-[#fde047] text-center text-2xl sm:text-3xl tracking-[0.5em] text-[#fde047] placeholder-[#475569] uppercase focus:outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-[#34eb77]">별명 (2~8글자)</label>
+                    <input type="text" id="join-player-name" maxlength="8" placeholder="별명을 입력하세요"
+                           class="w-full p-4 bg-[#111622] border-2 border-[#34eb77] text-left text-lg text-white placeholder-[#475569] focus:outline-none"
+                           onkeypress="if(event.key === 'Enter') joinStudentRoom()">
+                </div>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <button onclick="joinStudentRoom()" class="w-full p-4 arcade-btn arcade-btn-green text-center text-lg sm:text-xl font-bold">
+                    입장하기 ▶
+                </button>
+                <button onclick="showScreen('screen-home')" class="w-full p-3 border border-[#334155] bg-[#111622] hover:bg-[#1a2234] text-xs sm:text-sm text-white">
+                    처음으로
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 선생님(호스트) 대기실 화면 -->
+        <section id="screen-host-lobby" class="hidden w-full h-full flex-1 flex flex-col">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch flex-1 w-full">
+                
+                <!-- [왼쪽 초록색 테두리 박스] QR코드 & 방 코드 & 게임 시작 -->
+                <div class="lg:col-span-4 bg-[#111622] border-2 border-[#34eb77] p-5 flex flex-col justify-between text-center space-y-4">
+                    <div class="space-y-3">
+                        <div class="text-sm font-bold text-[#34eb77] tracking-widest">INSERT COIN</div>
+                        <p class="text-xs sm:text-sm text-white leading-relaxed">
+                            휴대폰으로 QR을 찍거나<br>코드를 입력해서 들어와요
+                        </p>
+
+                        <div class="mx-auto inline-block bg-white p-3 border-2 border-[#34eb77]">
+                            <div id="qrcode-box"></div>
+                        </div>
+
+                        <div id="host-room-code-display" class="text-4xl sm:text-5xl font-bold text-[#fde047] tracking-[0.2em] pt-1">
+                            ----
+                        </div>
+
+                        <button onclick="copyRoomLink()" class="w-full py-2 px-3 bg-[#0d111a] border border-[#334155] hover:border-[#4cc9f0] text-[#94a3b8] hover:text-[#4cc9f0] text-[11px] truncate">
+                            초대 링크 복사하기
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="hostStartGame()" class="w-full p-4 arcade-btn arcade-btn-pink text-lg sm:text-xl font-bold text-center">
+                            게임 시작 ▶
+                        </button>
+                        <p class="text-[11px] text-[#94a3b8]">학생이 3명 이상 들어오면 시작할 수 있어요</p>
+                        <button onclick="leaveRoom()" class="w-full py-2.5 border border-[#334155] bg-[#0d111a] hover:bg-[#1a2234] text-xs text-white">
+                            처음으로
+                        </button>
+                    </div>
+                </div>
+
+                <!-- [오른쪽 영역] 상단 핑크 박스(PLAYERS) + 하단 노랑 박스(SETTING) -->
+                <div class="lg:col-span-8 flex flex-col gap-5">
+                    
+                    <!-- 오른쪽 상단: 분홍색 테두리 박스 (PLAYERS) -->
+                    <div class="bg-[#111622] border-2 border-[#ff4d94] p-5 space-y-3 min-h-[155px] flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm sm:text-base font-bold text-[#ff4d94] tracking-wider">
+                                    PLAYERS <span id="host-player-count">0</span>
+                                </span>
+                                <button onclick="addDummyStudent()" class="text-[11px] px-2 py-0.5 bg-[#1e293b] border border-[#475569] text-[#cbd5e1] hover:text-white">
+                                    + AI 친구 추가
+                                </button>
+                            </div>
+                            <span class="text-xs text-[#94a3b8]">들어온 친구</span>
+                        </div>
+
+                        <div id="host-player-list" class="flex flex-wrap gap-2 items-center my-auto py-2">
+                            <p class="text-xs sm:text-sm text-[#64748b]">친구들을 기다리는 중...</p>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽 하단: 노란색 테두리 박스 (SETTING) -->
+                    <div class="bg-[#111622] border-2 border-[#fde047] p-5 space-y-3.5 flex-1 overflow-y-auto">
+                        <div class="flex justify-between items-center border-b border-[#263042] pb-2">
+                            <span class="text-sm sm:text-base font-bold text-[#fde047] tracking-wider">SETTING</span>
+                            <span class="text-xs text-[#94a3b8]">시작 전에 정해요</span>
+                        </div>
+
+                        <!-- 설정 행 1: 설명 방식 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">설명 방식</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button id="host-mode-word" onclick="setHostSetting('mode', 'word')" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">
+                                    한 단어 (최대 6글자)
+                                </button>
+                                <button id="host-mode-draw" onclick="setHostSetting('mode', 'draw')" class="px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">
+                                    그림 릴레이 (1~2획)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 2: 라이어 수 (1~3명) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">라이어 수</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-liarCount-group">
+                                <button onclick="setHostSetting('liarCount', 1)" data-val="1" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">1명</button>
+                                <button onclick="setHostSetting('liarCount', 2)" data-val="2" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">2명</button>
+                                <button onclick="setHostSetting('liarCount', 3)" data-val="3" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">3명</button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 3: 라운드 시간 (60, 120, 180초) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">라운드 시간</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-roundTime-group">
+                                <button onclick="setHostSetting('roundTime', 60)" data-val="60" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">60초</button>
+                                <button onclick="setHostSetting('roundTime', 120)" data-val="120" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">120초</button>
+                                <button onclick="setHostSetting('roundTime', 180)" data-val="180" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">180초</button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 4: 라운드 (5, 10, 20, 30) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">라운드</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-totalRounds-group">
+                                <button onclick="setHostSetting('totalRounds', 5)" data-val="5" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">5</button>
+                                <button onclick="setHostSetting('totalRounds', 10)" data-val="10" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">10</button>
+                                <button onclick="setHostSetting('totalRounds', 20)" data-val="20" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">20</button>
+                                <button onclick="setHostSetting('totalRounds', 30)" data-val="30" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">30</button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 5: 다음 라운드 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">다음 라운드</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-nextRoundMode-group">
+                                <button onclick="setHostSetting('nextRoundMode', 'manual')" data-val="manual" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">선생님이 누르기</button>
+                                <button onclick="setHostSetting('nextRoundMode', 'auto5')" data-val="auto5" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">자동 5초</button>
+                                <button onclick="setHostSetting('nextRoundMode', 'auto8')" data-val="auto8" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">자동 8초</button>
+                                <button onclick="setHostSetting('nextRoundMode', 'auto10')" data-val="auto10" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">자동 10초</button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 6: 투표 시간 (5초, 10초, 15초) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-[#1e2636] pb-2.5">
+                            <span class="text-xs sm:text-sm text-[#cbd5e1] w-28 shrink-0">투표 시간</span>
+                            <div class="flex flex-wrap gap-1.5" id="setting-voteTime-group">
+                                <button onclick="setHostSetting('voteTime', 5)" data-val="5" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">5초</button>
+                                <button onclick="setHostSetting('voteTime', 10)" data-val="10" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]">10초</button>
+                                <button onclick="setHostSetting('voteTime', 15)" data-val="15" class="setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white">15초</button>
+                            </div>
+                        </div>
+
+                        <!-- 설정 행 7: 분야 (복수 선택 체크 칩) -->
+                        <div class="space-y-2.5 pt-1">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs sm:text-sm text-[#cbd5e1]">
+                                    분야 <span class="text-[#34eb77] text-xs">(복수 선택 가능 · <span id="selected-cat-count">4</span>개 선택됨)</span>
+                                </span>
+                                <div class="flex gap-2">
+                                    <button onclick="selectAllCategories(true)" class="text-[11px] px-2 py-0.5 bg-[#1a2234] border border-[#334155] text-[#4cc9f0] hover:border-[#4cc9f0]">
+                                        전체 선택
+                                    </button>
+                                    <button onclick="selectAllCategories(false)" class="text-[11px] px-2 py-0.5 bg-[#1a2234] border border-[#334155] text-[#94a3b8] hover:text-white">
+                                        초기화
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 쭉 나열된 분야 체크 버튼 그리드 -->
+                            <div id="host-category-chips" class="flex flex-wrap gap-2 pt-1">
+                                <!-- JS에서 WORD_DATABASE 항목 렌더링 -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 학생 대기실 화면 (어몽어스 캐릭터 커스터마이징 포함) -->
+        <section id="screen-student-lobby" class="hidden max-w-2xl mx-auto text-center space-y-5 bg-[#111622] border-2 border-[#34eb77] p-5 sm:p-6">
+            <div class="flex justify-between items-center border-b border-[#263042] pb-3">
+                <span class="px-3 py-1 bg-[#0d111a] border border-[#fde047] text-xs text-[#fde047]">
+                    ROOM: <span id="student-lobby-code">----</span>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-[#34eb77]">
+                    👾 <span id="student-my-name">플레이어</span>
+                </span>
+            </div>
+
+            <!-- 내 어몽어스 캐릭터 미리보기 & 커스터마이징 박스 -->
+            <div class="bg-[#0d111a] border-2 border-[#4cc9f0] p-4 space-y-4">
+                <div class="flex flex-col sm:flex-row items-center gap-5">
+                    <!-- 왼쪽: 캐릭터 미리보기 -->
+                    <div class="flex flex-col items-center justify-center bg-[#151d2e] border-2 border-[#334155] p-4 w-36 h-40 shrink-0">
+                        <div id="student-avatar-preview" class="w-24 h-28 flex items-center justify-center">
+                            <!-- SVG 크루원 렌더링 -->
+                        </div>
+                        <span class="text-[11px] text-[#94a3b8] mt-1">MY CREW</span>
+                    </div>
+
+                    <!-- 오른쪽: 색상 & 장신구 선택 -->
+                    <div class="flex-1 w-full text-left space-y-3">
+                        <!-- 색상 선택 (기본 흰색 + 22종 컬러) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-[#fde047]">색상 선택</span>
+                                <span id="selected-color-label" class="text-[11px] text-[#cbd5e1]">하양 (기본)</span>
+                            </div>
+                            <div id="avatar-color-grid" class="grid grid-cols-11 gap-1.5">
+                                <!-- JS 렌더링 -->
+                            </div>
+                        </div>
+
+                        <!-- 장신구 선택 -->
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-bold text-[#ff4d94] block">장신구 선택</span>
+                            <div id="avatar-hat-grid" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
+                                <!-- JS 렌더링 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 대기 중인 친구들 -->
+            <div class="border border-dashed border-[#334155] p-3.5">
+                <p class="text-xs text-[#94a3b8] mb-2">
+                    현재 대기 중인 친구들 (<span id="student-lobby-count" class="text-[#34eb77] font-bold">1</span>명) · 선생님이 시작할 때까지 꾸미며 기다려요!
+                </p>
+                <div id="student-lobby-players" class="flex flex-wrap justify-center gap-2"></div>
+            </div>
+
+            <button onclick="leaveRoom()" class="w-full p-3 border border-[#334155] bg-[#0d111a] hover:bg-[#1a2234] text-xs text-[#94a3b8]">
+                방 나가기
+            </button>
+        </section>
+
+        <!-- 5. 게임 진행 화면 (호스트 & 플레이어 실시간 동기화) -->
+        <section id="screen-game-live" class="hidden max-w-3xl mx-auto space-y-4">
+            <!-- 상단 상태 바 -->
+            <div class="flex justify-between items-center bg-[#111622] border-2 border-[#4cc9f0] p-3">
+                <div>
+                    <span class="text-[10px] text-[#4cc9f0] block">ROUND / CATEGORY</span>
+                    <span class="text-sm sm:text-base font-bold text-[#fde047]" id="live-round-badge">R 1/5</span>
+                    <span class="text-white mx-1">·</span>
+                    <span id="live-category" class="text-sm sm:text-base font-bold text-white">음식</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div id="live-phase-badge" class="px-2.5 py-1 bg-[#1e293b] border border-[#fde047] text-[#fde047] text-xs">
+                        PLAYING
+                    </div>
+                    <button id="host-skip-to-vote-btn" onclick="hostForceVotePhase()" class="hidden px-2.5 py-1 bg-[#ff4d94] text-[#1f0510] text-xs font-bold">
+                        바로 투표 ▶
+                    </button>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] text-[#ff4d94] block">TIME</span>
+                    <span id="live-timer" class="text-lg sm:text-xl font-bold text-[#ff4d94]">60s</span>
+                </div>
+            </div>
+
+            <!-- [학생 전용] 내 비밀 제시어/라이어 확인 배너 -->
+            <div id="student-secret-banner" class="hidden bg-[#111622] border-2 border-[#fde047] p-4 text-center space-y-1">
+                <div class="flex items-center justify-between">
+                    <span id="student-role-tag" class="px-2 py-0.5 text-xs font-bold bg-[#34eb77] text-[#07190e]">시민</span>
+                    <button onclick="toggleSecretMask()" class="text-xs text-[#94a3b8] underline">가리기/보기</button>
+                </div>
+                <div class="pt-1">
+                    <p class="text-[11px] text-[#94a3b8]">SECRET WORD</p>
+                    <p id="student-secret-word" class="text-2xl sm:text-3xl font-bold text-[#fde047] tracking-wider">떡볶이</p>
+                </div>
+            </div>
+
+            <!-- [한 단어 모드] 키워드 보드 -->
+            <div id="live-word-board-container" class="hidden bg-[#111622] border border-[#334155] p-4 space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs sm:text-sm text-[#34eb77]">힌트 키워드 보드 (남은 라이어: <span id="live-remaining-liars-word">1</span>명)</span>
+                    <span id="live-turn-indicator" class="text-xs bg-[#fde047] text-[#0d111a] font-bold px-2.5 py-0.5">
+                        차례: ---
+                    </span>
+                </div>
+                <div id="live-word-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 min-h-[100px]">
+                    <!-- 제출된 단어 카드 -->
+                </div>
+            </div>
+
+            <!-- [학생 전용] 내 차례 단어 입력창 -->
+            <div id="student-word-input-box" class="hidden bg-[#162b22] border-2 border-[#34eb77] p-4 space-y-2.5">
+                <label class="block text-xs sm:text-sm text-[#34eb77]">
+                    내 차례입니다! 한 단어 입력 (최대 6글자)
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="student-word-field" maxlength="6" placeholder="단어 입력"
+                           class="flex-1 p-3 bg-[#0d111a] border-2 border-[#34eb77] text-white text-base focus:outline-none"
+                           onkeypress="if(event.key === 'Enter') studentSubmitWord()">
+                    <button onclick="studentSubmitWord()" class="px-5 arcade-btn arcade-btn-green font-bold text-base">
+                        전송
+                    </button>
+                </div>
+            </div>
+
+            <!-- [그림 릴레이 모드] 캔버스 -->
+            <div id="live-draw-container" class="hidden space-y-3">
+                <div class="flex justify-between items-center bg-[#111622] border border-[#334155] px-3 py-2">
+                    <span id="draw-status-label" class="text-xs sm:text-sm text-[#fde047]">화가: ---</span>
+                    <div id="draw-color-palette" class="hidden flex gap-2">
+                        <button onclick="setPenColor('#000000')" class="w-5 h-5 bg-black border border-white"></button>
+                        <button onclick="setPenColor('#ff4d94')" class="w-5 h-5 bg-[#ff4d94] border border-white"></button>
+                        <button onclick="setPenColor('#34eb77')" class="w-5 h-5 bg-[#34eb77] border border-white"></button>
+                        <button onclick="setPenColor('#4cc9f0')" class="w-5 h-5 bg-[#4cc9f0] border border-white"></button>
+                    </div>
+                </div>
+                <div class="w-full h-64 sm:h-72 border-4 border-[#34eb77] bg-white">
+                    <canvas id="draw-canvas" class="w-full h-full"></canvas>
+                </div>
+                <button id="student-draw-done-btn" onclick="studentSubmitDraw()" class="hidden w-full p-3.5 arcade-btn arcade-btn-green font-bold text-base">
+                    그리기 완료 ▶
+                </button>
+            </div>
+
+            <!-- [투표 진입 전 3초 반투명 검은색 오버레이] -->
+            <div id="vote-intro-overlay" class="fixed inset-0 z-40 bg-black/80 hidden flex-col items-center justify-center p-6 text-center">
+                <div class="space-y-3">
+                    <h2 class="text-3xl sm:text-5xl font-bold text-white tracking-wider">
+                        라이어는 누구 일까요?
+                    </h2>
+                    <p class="text-base sm:text-xl text-[#cbd5e1]">
+                        투표해 봅시다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- [어몽어스 스타일 네모 박스 투표창 & 투표 결과 공개창] -->
+            <div id="live-vote-container" class="hidden bg-[#1e293b] border-4 border-[#94a3b8] p-4 sm:p-5 space-y-4 shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+                <!-- 상단 헤더 -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-2 bg-[#0f172a] border-2 border-[#475569] px-4 py-2.5">
+                    <h3 id="vote-header-title" class="text-lg sm:text-2xl font-bold text-white tracking-wide">
+                        라이어는 누구 일까요?
+                    </h3>
+                    <div class="flex items-center gap-3">
+                        <span id="vote-instruction-text" class="text-xs text-[#fde047]">투표해 봅시다!</span>
+                        <span id="vote-timer-badge" class="px-2.5 py-1 bg-[#ff4d94] text-[#1f0510] text-xs font-bold">10초</span>
+                    </div>
+                </div>
+
+                <!-- 어몽어스 네모 박스 플레이어 카드 Grid -->
+                <div id="live-vote-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- JS에서 네모 박스 카드로 렌더링 -->
+                </div>
+
+                <!-- 하단 바: 왼쪽 밑 초록색 SKIP 버튼 & SKIP 투표자 배지 + 우측 현황 -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t-2 border-[#334155]">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="student-skip-vote-btn" onclick="studentCastVote('SKIP')"
+                            class="px-5 py-2.5 arcade-btn arcade-btn-green text-sm sm:text-base font-bold tracking-wider">
+                            SKIP
+                        </button>
+                        <span id="skip-vote-count-label" class="text-xs font-bold text-[#cbd5e1]">SKIP: 0표</span>
+                        <!-- 투표 종료 후 SKIP을 누른 플레이어 미니 크루원 아이콘들 -->
+                        <div id="skip-voters-icons" class="flex flex-wrap items-center gap-1"></div>
+                    </div>
+
+                    <div id="host-vote-controls" class="hidden">
+                        <button onclick="hostFinalizeVote()" class="px-4 py-2.5 arcade-btn arcade-btn-pink font-bold text-xs sm:text-sm">
+                            투표 즉시 마감 ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5-2. 우주 추방(방출) 연출 화면 -->
+        <section id="screen-ejection" class="hidden fixed inset-0 z-40 bg-[#04060c] flex flex-col items-center justify-center overflow-hidden p-6">
+            <!-- 별 배경 컨테이너 -->
+            <div id="space-stars-container" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- 빙글빙글 날아가는 캐릭터 -->
+            <div id="eject-character-flyer" class="eject-fly-anim flex flex-col items-center gap-2 z-10">
+                <div id="eject-avatar-box" class="w-24 h-28 flex items-center justify-center drop-shadow-[0_0_18px_rgba(255,255,255,0.65)]">
+                    <!-- 어몽어스 캐릭터 SVG -->
+                </div>
+                <span id="eject-avatar-name" class="px-2.5 py-0.5 bg-black/75 border border-white text-xs sm:text-sm text-white font-bold">
+                    플레이어
+                </span>
+            </div>
+
+            <!-- 중앙 판정 텍스트 -->
+            <div class="relative z-20 mt-44 sm:mt-52 text-center space-y-3 bg-black/65 border-2 border-[#334155] px-6 py-5 max-w-xl w-full">
+                <p id="eject-line-1" class="text-xl sm:text-3xl font-bold text-white tracking-wide leading-snug">
+                    (플레이어)님은 라이어가 아니였습니다.
+                </p>
+                <p id="eject-line-2" class="text-base sm:text-xl font-bold text-[#fde047]">
+                    라이어가 1명 남았습니다.
+                </p>
+
+                <!-- 다음 라운드 전환 컨트롤 (호스트 / 자동 카운트다운) -->
+                <div id="eject-next-controls" class="pt-4">
+                    <button id="host-next-round-btn" onclick="hostProceedAfterEjection()" class="hidden w-full p-3.5 arcade-btn arcade-btn-green text-base sm:text-lg font-bold">
+                        다음 라운드 진행 ▶
+                    </button>
+                    <p id="auto-next-round-text" class="hidden text-xs sm:text-sm text-[#4cc9f0] blink-text">
+                        5초 후 다음 라운드로 넘어갑니다...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 최종 결과 화면 -->
+        <section id="screen-result" class="hidden max-w-xl mx-auto text-center space-y-5 bg-[#111622] border-2 border-[#fde047] p-6">
+            <div class="space-y-2">
+                <div id="result-emoji" class="text-4xl text-[#34eb77]">WIN!</div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-[#fde047]">라이어 검거 성공!</h2>
+                <p id="result-desc" class="text-xs sm:text-sm text-[#cbd5e1]">모든 라이어를 찾아냈습니다!</p>
+            </div>
+
+            <!-- 라이어 역전 찬스 -->
+            <div id="liar-chance-box" class="hidden bg-[#1f0a14] border-2 border-[#ff4d94] p-4 space-y-3">
+                <h3 class="text-base font-bold text-[#ff4d94]">FINAL CHANCE (라이어 역전 기회)</h3>
+                <p class="text-xs text-[#cbd5e1]">
+                    라이어(<span id="caught-liar-name" class="text-[#fde047] font-bold"></span>)가 제시어를 맞히면 역전승합니다!
+                </p>
+                <div id="host-liar-chance-btns" class="hidden flex gap-2 pt-1">
+                    <button onclick="hostResolveLiarGuess(true)" class="flex-1 p-2.5 arcade-btn arcade-btn-yellow text-xs font-bold">
+                        정답 맞힘 (라이어 승)
+                    </button>
+                    <button onclick="hostResolveLiarGuess(false)" class="flex-1 p-2.5 bg-[#1e293b] border border-[#475569] text-white text-xs">
+                        틀림 (시민 팀 승)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 정답 공개 박스 -->
+            <div id="final-answer-card" class="bg-[#0d111a] border-2 border-[#34eb77] p-5 space-y-2">
+                <p class="text-xs text-[#34eb77]">SECRET WORD</p>
+                <p id="final-word" class="text-3xl sm:text-4xl font-bold text-white">떡볶이</p>
+                <p class="text-xs sm:text-sm text-[#94a3b8] pt-2">
+                    LIAR: <span id="final-liar" class="text-[#ff4d94] font-bold">홍길동</span>
+                </p>
+            </div>
+
+            <!-- 호스트 다음 게임 버튼 -->
+            <div id="host-result-controls" class="hidden flex gap-3">
+                <button onclick="hostStartGame()" class="flex-1 p-3.5 arcade-btn arcade-btn-green font-bold text-base">
+                    새 게임 시작 ▶
+                </button>
+                <button onclick="hostBackToLobby()" class="px-4 py-3.5 border border-[#334155] bg-[#0d111a] text-xs text-white">
+                    대기실로
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 커스텀 아케이드 알림 모달 -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#111622] border-2 border-[#34eb77] p-6 max-w-sm w-full text-center space-y-4">
+            <div class="text-sm text-[#fde047] tracking-widest">SYSTEM MESSAGE</div>
+            <p id="modal-message" class="text-white text-sm leading-relaxed whitespace-pre-line"></p>
+            <button onclick="closeModal()" class="w-full p-3 arcade-btn arcade-btn-green font-bold text-base">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- 하단 토스트 알림 (선생님 투표 불가 등) -->
+    <div id="bottom-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#111622] border-2 border-[#ff4d94] px-6 py-3.5 shadow-[0_0_20px_rgba(255,77,148,0.45)] text-center">
+        <span id="bottom-toast-msg" class="text-sm sm:text-base font-bold text-[#ff4d94] tracking-wide">
+            선생님은 투표가 불가합니다.
+        </span>
+    </div>
+
+    <!-- Firebase SDK + 로컬 브로드캐스트 + 1P 연습 모드 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. 제시어 데이터베이스 (다중 선택용 분야 확장)
+        // ==========================================
+        const WORD_DATABASE = {
+            animal: {
+                name: "동물",
+                words: ["펭귄", "북극곰", "강아지", "고양이", "판다", "기린", "코끼리", "토끼", "햄스터", "공룡", "호랑이", "원숭이", "거북이", "돌고래", "부엉이"]
+            },
+            sea: {
+                name: "물속 생물",
+                words: ["상어", "고래", "문어", "오징어", "해파리", "꽃게", "새우", "불가사리", "가오리", "해마", "흰동가리", "바다거북", "물개", "수달", "참치"]
+            },
+            insect: {
+                name: "곤충·벌레",
+                words: ["나비", "무당벌레", "장수풍뎅이", "사슴벌레", "꿀벌", "개미", "잠자리", "메뚜기", "사마귀", "매미", "반딧불이", "거미", "달팽이", "지렁이", "모기"]
+            },
+            fruit: {
+                name: "과일·채소",
+                words: ["수박", "딸기", "사과", "바나나", "포도", "복숭아", "귤", "파인애플", "당근", "오이", "토마토", "브로콜리", "옥수수", "고구마", "감자"]
+            },
+            food: {
+                name: "음식",
+                words: ["떡볶이", "치킨", "탕후루", "마라탕", "피자", "햄버거", "라면", "아이스크림", "삼겹살", "김밥", "초밥", "붕어빵", "짜장면", "돈까스", "솜사탕"]
+            },
+            object: {
+                name: "물건",
+                words: ["스마트폰", "이어폰", "우산", "거울", "칫솔", "선풍기", "냉장고", "자전거", "안경", "가방", "시계", "마우스", "키보드", "텔레비전", "베개"]
+            },
+            school: {
+                name: "학교",
+                words: ["칠판", "급식실", "체육복", "지우개", "필통", "운동장", "숙제", "방학식", "교과서", "사물함", "실내화", "알림장", "선생님", "짝꿍", "점심시간"]
+            },
+            place: {
+                name: "장소",
+                words: ["놀이공원", "영화관", "수영장", "도서관", "편의점", "동물원", "병원", "미술관", "캠핑장", "지하철역", "공항", "백화점", "문방구", "pc방", "바닷가"]
+            },
+            vehicle: {
+                name: "탈것",
+                words: ["비행기", "경찰차", "소방차", "구급차", "기차", "지하철", "헬리콥터", "우주선", "잠수함", "오토바이", "킥보드", "유람선", "트럭", "버스", "케이블카"]
+            },
+            sport: {
+                name: "운동",
+                words: ["축구", "농구", "야구", "배드민턴", "피구", "줄넘기", "수영", "태권도", "달리기", "탁구", "볼링", "스케이트", "스키", "양궁", "자전거타기"]
+            },
+            job: {
+                name: "직업",
+                words: ["경찰관", "소방관", "의사", "요리사", "선생님", "유튜버", "우주비행사", "가수", "운동선수", "과학자", "화가", "마술사", "수의사", "조종사", "탐정"]
+            }
+        };
+
+        // ==========================================
+        // 2. 전역 상태 및 Firebase 초기화
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let useCloud = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pixel-liar-classroom';
+
+        let clientState = {
+            role: null, // 'host' | 'student' | 'solo'
+            roomCode: null,
+            playerId: 'p_' + Math.random().toString(36).substring(2, 9),
+            playerName: '',
+            unsubscribe: null,
+            secretMasked: false,
+            localTimer: null,
+            autoNextTimer: null
+        };
+
+        let roomData = null;
+        let canvas, ctx;
+        let isDrawing = false;
+        let penColor = '#000000';
+
+        // 어몽어스 색상표 (흰색 기본 + 22색)
+        const CREW_COLORS = [
+            { id: 'white', name: '하양 (기본)', main: '#d6e0f0', shadow: '#8394bf' },
+            { id: 'red', name: '빨강', main: '#c51111', shadow: '#7a0838' },
+            { id: 'blue', name: '파랑', main: '#132ed1', shadow: '#09158e' },
+            { id: 'green', name: '초록', main: '#117f2d', shadow: '#0a4d2e' },
+            { id: 'pink', name: '분홍', main: '#ed54ba', shadow: '#ab2bad' },
+            { id: 'orange', name: '주황', main: '#ef7d0e', shadow: '#b33e15' },
+            { id: 'yellow', name: '노랑', main: '#f5f557', shadow: '#c38823' },
+            { id: 'black', name: '검정', main: '#3f474e', shadow: '#1e1f26' },
+            { id: 'purple', name: '보라', main: '#6b2fbb', shadow: '#3b177c' },
+            { id: 'brown', name: '갈색', main: '#71491e', shadow: '#5e2615' },
+            { id: 'cyan', name: '민트', main: '#38fedc', shadow: '#24a8be' },
+            { id: 'lime', name: '연두', main: '#50ef39', shadow: '#15a742' },
+            { id: 'maroon', name: '적갈색', main: '#6b2b3c', shadow: '#411822' },
+            { id: 'rose', name: '로즈핑크', main: '#ecc0d3', shadow: '#b97a98' },
+            { id: 'banana', name: '바나나', main: '#fffebe', shadow: '#c5be78' },
+            { id: 'gray', name: '회색', main: '#708496', shadow: '#44505d' },
+            { id: 'tan', name: '황토색', main: '#928776', shadow: '#5a5246' },
+            { id: 'coral', name: '산호색', main: '#ec7578', shadow: '#a9484b' },
+            { id: 'gold', name: '황금', main: '#fbbf24', shadow: '#b45309' },
+            { id: 'sky', name: '하늘', main: '#38bdf8', shadow: '#0369a1' },
+            { id: 'lavender', name: '라벤더', main: '#c084fc', shadow: '#6b21a8' },
+            { id: 'mintdark', name: '청록', main: '#14b8a6', shadow: '#0f766e' }
+        ];
+
+        // 어몽어스 장신구(모자/아이템) 목록
+        const CREW_HATS = [
+            { id: 'none', name: '없음' },
+            { id: 'sprout', name: '🌱 새싹' },
+            { id: 'crown', name: '👑 왕관' },
+            { id: 'party', name: '🎉 파티모자' },
+            { id: 'horns', name: '😈 악마뿔' },
+            { id: 'bunny', name: '🐰 토끼귀' },
+            { id: 'cat', name: '🐱 고양이귀' },
+            { id: 'ninja', name: '🥷 닌자띠' },
+            { id: 'glasses', name: '🕶️ 선글라스' },
+            { id: 'flower', name: '🌸 꽃핀' },
+            { id: 'halo', name: '😇 천사링' },
+            { id: 'santa', name: '🎅 산타모자' }
+        ];
+
+        function getCrewColorObj(colorId) {
+            return CREW_COLORS.find(c => c.id === colorId) || CREW_COLORS[0];
+        }
+
+        // 어몽어스 크루원 SVG 생성 함수
+        function renderCrewmateSVG(colorId = 'white', hatId = 'none', sizeClass = 'w-10 h-12') {
+            const c = getCrewColorObj(colorId);
+            let hatSvg = '';
+            if (hatId === 'sprout') {
+                hatSvg = `
+                    <path d="M52,24 Q52,10 56,8" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="46" cy="10" rx="8" ry="4" transform="rotate(-25 46 10)" fill="#4ade80" stroke="#000" stroke-width="2"/>
+                    <ellipse cx="64" cy="11" rx="8" ry="4" transform="rotate(25 64 11)" fill="#22c55e" stroke="#000" stroke-width="2"/>
+                `;
+            } else if (hatId === 'crown') {
+                hatSvg = `
+                    <polygon points="34,24 34,8 44,16 53,6 62,16 72,8 72,24" fill="#fde047" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+                    <circle cx="53" cy="17" r="2.5" fill="#ef4444"/>
+                `;
+            } else if (hatId === 'party') {
+                hatSvg = `
+                    <polygon points="38,24 53,2 68,24" fill="#ff4d94" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+                    <circle cx="53" cy="3" r="4" fill="#fde047" stroke="#000" stroke-width="2"/>
+                `;
+            } else if (hatId === 'horns') {
+                hatSvg = `
+                    <path d="M35,26 Q26,12 34,8 Q40,15 43,23 Z" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
+                    <path d="M71,26 Q80,12 72,8 Q66,15 63,23 Z" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
+                `;
+            } else if (hatId === 'bunny') {
+                hatSvg = `
+                    <ellipse cx="43" cy="12" rx="5" ry="13" fill="#ffffff" stroke="#000" stroke-width="2.5"/>
+                    <ellipse cx="43" cy="12" rx="2.2" ry="8" fill="#f472b6"/>
+                    <ellipse cx="63" cy="12" rx="5" ry="13" fill="#ffffff" stroke="#000" stroke-width="2.5"/>
+                    <ellipse cx="63" cy="12" rx="2.2" ry="8" fill="#f472b6"/>
+                `;
+            } else if (hatId === 'cat') {
+                hatSvg = `
+                    <polygon points="33,26 36,9 48,21" fill="${c.main}" stroke="#000" stroke-width="2.5"/>
+                    <polygon points="73,26 70,9 58,21" fill="${c.main}" stroke="#000" stroke-width="2.5"/>
+                `;
+            } else if (hatId === 'ninja') {
+                hatSvg = `
+                    <rect x="29" y="25" width="48" height="7" rx="2" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
+                    <polygon points="29,27 16,22 20,30" fill="#ef4444" stroke="#000" stroke-width="2"/>
+                    <polygon points="29,30 15,35 22,38" fill="#dc2626" stroke="#000" stroke-width="2"/>
+                `;
+            } else if (hatId === 'glasses') {
+                hatSvg = `
+                    <rect x="43" y="34" width="18" height="10" rx="2" fill="#090d16" stroke="#000" stroke-width="2"/>
+                    <rect x="64" y="34" width="18" height="10" rx="2" fill="#090d16" stroke="#000" stroke-width="2"/>
+                    <line x1="61" y1="38" x2="64" y2="38" stroke="#000" stroke-width="3"/>
+                    <line x1="46" y1="36" x2="50" y2="41" stroke="#38bdf8" stroke-width="2"/>
+                    <line x1="67" y1="36" x2="71" y2="41" stroke="#38bdf8" stroke-width="2"/>
+                `;
+            } else if (hatId === 'flower') {
+                hatSvg = `
+                    <circle cx="65" cy="16" r="5" fill="#f472b6" stroke="#000" stroke-width="2"/>
+                    <circle cx="74" cy="19" r="5" fill="#f472b6" stroke="#000" stroke-width="2"/>
+                    <circle cx="71" cy="27" r="5" fill="#f472b6" stroke="#000" stroke-width="2"/>
+                    <circle cx="62" cy="25" r="5" fill="#f472b6" stroke="#000" stroke-width="2"/>
+                    <circle cx="68" cy="22" r="4" fill="#fde047" stroke="#000" stroke-width="1.5"/>
+                `;
+            } else if (hatId === 'halo') {
+                hatSvg = `
+                    <ellipse cx="53" cy="11" rx="17" ry="4.5" fill="none" stroke="#fde047" stroke-width="3.5"/>
+                `;
+            } else if (hatId === 'santa') {
+                hatSvg = `
+                    <path d="M33,24 Q50,4 74,16 L68,24 Z" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
+                    <rect x="31" y="21" width="43" height="6" rx="3" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                    <circle cx="75" cy="17" r="4.5" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 100 115" class="${sizeClass} inline-block select-none">
+                    <!-- 등 뒤 백팩(가방) -->
+                    <rect x="13" y="42" width="18" height="42" rx="8" fill="${c.shadow}" stroke="#000000" stroke-width="5"/>
+                    <rect x="15" y="44" width="13" height="26" rx="5" fill="${c.main}"/>
+                    <!-- 메인 몸통 & 다리 -->
+                    <path d="M30,45 C30,26 42,20 54,20 C66,20 77,26 77,45 L77,96 C77,102 72,105 66,105 C60,105 57,101 57,95 L57,86 L49,86 L49,95 C49,101 46,105 40,105 C34,105 30,102 30,96 Z"
+                          fill="${c.shadow}" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- 몸통 상단 밝은 하이라이트 -->
+                    <path d="M33,45 C33,29 43,23 54,23 C65,23 74,29 74,45 L74,73 C64,77 43,77 33,73 Z"
+                          fill="${c.main}"/>
+                    <!-- 고글(바이저) -->
+                    <rect x="46" y="33" width="35" height="21" rx="10" fill="#5e8396" stroke="#000000" stroke-width="4.5"/>
+                    <rect x="49" y="35" width="29" height="14" rx="7" fill="#9bd3ea"/>
+                    <ellipse cx="66" cy="39" rx="8" ry="3" fill="#ffffff"/>
+                    <!-- 장신구 레이어 -->
+                    ${hatSvg}
+                </svg>
+            `;
+        }
+
+        // 탭 간 동기화 채널
+        const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pixel_liar_sync') : null;
+        if (syncChannel) {
+            syncChannel.onmessage = (e) => {
+                if (e.data && e.data.code === clientState.roomCode) {
+                    roomData = e.data.payload;
+                    renderRoomState();
+                }
+            };
+        }
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const config = JSON.parse(__firebase_config);
+                    const app = initializeApp(config);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    useCloud = true;
+                }
+            } catch (err) {
+                console.warn("로컬 브로드캐스트 모드로 동작합니다.", err);
+                useCloud = false;
+            }
+        }
+
+        // ==========================================
+        // 3. 초기 접속 5초 로딩 시퀀스 (오둥게임즈 & 라이어 게임 교차)
+        // ==========================================
+        function runLoadingSequence() {
+            const bar = document.getElementById('loading-bar');
+            const pctText = document.getElementById('loading-percent');
+            const statusText = document.getElementById('loading-status-text');
+            const titleText = document.getElementById('loading-title-text');
+            const liarLogo = document.getElementById('splash-liar-logo');
+            const odungLogo = document.getElementById('splash-odung-logo');
+            const overlay = document.getElementById('loading-overlay');
+
+            const statusMessages = [
+                "오둥게임즈 아케이드 엔진 로딩 중...",
+                "갈무리11 도트 폰트 동기화 중...",
+                "교실 멀티플레이 방 통신 준비 중...",
+                "제시어 데이터베이스 세팅 완료!",
+                "PRESS START! 게임 입장 준비 완료!"
+            ];
+
+            const totalDuration = 5000;
+            const intervalMs = 50;
+            let elapsed = 0;
+            let lastPhase = -1;
+
+            const timer = setInterval(() => {
+                elapsed += intervalMs;
+                const progress = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+                bar.style.width = `${progress}%`;
+                pctText.innerText = `${progress}%`;
+
+                // 1초마다 로고 교차
+                const phase = Math.floor(elapsed / 1000);
+                if (phase !== lastPhase && phase < 5) {
+                    lastPhase = phase;
+                    statusText.innerText = statusMessages[phase];
+
+                    if (phase % 2 === 0) {
+                        liarLogo.classList.remove('hidden');
+                        odungLogo.classList.add('hidden');
+                        titleText.innerText = "픽셀 라이어 게임";
+                        titleText.className = "text-xl sm:text-2xl font-bold text-[#34eb77] tracking-wider";
+                    } else {
+                        liarLogo.classList.add('hidden');
+                        odungLogo.classList.remove('hidden');
+                        titleText.innerText = "오둥게임즈";
+                        titleText.className = "text-xl sm:text-2xl font-bold text-[#fde047] tracking-wider";
+                    }
+                }
+
+                if (elapsed >= totalDuration) {
+                    clearInterval(timer);
+                    overlay.style.opacity = '0';
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        checkUrlRoomParam();
+                    }, 400);
+                }
+            }, intervalMs);
+        }
+
+        function checkUrlRoomParam() {
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam) {
+                document.getElementById('join-room-code').value = roomParam.toUpperCase();
+                showScreen('screen-student-join');
+            }
+        }
+
+        // ==========================================
+        // 4. 8비트 레트로 효과음 (Tone.js)
+        // ==========================================
+        function playSound(type) {
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({ oscillator: { type: 'square' } }).toDestination();
+                const now = Tone.now();
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n", now);
+                else if (type === 'submit') {
+                    synth.triggerAttackRelease("E5", "16n", now);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.08);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.3);
+                } else if (type === 'lose') {
+                    synth.triggerAttackRelease("G4", "8n", now);
+                    synth.triggerAttackRelease("Eb4", "4n", now + 0.15);
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 5. 데이터 저장 및 실시간 동기화 헬퍼
+        // ==========================================
+        async function saveRoomData(code, data) {
+            roomData = data;
+            if (useCloud && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code), data);
+            } else {
+                localStorage.setItem('pixel_liar_room_' + code, JSON.stringify(data));
+                if (syncChannel) syncChannel.postMessage({ code, payload: data });
+                renderRoomState();
+            }
+        }
+
+        async function updateRoomFields(code, fields) {
+            roomData = { ...roomData, ...fields };
+            if (useCloud && db) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code), fields);
+            } else {
+                localStorage.setItem('pixel_liar_room_' + code, JSON.stringify(roomData));
+                if (syncChannel) syncChannel.postMessage({ code, payload: roomData });
+                renderRoomState();
+            }
+        }
+
+        function subscribeToRoom(code) {
+            if (clientState.unsubscribe) clientState.unsubscribe();
+            if (useCloud && db) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+                clientState.unsubscribe = onSnapshot(roomRef, (snap) => {
+                    if (snap.exists()) {
+                        roomData = snap.data();
+                        renderRoomState();
+                    }
+                });
+            } else {
+                const saved = localStorage.getItem('pixel_liar_room_' + code);
+                if (saved) {
+                    roomData = JSON.parse(saved);
+                    renderRoomState();
+                }
+            }
+        }
+
+        // ==========================================
+        // 6. 화면 전환 및 홈 버튼 동작
+        // ==========================================
+        window.showScreen = function(screenId) {
+            const screens = [
+                'screen-home', 'screen-student-join', 'screen-host-lobby',
+                'screen-student-lobby', 'screen-game-live', 'screen-ejection', 'screen-result'
+            ];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            // 호스트 관리창(screen-host-lobby)일 때는 상단 타이틀 숨기고 화면에 꽉 차게 배치
+            const mainHeader = document.getElementById('main-header');
+            const appMain = document.getElementById('app');
+            if (screenId === 'screen-host-lobby') {
+                mainHeader.classList.add('hidden');
+                appMain.classList.remove('max-w-4xl');
+                appMain.classList.add('max-w-full', 'flex-1', 'flex', 'flex-col');
+                document.body.classList.remove('justify-center');
+                document.body.classList.add('justify-start');
+            } else {
+                mainHeader.classList.remove('hidden');
+                appMain.classList.add('max-w-4xl');
+                appMain.classList.remove('max-w-full', 'flex-1', 'flex', 'flex-col');
+                document.body.classList.add('justify-center');
+                document.body.classList.remove('justify-start');
+            }
+        };
+
+        window.goToStudentJoin = function() {
+            playSound('click');
+            showScreen('screen-student-join');
+        };
+
+        window.toggleRuleBox = function() {
+            playSound('click');
+            showModal(
+                "[ 픽셀 라이어 게임 규칙 ]\n\n" +
+                "1. 선생님이 방을 만들고 학생들이 입장합니다.\n" +
+                "2. 설정된 수만큼 '라이어'가 뽑히고, 나머지 시민들은 제시어를 확인합니다.\n" +
+                "3. 제한 시간 동안 한 단어 또는 그림으로 제시어를 설명합니다.\n" +
+                "4. 시간이 끝나면 어몽어스 스타일 투표창에서 라이어를 지목합니다.\n" +
+                "5. 남은 라이어가 0명이 되거나 모든 라운드가 끝나면 최종 결과가 발표됩니다!"
+            );
+        };
+
+        // 혼자 연습 (1P AI 봇 대전)
+        window.startSoloPractice = async function() {
+            playSound('submit');
+            clientState.role = 'solo';
+            clientState.roomCode = 'SOLO';
+            clientState.playerName = '나(1P)';
+
+            const catObj = WORD_DATABASE.food;
+            const randomWord = catObj.words[Math.floor(Math.random() * catObj.words.length)];
+            const players = [
+                { id: clientState.playerId, name: '나(1P)', colorId: 'white', hatId: 'crown', eliminated: false },
+                { id: 'bot1', name: '픽셀봇A', colorId: 'red', hatId: 'sprout', eliminated: false },
+                { id: 'bot2', name: '픽셀봇B', colorId: 'blue', hatId: 'horns', eliminated: false },
+                { id: 'bot3', name: '픽셀봇C', colorId: 'yellow', hatId: 'party', eliminated: false }
+            ];
+            const liar = players[Math.floor(Math.random() * players.length)];
+
+            const soloRoom = {
+                code: 'SOLO',
+                status: 'playing',
+                mode: 'word',
+                liarCount: 1,
+                roundTime: 60,
+                totalRounds: 5,
+                currentRound: 1,
+                nextRoundMode: 'manual',
+                voteTime: 10,
+                category: 'food',
+                categoryName: catObj.name,
+                secretWord: randomWord,
+                liarId: liar.id,
+                liarIds: [liar.id],
+                liarName: liar.name,
+                players: players,
+                turnOrder: players.map(p => p.id),
+                currentTurnIdx: 0,
+                turnDeadline: Date.now() + 60000,
+                submissions: [],
+                votes: {}
+            };
+
+            document.getElementById('header-room-badge').innerText = "MODE: 1P SOLO PRACTICE";
+            document.getElementById('header-room-badge').classList.remove('hidden');
+
+            await saveRoomData('SOLO', soloRoom);
+            triggerSoloBotIfNeeded();
+        };
+
+        function triggerSoloBotIfNeeded() {
+            if (clientState.role !== 'solo' || !roomData || roomData.status !== 'playing') return;
+            const aliveIds = roomData.players.filter(p => !p.eliminated).map(p => p.id);
+            const activeTurnOrder = roomData.turnOrder.filter(id => aliveIds.includes(id));
+            const currentId = activeTurnOrder[roomData.currentTurnIdx % activeTurnOrder.length];
+            if (currentId && currentId.startsWith('bot')) {
+                setTimeout(async () => {
+                    if (!roomData || roomData.status !== 'playing') return;
+                    const botPlayer = roomData.players.find(p => p.id === currentId);
+                    const isBotLiar = (roomData.liarIds || [roomData.liarId]).includes(currentId);
+                    const sampleHints = isBotLiar
+                        ? ["맛있음", "인기많음", "자주봄", "최고임"]
+                        : ["군침돎", "단골메뉴", "꿀맛", "강력추천"];
+                    const word = sampleHints[Math.floor(Math.random() * sampleHints.length)];
+                    const newSubs = [...(roomData.submissions || []), {
+                        playerId: currentId,
+                        playerName: botPlayer.name,
+                        text: word
+                    }];
+                    const nextIdx = roomData.currentTurnIdx + 1;
+                    await updateRoomFields('SOLO', {
+                        submissions: newSubs,
+                        currentTurnIdx: nextIdx
+                    });
+                    triggerSoloBotIfNeeded();
+                }, 1100);
+            }
+        }
+
+        // ==========================================
+        // 7. 선생님(호스트) 방 생성 & 관리 (옵션 설정 포함)
+        // ==========================================
+        window.createHostRoom = async function() {
+            playSound('submit');
+            const code = Math.floor(1000 + Math.random() * 9000).toString();
+            clientState.role = 'host';
+            clientState.roomCode = code;
+
+            const defaultCategories = ['animal', 'food', 'school', 'object'];
+            const initialData = {
+                code: code,
+                status: 'lobby',
+                mode: 'word',
+                liarCount: 1,
+                roundTime: 60,
+                totalRounds: 5,
+                currentRound: 1,
+                nextRoundMode: 'manual',
+                voteTime: 10,
+                selectedCategories: defaultCategories,
+                categoryName: '동물 외 3개',
+                players: [],
+                liarId: '',
+                liarIds: [],
+                liarName: '',
+                secretWord: '',
+                turnOrder: [],
+                currentTurnIdx: 0,
+                turnDeadline: 0,
+                submissions: [],
+                canvasDataUrl: '',
+                votes: {}
+            };
+
+            await saveRoomData(code, initialData);
+            subscribeToRoom(code);
+
+            document.getElementById('host-room-code-display').innerText = code;
+            document.getElementById('header-room-badge').innerText = `ROOM CODE: ${code}`;
+            document.getElementById('header-room-badge').classList.remove('hidden');
+
+            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+            const qrContainer = document.getElementById('qrcode-box');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: joinUrl,
+                width: 150,
+                height: 150,
+                colorDark: "#0d111a",
+                colorLight: "#ffffff"
+            });
+
+            renderCategoryChips();
+            syncHostSettingUI();
+            showScreen('screen-host-lobby');
+        };
+
+        // 호스트 SETTING UI 동기화
+        function syncHostSettingUI() {
+            if (!roomData) return;
+
+            const btnWord = document.getElementById('host-mode-word');
+            const btnDraw = document.getElementById('host-mode-draw');
+            if (roomData.mode === 'word') {
+                btnWord.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
+                btnDraw.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
+            } else {
+                btnDraw.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
+                btnWord.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
+            }
+
+            const optionGroups = [
+                { groupId: 'setting-liarCount-group', val: String(roomData.liarCount || 1) },
+                { groupId: 'setting-roundTime-group', val: String(roomData.roundTime || 60) },
+                { groupId: 'setting-totalRounds-group', val: String(roomData.totalRounds || 5) },
+                { groupId: 'setting-nextRoundMode-group', val: String(roomData.nextRoundMode || 'manual') },
+                { groupId: 'setting-voteTime-group', val: String(roomData.voteTime || 10) }
+            ];
+
+            optionGroups.forEach(g => {
+                const container = document.getElementById(g.groupId);
+                if (!container) return;
+                container.querySelectorAll('.setting-opt-btn').forEach(btn => {
+                    if (btn.getAttribute('data-val') === g.val) {
+                        btn.className = "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
+                    } else {
+                        btn.className = "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white hover:border-[#4cc9f0]";
+                    }
+                });
+            });
+        }
+
+        // 분야(주제) 칩 렌더링
+        function renderCategoryChips(animatedKey = null) {
+            const container = document.getElementById('host-category-chips');
+            if (!container) return;
+
+            const selectedList = (roomData && roomData.selectedCategories) ? roomData.selectedCategories : ['animal', 'food', 'school', 'object'];
+            document.getElementById('selected-cat-count').innerText = selectedList.length;
+
+            container.innerHTML = Object.entries(WORD_DATABASE).map(([key, item]) => {
+                const isChecked = selectedList.includes(key);
+                const animClass = (animatedKey === key) ? 'chip-animate' : '';
+                return `
+                    <button type="button" onclick="toggleCategoryChip('${key}')"
+                        class="topic-chip ${animClass} px-3.5 py-2 text-xs sm:text-sm font-bold border-2 select-none ${
+                            isChecked
+                            ? 'bg-[#34eb77] text-[#07190e] border-[#34eb77]'
+                            : 'bg-[#1a2234] text-[#cbd5e1] border-[#334155] hover:border-[#4cc9f0] hover:text-white'
+                        }">
+                        ${item.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 분야 개별 토글
+        window.toggleCategoryChip = async function(catKey) {
+            if (!roomData) return;
+            let current = [...(roomData.selectedCategories || ['animal', 'food', 'school', 'object'])];
+
+            if (current.includes(catKey)) {
+                if (current.length <= 1) {
+                    showModal("최소 1개 이상의 분야는 선택되어 있어야 합니다!");
+                    return;
+                }
+                current = current.filter(k => k !== catKey);
+            } else {
+                current.push(catKey);
+            }
+
+            await updateRoomFields(clientState.roomCode, { selectedCategories: current });
+            renderCategoryChips(catKey);
+        };
+
+        // 분야 전체 선택 / 초기화
+        window.selectAllCategories = async function(selectAll) {
+            if (!roomData) return;
+            const allKeys = Object.keys(WORD_DATABASE);
+            const nextList = selectAll ? allKeys : ['animal'];
+            await updateRoomFields(clientState.roomCode, { selectedCategories: nextList });
+            renderCategoryChips();
+        };
+
+        window.setHostSetting = async function(key, val) {
+            if (!roomData) return;
+            playSound('click');
+            await updateRoomFields(clientState.roomCode, { [key]: val });
+            syncHostSettingUI();
+        };
+
+        window.copyRoomLink = function() {
+            const url = `${window.location.origin}${window.location.pathname}?room=${clientState.roomCode}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            playSound('click');
+            showModal(`초대 링크가 복사되었습니다!\n방 코드: ${clientState.roomCode}`);
+        };
+
+        window.addDummyStudent = async function() {
+            if (!roomData) return;
+            const dummyNames = ["픽셀맨", "도트왕", "아케이드", "코인러", "레트로", "게임보이", "우주인", "네온스타"];
+            const used = roomData.players.map(p => p.name);
+            const available = dummyNames.find(n => !used.includes(n)) || `학생${roomData.players.length + 1}`;
+            const colorObj = CREW_COLORS[(roomData.players.length + 1) % CREW_COLORS.length];
+            const hatObj = CREW_HATS[roomData.players.length % CREW_HATS.length];
+            const newPlayers = [...roomData.players, {
+                id: 'dummy_' + Math.random().toString(36).substring(2, 7),
+                name: available,
+                colorId: colorObj.id,
+                hatId: hatObj.id,
+                eliminated: false
+            }];
+            playSound('click');
+            await updateRoomFields(clientState.roomCode, { players: newPlayers });
+        };
+
+        // ==========================================
+        // 8. 학생 방 입장 & 어몽어스 커스터마이징
+        // ==========================================
+        window.joinStudentRoom = async function() {
+            const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+            const name = document.getElementById('join-player-name').value.trim();
+
+            if (code.length !== 4) {
+                showModal("4자리 방 코드를 입력해주세요!");
+                return;
+            }
+            if (name.length < 2) {
+                showModal("별명을 2~8글자로 입력해주세요!");
+                return;
+            }
+
+            playSound('submit');
+            clientState.role = 'student';
+            clientState.roomCode = code;
+            clientState.playerName = name;
+
+            const defaultPlayerObj = {
+                id: clientState.playerId,
+                name: name,
+                colorId: 'white',
+                hatId: 'none',
+                eliminated: false
+            };
+
+            if (useCloud && db) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    showModal("존재하지 않는 방 코드입니다!");
+                    return;
+                }
+                const currentData = snap.data();
+                if (currentData.status !== 'lobby') {
+                    showModal("이미 게임이 시작된 방입니다!");
+                    return;
+                }
+                const updatedPlayers = [...currentData.players, defaultPlayerObj];
+                await updateDoc(roomRef, { players: updatedPlayers });
+                subscribeToRoom(code);
+            } else {
+                if (!roomData || roomData.code !== code) {
+                    roomData = {
+                        code: code,
+                        status: 'lobby',
+                        mode: 'word',
+                        liarCount: 1,
+                        roundTime: 60,
+                        totalRounds: 5,
+                        currentRound: 1,
+                        nextRoundMode: 'manual',
+                        voteTime: 10,
+                        selectedCategories: ['animal', 'food', 'school', 'object'],
+                        categoryName: '다중 분야',
+                        players: []
+                    };
+                }
+                const updatedPlayers = [...roomData.players, defaultPlayerObj];
+                await saveRoomData(code, { ...roomData, players: updatedPlayers });
+            }
+
+            document.getElementById('student-lobby-code').innerText = code;
+            document.getElementById('student-my-name').innerText = name;
+            document.getElementById('header-room-badge').innerText = `ROOM CODE: ${code}`;
+            document.getElementById('header-room-badge').classList.remove('hidden');
+
+            showScreen('screen-student-lobby');
+            renderRoomState();
+        };
+
+        window.updateMyAvatar = async function(field, value) {
+            if (!roomData) return;
+            playSound('click');
+            const updatedPlayers = roomData.players.map(p =>
+                p.id === clientState.playerId ? { ...p, [field]: value } : p
+            );
+            await updateRoomFields(clientState.roomCode, { players: updatedPlayers });
+        };
+
+        window.leaveRoom = function() {
+            if (clientState.unsubscribe) clientState.unsubscribe();
+            clearInterval(clientState.localTimer);
+            clearTimeout(clientState.autoNextTimer);
+            clientState.role = null;
+            clientState.roomCode = null;
+            document.getElementById('header-room-badge').classList.add('hidden');
+            showScreen('screen-home');
+        };
+
+        // ==========================================
+        // 9. 라운드 시작, 진행, 투표, 우주 방출 판정
+        // ==========================================
+        function pickWordFromSelectedCategories(selectedCats) {
+            const cats = (selectedCats && selectedCats.length > 0) ? selectedCats : ['animal'];
+            const pickedCatKey = cats[Math.floor(Math.random() * cats.length)];
+            const catObj = WORD_DATABASE[pickedCatKey] || WORD_DATABASE.animal;
+            const randomWord = catObj.words[Math.floor(Math.random() * catObj.words.length)];
+            const displayCatName = cats.length > 1 ? `${catObj.name} (총 ${cats.length}개 분야)` : catObj.name;
+            return { pickedCatKey, displayCatName, randomWord };
+        }
+
+        function getAlivePlayers() {
+            if (!roomData) return [];
+            return roomData.players.filter(p => !p.eliminated);
+        }
+
+        function getRemainingLiarCount(playersList, liarIdsList) {
+            return playersList.filter(p => !p.eliminated && liarIdsList.includes(p.id)).length;
+        }
+
+        window.hostStartGame = async function() {
+            if (!roomData || roomData.players.length < 3) {
+                showModal("게임을 시작하려면 최소 3명의 플레이어가 필요합니다!\n(테스트하려면 '+ AI 친구 추가' 버튼을 눌러주세요)");
+                return;
+            }
+
+            playSound('submit');
+            const selectedCats = roomData.selectedCategories || ['animal'];
+            const { pickedCatKey, displayCatName, randomWord } = pickWordFromSelectedCategories(selectedCats);
+
+            const resetPlayers = roomData.players.map(p => ({
+                ...p,
+                colorId: p.colorId || 'white',
+                hatId: p.hatId || 'none',
+                eliminated: false
+            }));
+
+            const desiredLiarCount = Math.min(roomData.liarCount || 1, resetPlayers.length - 1);
+            const shuffledForLiar = [...resetPlayers].sort(() => Math.random() - 0.5);
+            const chosenLiars = shuffledForLiar.slice(0, desiredLiarCount);
+            const liarIds = chosenLiars.map(l => l.id);
+            const liarNames = chosenLiars.map(l => l.name).join(', ');
+
+            const shuffledOrder = [...resetPlayers].sort(() => Math.random() - 0.5).map(p => p.id);
+            const rTime = roomData.roundTime || 60;
+
+            await updateRoomFields(clientState.roomCode, {
+                status: 'playing',
+                currentRound: 1,
+                category: pickedCatKey,
+                categoryName: displayCatName,
+                secretWord: randomWord,
+                liarId: liarIds[0],
+                liarIds: liarIds,
+                liarName: liarNames,
+                players: resetPlayers,
+                turnOrder: shuffledOrder,
+                currentTurnIdx: 0,
+                turnDeadline: Date.now() + rTime * 1000,
+                submissions: [],
+                canvasDataUrl: '',
+                votes: {},
+                ejectionData: null
+            });
+        };
+
+        window.hostForceVotePhase = async function() {
+            if (!roomData || roomData.status !== 'playing') return;
+            await triggerVoteIntroOverlay();
+        };
+
+        async function triggerVoteIntroOverlay() {
+            if (!roomData || roomData.status !== 'playing') return;
+            playSound('click');
+            await updateRoomFields(clientState.roomCode, {
+                status: 'vote_intro',
+                phaseDeadline: Date.now() + 3000
+            });
+        }
+
+        async function startVotingPhaseAfterIntro() {
+            if (!roomData || roomData.status !== 'vote_intro') return;
+            const vTime = roomData.voteTime || 10;
+            playSound('submit');
+            await updateRoomFields(clientState.roomCode, {
+                status: 'voting',
+                votes: {},
+                turnDeadline: Date.now() + vTime * 1000
+            });
+        }
+
+        window.studentSubmitWord = async function() {
+            const field = document.getElementById('student-word-field');
+            const text = field.value.trim();
+            if (!text) {
+                showModal("단어를 입력해주세요!");
+                return;
+            }
+            if (text.length > 6) {
+                showModal("최대 6글자까지만 입력할 수 있습니다!");
+                return;
+            }
+
+            playSound('submit');
+            field.value = '';
+            const newSubs = [...(roomData.submissions || []), {
+                playerId: clientState.playerId,
+                playerName: clientState.playerName,
+                text: text
+            }];
+            const nextIdx = roomData.currentTurnIdx + 1;
+
+            await updateRoomFields(clientState.roomCode, {
+                submissions: newSubs,
+                currentTurnIdx: nextIdx
+            });
+
+            if (clientState.role === 'solo') triggerSoloBotIfNeeded();
+        };
+
+        window.studentSubmitDraw = async function() {
+            playSound('submit');
+            const dataUrl = canvas.toDataURL('image/png');
+            const nextIdx = roomData.currentTurnIdx + 1;
+
+            await updateRoomFields(clientState.roomCode, {
+                canvasDataUrl: dataUrl,
+                currentTurnIdx: nextIdx
+            });
+        };
+
+        window.studentCastVote = async function(targetPlayerId) {
+            if (!roomData || roomData.status !== 'voting') return;
+            if (clientState.role === 'host') {
+                showBottomToast("선생님은 투표가 불가합니다.");
+                return;
+            }
+            const me = roomData.players.find(p => p.id === clientState.playerId);
+            if (me && me.eliminated) {
+                showModal("방출된 플레이어는 투표에 참여할 수 없습니다.");
+                return;
+            }
+            playSound('click');
+            const updatedVotes = { ...(roomData.votes || {}), [clientState.playerId]: targetPlayerId };
+            await updateRoomFields(clientState.roomCode, { votes: updatedVotes });
+
+            const aliveCount = getAlivePlayers().length;
+            if (clientState.role === 'solo' || Object.keys(updatedVotes).length >= aliveCount) {
+                if (clientState.role === 'host' || clientState.role === 'solo') {
+                    await hostFinalizeVote();
+                }
+            }
+        };
+
+        window.hostFinalizeVote = async function() {
+            if (!roomData || roomData.status !== 'voting') return;
+            playSound('submit');
+            await updateRoomFields(clientState.roomCode, {
+                status: 'vote_reveal',
+                phaseDeadline: Date.now() + 4500
+            });
+        };
+
+        async function executeEjectionAfterReveal() {
+            if (!roomData || roomData.status !== 'vote_reveal') return;
+            const votes = roomData.votes || {};
+            const alivePlayers = getAlivePlayers();
+            const tally = {};
+            let skipCount = 0;
+
+            Object.values(votes).forEach(targetId => {
+                if (targetId === 'SKIP') skipCount++;
+                else tally[targetId] = (tally[targetId] || 0) + 1;
+            });
+
+            let maxVotes = 0;
+            let topCandidates = [];
+            alivePlayers.forEach(p => {
+                const count = tally[p.id] || 0;
+                if (count > maxVotes) {
+                    maxVotes = count;
+                    topCandidates = [p];
+                } else if (count === maxVotes && count > 0) {
+                    topCandidates.push(p);
+                }
+            });
+
+            const liarIds = roomData.liarIds || [roomData.liarId];
+            let updatedPlayers = [...roomData.players];
+            let ejectionInfo = null;
+
+            if (maxVotes === 0 || skipCount >= maxVotes || topCandidates.length > 1) {
+                const remLiars = getRemainingLiarCount(updatedPlayers, liarIds);
+                ejectionInfo = {
+                    skipped: true,
+                    playerName: "아무도 방출되지 않음",
+                    colorId: 'gray',
+                    hatId: 'none',
+                    wasLiar: false,
+                    remainingLiars: remLiars
+                };
+                playSound('click');
+            } else {
+                const ejected = topCandidates[0];
+                const wasLiar = liarIds.includes(ejected.id);
+                updatedPlayers = updatedPlayers.map(p =>
+                    p.id === ejected.id ? { ...p, eliminated: true } : p
+                );
+                const remLiars = getRemainingLiarCount(updatedPlayers, liarIds);
+
+                ejectionInfo = {
+                    skipped: false,
+                    playerId: ejected.id,
+                    playerName: ejected.name,
+                    colorId: ejected.colorId || 'white',
+                    hatId: ejected.hatId || 'none',
+                    wasLiar: wasLiar,
+                    remainingLiars: remLiars
+                };
+                playSound(wasLiar ? 'win' : 'lose');
+            }
+
+            await updateRoomFields(clientState.roomCode, {
+                status: 'ejection',
+                players: updatedPlayers,
+                ejectionData: ejectionInfo,
+                caughtPlayerId: ejectionInfo.playerId || ''
+            });
+        }
+
+        window.hostProceedAfterEjection = async function() {
+            clearTimeout(clientState.autoNextTimer);
+            if (!roomData || roomData.status !== 'ejection') return;
+
+            const liarIds = roomData.liarIds || [roomData.liarId];
+            const remLiars = getRemainingLiarCount(roomData.players, liarIds);
+            const curRound = roomData.currentRound || 1;
+            const maxRounds = roomData.totalRounds || 5;
+
+            if (remLiars <= 0) {
+                await updateRoomFields(clientState.roomCode, {
+                    status: 'result',
+                    winner: 'citizens',
+                    resultReason: '모든 라이어를 찾아냈습니다!'
+                });
+                return;
+            }
+
+            if (curRound >= maxRounds) {
+                await updateRoomFields(clientState.roomCode, {
+                    status: 'result',
+                    winner: 'liar',
+                    resultReason: `${maxRounds}라운드 종료! 라이어가 끝까지 살아남았습니다!`
+                });
+                return;
+            }
+
+            const nextRound = curRound + 1;
+            const rTime = roomData.roundTime || 60;
+            const alivePlayers = getAlivePlayers();
+            const shuffledOrder = [...alivePlayers].sort(() => Math.random() - 0.5).map(p => p.id);
+
+            await updateRoomFields(clientState.roomCode, {
+                status: 'playing',
+                currentRound: nextRound,
+                turnOrder: shuffledOrder,
+                currentTurnIdx: 0,
+                turnDeadline: Date.now() + rTime * 1000,
+                submissions: [],
+                canvasDataUrl: '',
+                votes: {},
+                ejectionData: null
+            });
+
+            if (clientState.role === 'solo') triggerSoloBotIfNeeded();
+        };
+
+        window.hostResolveLiarGuess = async function(liarGuessedRight) {
+            playSound(liarGuessedRight ? 'lose' : 'win');
+            await updateRoomFields(clientState.roomCode, {
+                status: 'result',
+                winner: liarGuessedRight ? 'liar' : 'citizens',
+                resultReason: liarGuessedRight
+                    ? '라이어가 제시어를 정확히 맞혀 역전승했습니다!'
+                    : '라이어가 제시어를 맞히지 못했습니다!'
+            });
+        };
+
+        window.hostBackToLobby = async function() {
+            await updateRoomFields(clientState.roomCode, { status: 'lobby' });
+        };
+
+        window.toggleSecretMask = function() {
+            clientState.secretMasked = !clientState.secretMasked;
+            renderRoomState();
+        };
+
+        // ==========================================
+        // 10. 실시간 상태 기반 UI 렌더링
+        // ==========================================
+        function renderRoomState() {
+            if (!roomData) return;
+            const isHost = (clientState.role === 'host');
+            const isController = (clientState.role === 'host' || clientState.role === 'solo');
+            const liarIds = roomData.liarIds || [roomData.liarId];
+            const isLiar = liarIds.includes(clientState.playerId);
+
+            // [1. 대기실]
+            if (roomData.status === 'lobby') {
+                if (isHost) {
+                    showScreen('screen-host-lobby');
+                    syncHostSettingUI();
+                    renderCategoryChips();
+                    document.getElementById('host-player-count').innerText = roomData.players.length;
+                    const listEl = document.getElementById('host-player-list');
+                    if (roomData.players.length === 0) {
+                        listEl.innerHTML = `<p class="text-xs sm:text-sm text-[#64748b]">친구들을 기다리는 중...</p>`;
+                    } else {
+                        listEl.innerHTML = roomData.players.map(p => `
+                            <span class="inline-flex items-center gap-1.5 bg-[#1f0a14] border border-[#ff4d94] px-2.5 py-1 text-xs sm:text-sm text-white font-bold">
+                                ${renderCrewmateSVG(p.colorId, p.hatId, 'w-6 h-7')}
+                                <span>${p.name}</span>
+                            </span>
+                        `).join('');
+                    }
+                } else {
+                    showScreen('screen-student-lobby');
+                    const me = roomData.players.find(p => p.id === clientState.playerId) || { colorId: 'white', hatId: 'none' };
+                    const myColorId = me.colorId || 'white';
+                    const myHatId = me.hatId || 'none';
+
+                    document.getElementById('student-avatar-preview').innerHTML = renderCrewmateSVG(myColorId, myHatId, 'w-24 h-28');
+                    document.getElementById('selected-color-label').innerText = getCrewColorObj(myColorId).name;
+
+                    const colorGrid = document.getElementById('avatar-color-grid');
+                    colorGrid.innerHTML = CREW_COLORS.map(c => {
+                        const isSelected = (c.id === myColorId);
+                        return `
+                            <button onclick="updateMyAvatar('colorId', '${c.id}')" title="${c.name}"
+                                style="background-color: ${c.main};"
+                                class="w-6 h-6 sm:w-7 sm:h-7 border-2 transition ${
+                                    isSelected ? 'border-[#fde047] scale-110 ring-2 ring-white' : 'border-black hover:scale-105'
+                                }">
+                            </button>
+                        `;
+                    }).join('');
+
+                    const hatGrid = document.getElementById('avatar-hat-grid');
+                    hatGrid.innerHTML = CREW_HATS.map(h => {
+                        const isSelected = (h.id === myHatId);
+                        return `
+                            <button onclick="updateMyAvatar('hatId', '${h.id}')"
+                                class="px-2.5 py-1 text-xs font-bold border transition ${
+                                    isSelected
+                                    ? 'bg-[#34eb77] text-[#07190e] border-[#34eb77]'
+                                    : 'bg-[#151d2e] text-[#cbd5e1] border-[#334155] hover:border-[#4cc9f0]'
+                                }">
+                                ${h.name}
+                            </button>
+                        `;
+                    }).join('');
+
+                    document.getElementById('student-lobby-count').innerText = roomData.players.length;
+                    document.getElementById('student-lobby-players').innerHTML = roomData.players.map(p => `
+                        <span class="inline-flex items-center gap-1.5 bg-[#0d111a] border border-[#334155] px-2.5 py-1 text-xs text-[#cbd5e1]">
+                            ${renderCrewmateSVG(p.colorId, p.hatId, 'w-5 h-6')}
+                            <span>${p.name}</span>
+                        </span>
+                    `).join('');
+                }
+                return;
+            }
+
+            // [2. 게임 진행 / 투표 진입 오버레이 / 투표 중 / 투표 결과 공개]
+            if (roomData.status === 'playing' || roomData.status === 'vote_intro' || roomData.status === 'voting' || roomData.status === 'vote_reveal') {
+                showScreen('screen-game-live');
+                const curR = roomData.currentRound || 1;
+                const totR = roomData.totalRounds || 5;
+                document.getElementById('live-round-badge').innerText = `R ${curR}/${totR}`;
+                document.getElementById('live-category').innerText = roomData.categoryName;
+
+                const remLiars = getRemainingLiarCount(roomData.players, liarIds);
+                const remWordSpan = document.getElementById('live-remaining-liars-word');
+                if (remWordSpan) remWordSpan.innerText = remLiars;
+
+                const skipToVoteBtn = document.getElementById('host-skip-to-vote-btn');
+                if (isController && roomData.status === 'playing') {
+                    skipToVoteBtn.classList.remove('hidden');
+                } else {
+                    skipToVoteBtn.classList.add('hidden');
+                }
+
+                // 3초 반투명 검은색 오버레이 제어
+                const introOverlay = document.getElementById('vote-intro-overlay');
+                if (roomData.status === 'vote_intro') {
+                    introOverlay.classList.remove('hidden');
+                    introOverlay.classList.add('flex');
+                    startLiveCountdown(roomData.phaseDeadline, () => {
+                        if (isController) startVotingPhaseAfterIntro();
+                    }, false);
+                } else {
+                    introOverlay.classList.add('hidden');
+                    introOverlay.classList.remove('flex');
+                }
+
+                // 타이머 바인딩
+                if (roomData.status === 'playing') {
+                    startLiveCountdown(roomData.turnDeadline, () => {
+                        if (isController) triggerVoteIntroOverlay();
+                    }, false);
+                } else if (roomData.status === 'voting') {
+                    startLiveCountdown(roomData.turnDeadline, () => {
+                        if (isController) hostFinalizeVote();
+                    }, true);
+                } else if (roomData.status === 'vote_reveal') {
+                    startLiveCountdown(roomData.phaseDeadline, () => {
+                        if (isController) executeEjectionAfterReveal();
+                    }, true);
+                }
+
+                // 학생 비밀 제시어 배너
+                const secretBanner = document.getElementById('student-secret-banner');
+                if (!isHost) {
+                    secretBanner.classList.remove('hidden');
+                    const roleTag = document.getElementById('student-role-tag');
+                    const wordEl = document.getElementById('student-secret-word');
+
+                    if (clientState.secretMasked) {
+                        roleTag.innerText = "HIDDEN";
+                        roleTag.className = "px-2 py-0.5 text-xs bg-[#334155] text-white";
+                        wordEl.innerText = "******";
+                    } else if (isLiar) {
+                        roleTag.innerText = "LIAR (라이어)";
+                        roleTag.className = "px-2 py-0.5 text-xs font-bold bg-[#ff4d94] text-[#1f0510]";
+                        wordEl.innerText = "당신은 라이어!";
+                        wordEl.className = "text-2xl sm:text-3xl font-bold text-[#ff4d94]";
+                    } else {
+                        roleTag.innerText = "CITIZEN (시민)";
+                        roleTag.className = "px-2 py-0.5 text-xs font-bold bg-[#34eb77] text-[#07190e]";
+                        wordEl.innerText = roomData.secretWord;
+                        wordEl.className = "text-2xl sm:text-3xl font-bold text-[#fde047]";
+                    }
+                } else {
+                    secretBanner.classList.add('hidden');
+                }
+
+                const alivePlayers = getAlivePlayers();
+                const aliveIds = alivePlayers.map(p => p.id);
+                const activeTurnOrder = (roomData.turnOrder || []).filter(id => aliveIds.includes(id));
+                const currentTurnPlayerId = activeTurnOrder.length > 0
+                    ? activeTurnOrder[roomData.currentTurnIdx % activeTurnOrder.length]
+                    : null;
+                const currentTurnPlayer = roomData.players.find(p => p.id === currentTurnPlayerId);
+                const isMyTurn = (roomData.status === 'playing' && currentTurnPlayerId === clientState.playerId);
+
+                // 한 단어 모드 vs 그림 릴레이 모드 UI
+                if (roomData.mode === 'word') {
+                    document.getElementById('live-word-board-container').classList.remove('hidden');
+                    document.getElementById('live-draw-container').classList.add('hidden');
+
+                    document.getElementById('live-turn-indicator').innerText =
+                        roomData.status === 'playing' && currentTurnPlayer
+                        ? `차례: ${currentTurnPlayer.name}`
+                        : "설명 종료";
+
+                    const grid = document.getElementById('live-word-grid');
+                    const subs = roomData.submissions || [];
+                    grid.innerHTML = subs.length === 0
+                        ? `<p class="col-span-full text-center text-xs text-[#64748b] py-6">단어 입력을 기다리는 중...</p>`
+                        : subs.map(s => `
+                            <div class="bg-[#0d111a] border border-[#34eb77] p-3">
+                                <span class="text-[11px] text-[#34eb77] block">${s.playerName}</span>
+                                <span class="text-base sm:text-lg font-bold text-white">${s.text}</span>
+                            </div>
+                        `).join('');
+
+                    document.getElementById('student-word-input-box').classList.toggle('hidden', !isMyTurn);
+                } else {
+                    document.getElementById('live-word-board-container').classList.add('hidden');
+                    document.getElementById('live-draw-container').classList.remove('hidden');
+
+                    document.getElementById('draw-status-label').innerText =
+                        roomData.status === 'playing' && currentTurnPlayer
+                        ? `화가: ${currentTurnPlayer.name}`
+                        : "그리기 완료";
+
+                    initCanvasIfNeeded();
+                    if (roomData.canvasDataUrl) {
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        };
+                        img.src = roomData.canvasDataUrl;
+                    }
+
+                    document.getElementById('draw-color-palette').classList.toggle('hidden', !isMyTurn);
+                    document.getElementById('student-draw-done-btn').classList.toggle('hidden', !isMyTurn);
+                }
+
+                // [어몽어스 스타일 투표창 & 투표 종료 후 득표 수 공개창 렌더링]
+                const voteContainer = document.getElementById('live-vote-container');
+                const phaseBadge = document.getElementById('live-phase-badge');
+                if (roomData.status === 'voting' || roomData.status === 'vote_reveal') {
+                    const isReveal = (roomData.status === 'vote_reveal');
+                    phaseBadge.innerText = isReveal ? "VOTE RESULT" : "VOTING";
+                    voteContainer.classList.remove('hidden');
+
+                    const votes = roomData.votes || {};
+                    const myVote = votes[clientState.playerId];
+                    const voteGrid = document.getElementById('live-vote-grid');
+
+                    const skipVoters = roomData.players.filter(p => votes[p.id] === 'SKIP');
+                    document.getElementById('skip-vote-count-label').innerText = `SKIP: ${skipVoters.length}표`;
+
+                    const skipIconsBox = document.getElementById('skip-voters-icons');
+                    if (isReveal && skipVoters.length > 0) {
+                        skipIconsBox.innerHTML = skipVoters.map(v => `
+                            <span title="${v.name}" class="inline-flex items-center bg-[#0f172a] border border-[#475569] px-1 py-0.5">
+                                ${renderCrewmateSVG(v.colorId, v.hatId, 'w-5 h-6')}
+                            </span>
+                        `).join('');
+                    } else {
+                        skipIconsBox.innerHTML = '';
+                    }
+
+                    const skipBtn = document.getElementById('student-skip-vote-btn');
+                    skipBtn.disabled = isReveal;
+                    if (myVote === 'SKIP') {
+                        skipBtn.classList.add('ring-4', 'ring-[#fde047]');
+                    } else {
+                        skipBtn.classList.remove('ring-4', 'ring-[#fde047]');
+                    }
+
+                    document.getElementById('vote-header-title').innerText = isReveal
+                        ? "투표 결과 공개!"
+                        : "라이어는 누구 일까요?";
+                    document.getElementById('host-vote-controls').classList.toggle('hidden', !(isController && !isReveal));
+                    document.getElementById('vote-instruction-text').innerText = isReveal
+                        ? "잠시 후 판정 결과가 공개됩니다..."
+                        : (isHost
+                            ? `투표 현황: ${Object.keys(votes).length} / ${alivePlayers.length}명 완료`
+                            : (myVote ? "투표 완료! 결과를 기다리세요." : "네모 박스를 눌러 투표하세요!"));
+
+                    voteGrid.innerHTML = roomData.players.map(p => {
+                        const isDead = p.eliminated;
+                        const isSelected = (myVote === p.id);
+                        const hasVoted = Boolean(votes[p.id]);
+                        const votersForThis = roomData.players.filter(voter => votes[voter.id] === p.id);
+
+                        return `
+                            <div onclick="${(!isDead && !isReveal) ? `studentCastVote('${p.id}')` : ''}"
+                                 class="relative flex items-center justify-between p-3 border-2 transition ${
+                                     isDead
+                                     ? 'bg-[#0f172a]/60 border-[#334155] opacity-45 cursor-not-allowed'
+                                     : isSelected
+                                       ? 'bg-[#334155] border-[#fde047] cursor-pointer shadow-[0_0_12px_rgba(253,224,71,0.4)]'
+                                       : 'bg-[#0f172a] border-[#64748b] hover:border-white cursor-pointer'
+                                 }">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-14 bg-[#1e293b] border-2 border-white flex items-center justify-center shrink-0">
+                                        ${isDead ? '<span class="text-2xl">💀</span>' : renderCrewmateSVG(p.colorId, p.hatId, 'w-10 h-12')}
+                                    </div>
+                                    <div class="text-left">
+                                        <div class="text-sm sm:text-base font-bold ${isDead ? 'line-through text-[#94a3b8]' : 'text-white'}">
+                                            ${p.name}
+                                        </div>
+                                        <div class="text-[11px] ${hasVoted ? 'text-[#34eb77]' : 'text-[#94a3b8]'}">
+                                            ${isDead ? '방출됨' : (hasVoted ? '투표 완료 (I VOTED)' : '고민 중...')}
+                                        </div>
+                                        ${isReveal && !isDead ? `
+                                            <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                                                ${votersForThis.map(v => `
+                                                    <span title="${v.name}" class="inline-block bg-[#1e293b] border border-[#94a3b8] p-0.5">
+                                                        ${renderCrewmateSVG(v.colorId, v.hatId, 'w-5 h-6')}
+                                                    </span>
+                                                `).join('')}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="text-right shrink-0 ml-2">
+                                    ${isSelected && !isReveal ? '<span class="px-2 py-0.5 bg-[#fde047] text-[#0d111a] text-xs font-bold">선택됨</span>' : ''}
+                                    ${(isReveal || isHost || isController) && !isDead ? `
+                                        <span class="block px-2 py-1 bg-[#ff4d94] text-[#1f0510] text-xs sm:text-sm font-bold">
+                                            ${votersForThis.length}표
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    phaseBadge.innerText = roomData.status === 'vote_intro' ? "READY VOTE" : "PLAYING";
+                    voteContainer.classList.add('hidden');
+                }
+                return;
+            }
+
+            // [3. 우주 추방(방출) 연출 화면]
+            if (roomData.status === 'ejection') {
+                clearInterval(clientState.localTimer);
+                showScreen('screen-ejection');
+                renderSpaceStars();
+
+                const ej = roomData.ejectionData || {};
+                const flyer = document.getElementById('eject-character-flyer');
+                const avatarBox = document.getElementById('eject-avatar-box');
+                const avatarName = document.getElementById('eject-avatar-name');
+                const line1 = document.getElementById('eject-line-1');
+                const line2 = document.getElementById('eject-line-2');
+
+                flyer.classList.remove('eject-fly-anim');
+                void flyer.offsetWidth;
+                flyer.classList.add('eject-fly-anim');
+
+                avatarBox.innerHTML = ej.skipped
+                    ? '<span class="text-5xl">🛸</span>'
+                    : renderCrewmateSVG(ej.colorId || 'white', ej.hatId || 'none', 'w-24 h-28');
+                avatarName.innerText = ej.playerName || '';
+
+                if (ej.skipped) {
+                    line1.innerText = "아무도 방출되지 않았습니다. (SKIP)";
+                    line1.className = "text-xl sm:text-3xl font-bold text-[#94a3b8] tracking-wide";
+                } else if (ej.wasLiar) {
+                    line1.innerText = `${ej.playerName} 님은 라이어 였습니다.`;
+                    line1.className = "text-xl sm:text-3xl font-bold text-[#34eb77] tracking-wide";
+                } else {
+                    line1.innerText = `${ej.playerName}님은 라이어가 아니였습니다.`;
+                    line1.className = "text-xl sm:text-3xl font-bold text-[#ff4d94] tracking-wide";
+                }
+
+                const rem = typeof ej.remainingLiars === 'number' ? ej.remainingLiars : 0;
+                if (rem <= 0) {
+                    line2.innerText = "현재 라이어 수는 0명입니다.";
+                    line2.className = "text-base sm:text-xl font-bold text-[#34eb77]";
+                } else {
+                    line2.innerText = `라이어가 ${rem}명 남았습니다.`;
+                    line2.className = "text-base sm:text-xl font-bold text-[#fde047]";
+                }
+
+                const nextBtn = document.getElementById('host-next-round-btn');
+                const autoText = document.getElementById('auto-next-round-text');
+                clearTimeout(clientState.autoNextTimer);
+
+                const nextMode = roomData.nextRoundMode || 'manual';
+                if (rem <= 0 || (roomData.currentRound || 1) >= (roomData.totalRounds || 5)) {
+                    nextBtn.innerText = "최종 결과 확인 ▶";
+                    nextBtn.classList.toggle('hidden', !isController);
+                    autoText.classList.add('hidden');
+                    if (isController) {
+                        clientState.autoNextTimer = setTimeout(() => hostProceedAfterEjection(), 4500);
+                    }
+                } else if (nextMode === 'manual') {
+                    nextBtn.innerText = "다음 라운드 진행 ▶";
+                    nextBtn.classList.toggle('hidden', !isController);
+                    autoText.classList.toggle('hidden', isController);
+                    if (!isController) {
+                        autoText.innerText = "선생님이 다음 라운드를 누를 때까지 기다려요...";
+                    }
+                } else {
+                    const autoSec = nextMode === 'auto5' ? 5 : nextMode === 'auto8' ? 8 : 10;
+                    nextBtn.classList.toggle('hidden', !isController);
+                    nextBtn.innerText = `지금 바로 다음 라운드 (${autoSec}초 자동)`;
+                    autoText.classList.remove('hidden');
+                    autoText.innerText = `${autoSec}초 후 자동으로 다음 라운드로 넘어갑니다...`;
+                    if (isController) {
+                        clientState.autoNextTimer = setTimeout(() => hostProceedAfterEjection(), autoSec * 1000);
+                    }
+                }
+                return;
+            }
+
+            // [4. 최종 결과]
+            if (roomData.status === 'result') {
+                clearInterval(clientState.localTimer);
+                clearTimeout(clientState.autoNextTimer);
+                showScreen('screen-result');
+                const liarWon = (roomData.winner === 'liar');
+                document.getElementById('result-emoji').innerText = liarWon ? "LIAR WIN!" : "CITIZEN WIN!";
+                document.getElementById('result-title').innerText = liarWon ? "라이어 팀 승리!" : "시민 팀 승리!";
+                document.getElementById('result-desc').innerText = roomData.resultReason || "";
+                document.getElementById('final-word').innerText = roomData.secretWord;
+                document.getElementById('final-liar').innerText = roomData.liarName;
+                document.getElementById('liar-chance-box').classList.add('hidden');
+                document.getElementById('host-result-controls').classList.toggle('hidden', !isController);
+            }
+        }
+
+        // 우주 배경 별빛 생성
+        function renderSpaceStars() {
+            const container = document.getElementById('space-stars-container');
+            if (!container || container.children.length > 0) return;
+            let html = '';
+            for (let i = 0; i < 45; i++) {
+                const top = Math.floor(Math.random() * 100);
+                const left = Math.floor(Math.random() * 100);
+                const size = (i % 3 === 0) ? 4 : 2;
+                const delay = (Math.random() * 2).toFixed(2);
+                html += `<div class="space-star" style="top:${top}%; left:${left}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function startLiveCountdown(deadline, onExpire, isVotePhase = false) {
+            clearInterval(clientState.localTimer);
+            const timerEl = document.getElementById('live-timer');
+            const voteBadge = document.getElementById('vote-timer-badge');
+            let expiredCalled = false;
+
+            const update = () => {
+                const rem = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                if (timerEl) timerEl.innerText = `${rem}s`;
+                if (isVotePhase && voteBadge) voteBadge.innerText = `${rem}초`;
+
+                if (rem <= 0 && !expiredCalled) {
+                    expiredCalled = true;
+                    clearInterval(clientState.localTimer);
+                    if (typeof onExpire === 'function') onExpire();
+                }
+            };
+            update();
+            clientState.localTimer = setInterval(update, 250);
+        }
+
+        // ==========================================
+        // 11. 캔버스 드로잉
+        // ==========================================
+        function initCanvasIfNeeded() {
+            if (!canvas) {
+                canvas = document.getElementById('draw-canvas');
+                ctx = canvas.getContext('2d');
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 600;
+                canvas.height = rect.height || 260;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 5;
+
+                const getPos = (e) => {
+                    const r = canvas.getBoundingClientRect();
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    return { x: cx - r.left, y: cy - r.top };
+                };
+
+                const start = (e) => {
+                    if (!roomData || roomData.status !== 'playing') return;
+                    const aliveIds = getAlivePlayers().map(p => p.id);
+                    const activeOrder = (roomData.turnOrder || []).filter(id => aliveIds.includes(id));
+                    const curId = activeOrder[roomData.currentTurnIdx % activeOrder.length];
+                    if (curId !== clientState.playerId) return;
+                    isDrawing = true;
+                    const pos = getPos(e);
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y);
+                };
+                const move = (e) => {
+                    if (!isDrawing) return;
+                    e.preventDefault();
+                    const pos = getPos(e);
+                    ctx.strokeStyle = penColor;
+                    ctx.lineTo(pos.x, pos.y);
+                    ctx.stroke();
+                };
+                const end = () => { isDrawing = false; };
+
+                canvas.addEventListener('mousedown', start);
+                canvas.addEventListener('mousemove', move);
+                window.addEventListener('mouseup', end);
+                canvas.addEventListener('touchstart', start, { passive: false });
+                canvas.addEventListener('touchmove', move, { passive: false });
+                canvas.addEventListener('touchend', end);
+            }
+        }
+
+        window.setPenColor = function(color) {
+            penColor = color;
+            playSound('click');
+        };
+
+        // ==========================================
+        // 12. 모달 제어 및 부팅
+        // ==========================================
+        window.showModal = function(msg) {
+            document.getElementById('modal-message').innerText = msg;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        let toastTimer = null;
+        window.showBottomToast = function(msg) {
+            playSound('lose');
+            const toast = document.getElementById('bottom-toast');
+            document.getElementById('bottom-toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        };
+
+        window.onload = async function() {
+            await initFirebase();
+            runLoadingSequence();
+        };
+    </script>
+</body>
+</html>
