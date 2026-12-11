@@ -28,12 +28,12 @@
 
         body {
             font-family: 'Galmuri11', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-            background-color: #2c1608;
-            /* 모눈종이 격자 무늬를 앞에 배치하고 가을 느낌 그라데이션을 뒤에 배치 */
+            background-color: #0b192c;
+            /* 모눈종이 격자 무늬를 앞에 배치하고 겨울 밤하늘 & 설원 그라데이션을 뒤에 배치 */
             background-image: 
                 linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
                 linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(22, 16, 38, 1) 0%, rgba(132, 53, 10, 0.9) 60%, rgba(217, 119, 6, 1) 100%);
+                linear-gradient(to bottom, #090d1e 0%, #163058 55%, #3b7ea1 100%);
             background-size: 28px 28px, 28px 28px, 100% 100%;
             background-attachment: fixed;
             color: #ffffff;
@@ -44,12 +44,12 @@
             font-stretch: 75%;
         }
 
-        /* 레트로 3D 입체 타이틀 텍스트 */
+        /* 레트로 3D 입체 타이틀 텍스트 (겨울 아이스 실버/블루 테마) */
         .arcade-title {
-            background: linear-gradient(180deg, #ffe047 0%, #ff9900 55%, #ff5e00 100%);
+            background: linear-gradient(180deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0px 4px 0px #7c2d12) drop-shadow(0px 6px 0px #1e1035);
+            filter: drop-shadow(0px 4px 0px #0c4a6e) drop-shadow(0px 6px 0px #081226);
             letter-spacing: 0.04em;
         }
 
@@ -64,18 +64,50 @@
 
         /* 게임 카드 네온 호버 효과 */
         .arcade-card {
-            background-color: #1c1738;
+            background-color: #13223d;
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
         }
         .arcade-card:hover {
             transform: translateY(-6px);
         }
 
-        /* 스티커 뱃지 스타일 */
-        .sticker-badge {
-            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.45);
-            transform: rotate(-8deg);
-            transition: transform 0.2s ease;
+        /* 게임 카드 상단에 쌓인 눈 장식 */
+        .card-snow-cap {
+            position: absolute;
+            top: -8px;
+            left: -3px;
+            right: -3px;
+            height: 15px;
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 75%, #bae6fd 100%);
+            border: 2.5px solid #081226;
+            border-radius: 10px 10px 6px 6px;
+            box-shadow: 0 3px 0 rgba(8, 18, 38, 0.55);
+            pointer-events: none;
+            z-index: 5;
+        }
+        .card-snow-cap::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 24px;
+            width: 14px;
+            height: 9px;
+            background: #bae6fd;
+            border: 2px solid #081226;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        .card-snow-cap::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 28px;
+            width: 18px;
+            height: 11px;
+            background: #bae6fd;
+            border: 2px solid #081226;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
         }
         .sticker-badge:hover {
             transform: rotate(-2deg) scale(1.05);
@@ -107,15 +139,18 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950 relative overflow-x-hidden page-zoom-enter">
+<body class="min-h-screen flex flex-col selection:bg-sky-300 selection:text-slate-950 relative overflow-x-hidden page-zoom-enter">
 
-    <!-- 배경 떠다니는 픽셀 별/장식 요소들 -->
+    <!-- 실시간 내리는 눈 캔버스 오버레이 -->
+    <canvas id="snow-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-[5]"></canvas>
+
+    <!-- 배경 떠다니는 픽셀 눈송이/겨울 장식 요소들 -->
     <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <span class="pixel-float absolute top-24 left-[12%] text-amber-400/70 text-lg select-none">✦</span>
-        <span class="pixel-float absolute top-16 right-[25%] text-emerald-400/70 text-base select-none" style="animation-delay: 1s;">◆</span>
-        <span class="pixel-float absolute top-44 right-[8%] text-pink-400/70 text-xl select-none" style="animation-delay: 2s;">✦</span>
-        <span class="pixel-float absolute bottom-32 left-[6%] text-purple-400/60 text-lg select-none" style="animation-delay: 1.5s;">★</span>
-        <span class="pixel-float absolute bottom-24 right-[14%] text-amber-300/60 text-base select-none" style="animation-delay: 0.7s;">✦</span>
+        <span class="pixel-float absolute top-24 left-[12%] text-sky-200/80 text-lg select-none">❄️</span>
+        <span class="pixel-float absolute top-16 right-[25%] text-cyan-300/75 text-base select-none" style="animation-delay: 1s;">✦</span>
+        <span class="pixel-float absolute top-44 right-[8%] text-white/80 text-xl select-none" style="animation-delay: 2s;">❄️</span>
+        <span class="pixel-float absolute bottom-32 left-[6%] text-sky-300/70 text-lg select-none" style="animation-delay: 1.5s;">❅</span>
+        <span class="pixel-float absolute bottom-24 right-[14%] text-blue-200/75 text-base select-none" style="animation-delay: 0.7s;">❄️</span>
     </div>
 
     <!-- 상단 아케이드 상태바 -->
@@ -146,7 +181,7 @@
                 </button>
             </div>
             <div class="text-xs sm:text-sm tracking-wider text-slate-400 font-bold">
-                GAMES <span id="total-games-count" class="text-amber-400 text-sm sm:text-base ml-1">7</span>
+                GAMES <span id="total-games-count" class="text-sky-300 text-sm sm:text-base ml-1">8</span>
             </div>
         </div>
     </header>
@@ -173,7 +208,7 @@
 
         <!-- 모바일용 미니 스티커 -->
         <div class="inline-flex md:hidden items-center gap-2 px-3 py-1 mb-4 bg-white text-slate-900 border-2 border-black rounded shadow-[2px_2px_0px_#000] text-xs font-bold">
-            <span>🦆</span> 오둥 오락실 OPEN!
+            <span>❄️</span> 오둥 오락실 WINTER OPEN!
         </div>
 
         <!-- 메인 타이틀 -->
@@ -182,19 +217,19 @@
         </h1>
 
         <!-- 서브 타이틀 -->
-        <p class="arcade-blink text-amber-300 text-xs sm:text-base tracking-widest font-bold mb-8 flex items-center justify-center gap-2">
-            <span>🕹️</span>
+        <p class="arcade-blink text-sky-200 text-xs sm:text-base tracking-widest font-bold mb-8 flex items-center justify-center gap-2">
+            <span>❄️</span>
             <span>PRESS START · 궁금한 게임을 눌러 보세요</span>
-            <span>🕹️</span>
+            <span>❄️</span>
         </p>
 
         <!-- 레트로 사각 탭 버튼 (카테고리 필터) -->
         <div id="category-filters" class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
             <button data-category="all" class="filter-btn active px-4 py-2 text-xs sm:text-sm font-bold border-2 border-[#4ade80] bg-[#4ade80] text-[#121629] shadow-[0_0_12px_rgba(74,222,128,0.4)] transition-all cursor-pointer">
-                전체 <span class="count-badge ml-1 opacity-80">7</span>
+                전체 <span class="count-badge ml-1 opacity-80">8</span>
             </button>
             <button data-category="multi" class="filter-btn px-4 py-2 text-xs sm:text-sm font-bold border-2 border-[#3b3363] bg-[#1e193b] text-slate-300 hover:border-slate-400 hover:text-white transition-all cursor-pointer">
-                멀티 / 파티 <span class="count-badge ml-1 text-slate-400">1</span>
+                멀티 / 파티 <span class="count-badge ml-1 text-slate-400">2</span>
             </button>
             <button data-category="arcade" class="filter-btn px-4 py-2 text-xs sm:text-sm font-bold border-2 border-[#3b3363] bg-[#1e193b] text-slate-300 hover:border-slate-400 hover:text-white transition-all cursor-pointer">
                 아케이드 / 퍼즐 <span class="count-badge ml-1 text-slate-400">3</span>
@@ -448,7 +483,7 @@
                 gameNumber: 'GAME 01',
                 title: '캐치마인드 (CatchMind)',
                 description: '제시어를 보고 그림을 그리면 친구들이 정답을 맞추는 실시간 그림 퀴즈 게임!',
-                url: 'https://odunggames.github.io/catchmind/',
+                url: 'https://quokka52.github.io/catchmind/',
                 category: 'multi',
                 subBadge: '★ 실시간 멀티',
                 tags: ['#그림퀴즈', '#인기게임'],
@@ -460,8 +495,25 @@
                 openAsPopup: true
             },
             {
-                id: 'coming-soon-1',
+                id: 'liar-game',
                 gameNumber: 'GAME 02',
+                title: '라이어 게임 (Liar Game)',
+                description: '우리 중 제시어를 모르는 단 한 명의 라이어는 누구?! 서로의 설명을 듣고 추리하여 정체를 밝혀내는 심리 파티 게임!',
+                url: 'https://quokka52.github.io/liar-game/',
+                category: 'multi',
+                subBadge: '★ 추리 심리 파티',
+                tags: ['#라이어게임', '#심리추리', '#파티게임'],
+                themeColor: '#38bdf8', // 네온 아이스블루
+                glowColor: 'rgba(56, 189, 248, 0.28)',
+                iconBg: 'from-sky-400 to-blue-600',
+                icon: '🎭',
+                actionLabel: '▶ 게임 시작하기',
+                isReady: true,
+                openAsPopup: true
+            },
+            {
+                id: 'coming-soon-1',
+                gameNumber: 'GAME 03',
                 title: '오둥이 피하기',
                 description: '하늘에서 떨어지는 장애물을 피해 최고 점수에 도전하는 아케이드 게임입니다.',
                 url: 'https://quokka52.github.io/odung-pihagi/',
@@ -478,7 +530,7 @@
             },
             {
                 id: 'coming-soon-2',
-                gameNumber: 'GAME 03',
+                gameNumber: 'GAME 04',
                 title: '스피드 타자 왕',
                 description: '제한 시간 안에 떨어지는 단어들을 빠르게 입력해 방어하는 타자 게임입니다.',
                 url: '#coming-soon',
@@ -493,7 +545,7 @@
             },
             {
                 id: 'gamdok2027',
-                gameNumber: 'GAME 04',
+                gameNumber: 'GAME 05',
                 title: '부정행위를 잡아라!',
                 description: '시험 감독관이 되어 학생들의 수상한 움직임을 포착하고 부정행위를 적발하는 스릴 만점 관찰 추리 게임입니다!',
                 url: 'https://quokka52.github.io/2027gamdok/',
@@ -510,7 +562,7 @@
             },
             {
                 id: 'teacher-molrae',
-                gameNumber: 'GAME 05',
+                gameNumber: 'GAME 06',
                 title: '선생님 몰래',
                 description: '선생님이 칠판을 보거나 돌아서기 전에 눈치껏 딴짓 미션을 완수하세요! 들키지 않고 끝까지 살아남는 스릴 만점 잠입 눈치 게임입니다.',
                 url: 'https://quokka52.github.io/teacher-molrae/',
@@ -782,8 +834,11 @@
                 `).join('');
 
                 card.innerHTML = `
+                    <!-- 카드 상단 쌓인 눈 장식 -->
+                    <div class="card-snow-cap"></div>
+
                     <!-- 좌측 상단 GAME 01 라벨 탭 -->
-                    <div class="absolute -top-3.5 left-4 px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#121629] group-hover:-translate-y-1 transition-transform"
+                    <div class="absolute -top-4 left-4 z-10 px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#121629] group-hover:-translate-y-1 transition-transform shadow-[2px_2px_0px_#081226]"
                          style="background-color: ${game.themeColor};">
                         ${game.gameNumber}
                     </div>
@@ -965,6 +1020,61 @@
         }
         updateCategoryCounts();
         renderGames();
+
+        // 겨울 눈 내리는 애니메이션 (Canvas)
+        (function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const flakeCount = Math.min(95, Math.max(45, Math.floor(width / 16)));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() * 3.2 + 1.8,
+                speedY: Math.random() * 1.1 + 0.5,
+                speedX: (Math.random() - 0.5) * 0.5,
+                driftOffset: Math.random() * Math.PI * 2,
+                opacity: Math.random() * 0.55 + 0.35
+            }));
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            let tick = 0;
+            function animateSnow() {
+                ctx.clearRect(0, 0, width, height);
+                tick += 0.015;
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.x += f.speedX + Math.sin(tick + f.driftOffset) * 0.35;
+
+                    if (f.y > height + 6) {
+                        f.y = -6;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 6) f.x = -6;
+                    if (f.x < -6) f.x = width + 6;
+
+                    ctx.fillStyle = `rgba(224, 242, 254, ${f.opacity})`;
+                    // 레트로 픽셀 감성의 사각 눈송이 렌더링
+                    const px = Math.round(f.x);
+                    const py = Math.round(f.y);
+                    const sz = Math.round(f.size);
+                    ctx.fillRect(px, py, sz, sz);
+                }
+
+                requestAnimationFrame(animateSnow);
+            }
+
+            animateSnow();
+        })();
     </script>
 </body>
 </html>
