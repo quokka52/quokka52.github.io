@@ -249,8 +249,13 @@
         <div class="text-[11px] sm:text-xs text-[#94a3b8] tracking-[0.25em]">
             PIXEL LIAR GAME
         </div>
-        <div id="header-room-badge" class="hidden mt-2 inline-block bg-[#161d2b] border border-[#fde047] text-[#fde047] px-3 py-1 text-xs">
-            ROOM CODE: ----
+        <div class="mt-2 flex items-center justify-center gap-2">
+            <div id="cloud-status-badge" class="inline-block bg-[#161d2b] border border-[#475569] text-[#94a3b8] px-2.5 py-1 text-[11px]">
+                ● 서버 연결 중...
+            </div>
+            <div id="header-room-badge" class="hidden inline-block bg-[#161d2b] border border-[#fde047] text-[#fde047] px-3 py-1 text-xs">
+                ROOM CODE: ----
+            </div>
         </div>
     </header>
 
@@ -372,7 +377,7 @@
                                     + AI 친구 추가
                                 </button>
                             </div>
-                            <span class="text-xs text-[#94a3b8]">들어온 친구</span>
+                            <span class="text-xs text-[#94a3b8]">들어온 친구 (클릭 시 내보내기)</span>
                         </div>
 
                         <div id="host-player-list" class="flex flex-wrap gap-2 items-center my-auto py-2">
@@ -776,60 +781,290 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // 1. 제시어 데이터베이스 (다중 선택용 분야 확장)
         // ==========================================
         const WORD_DATABASE = {
-            animal: {
-                name: "동물",
-                words: ["펭귄", "북극곰", "강아지", "고양이", "판다", "기린", "코끼리", "토끼", "햄스터", "공룡", "호랑이", "원숭이", "거북이", "돌고래", "부엉이"]
-            },
-            sea: {
-                name: "물속 생물",
-                words: ["상어", "고래", "문어", "오징어", "해파리", "꽃게", "새우", "불가사리", "가오리", "해마", "흰동가리", "바다거북", "물개", "수달", "참치"]
-            },
-            insect: {
-                name: "곤충·벌레",
-                words: ["나비", "무당벌레", "장수풍뎅이", "사슴벌레", "꿀벌", "개미", "잠자리", "메뚜기", "사마귀", "매미", "반딧불이", "거미", "달팽이", "지렁이", "모기"]
-            },
-            fruit: {
-                name: "과일·채소",
-                words: ["수박", "딸기", "사과", "바나나", "포도", "복숭아", "귤", "파인애플", "당근", "오이", "토마토", "브로콜리", "옥수수", "고구마", "감자"]
-            },
             food: {
                 name: "음식",
-                words: ["떡볶이", "치킨", "탕후루", "마라탕", "피자", "햄버거", "라면", "아이스크림", "삼겹살", "김밥", "초밥", "붕어빵", "짜장면", "돈까스", "솜사탕"]
-            },
-            object: {
-                name: "물건",
-                words: ["스마트폰", "이어폰", "우산", "거울", "칫솔", "선풍기", "냉장고", "자전거", "안경", "가방", "시계", "마우스", "키보드", "텔레비전", "베개"]
+                words: ["떡볶이", "김밥", "라면", "치킨", "피자", "탕후루", "마라탕", "햄버거", "돈가스", "비빔밥", "붕어빵", "수박", "아이스크림", "초밥", "삼겹살"]
             },
             school: {
                 name: "학교",
-                words: ["칠판", "급식실", "체육복", "지우개", "필통", "운동장", "숙제", "방학식", "교과서", "사물함", "실내화", "알림장", "선생님", "짝꿍", "점심시간"]
+                words: ["칠판", "급식실", "운동장", "체육복", "교과서", "필통", "실내화", "방학식", "알림장", "도서관", "지우개", "급식판", "현장체험학습", "보건실"]
+            },
+            animal: {
+                name: "동물",
+                words: ["강아지", "고양이", "판다", "펭귄", "기린", "코끼리", "호랑이", "다람쥐", "햄스터", "돌고래", "카피바라", "알파카", "사자", "토끼"]
+            },
+            sea_animal: {
+                name: "물속 생물",
+                words: ["상어", "고래", "문어", "해파리", "바다거북", "꽃게", "새우", "가오리", "해마", "불가사리", "흰동가리", "오징어"]
+            },
+            insect: {
+                name: "곤충·벌레",
+                words: ["무당벌레", "장수풍뎅이", "사슴벌레", "나비", "잠자리", "개미", "꿀벌", "메뚜기", "사마귀", "매미", "반딧불이", "달팽이"]
+            },
+            fruit_veg: {
+                name: "과일·채소",
+                words: ["사과", "바나나", "딸기", "포도", "귤", "복숭아", "수박", "토마토", "당근", "오이", "옥수수", "고구마", "감자", "브로콜리"]
+            },
+            item: {
+                name: "물건",
+                words: ["스마트폰", "우산", "선풍기", "이어폰", "자전거", "거울", "가위", "시계", "모자", "안경", "백팩", "키보드", "손전등", "칫솔"]
+            },
+            home: {
+                name: "집 안",
+                words: ["냉장고", "세탁기", "텔레비전", "침대", "소파", "전자레인지", "청소기", "에어컨", "화장실", "베개", "책상", "현관문"]
+            },
+            clothes: {
+                name: "옷·장신구",
+                words: ["패딩", "청바지", "운동화", "목도리", "장갑", "모자", "선글라스", "반지", "손목시계", "양말", "후드티", "교복"]
             },
             place: {
                 name: "장소",
-                words: ["놀이공원", "영화관", "수영장", "도서관", "편의점", "동물원", "병원", "미술관", "캠핑장", "지하철역", "공항", "백화점", "문방구", "pc방", "바닷가"]
+                words: ["놀이공원", "영화관", "수영장", "편의점", "동물원", "마트", "병원", "소방서", "경찰서", "미술관", "캠핑장", "지하철역"]
+            },
+            nature: {
+                name: "자연·날씨",
+                words: ["무지개", "소나기", "첫눈", "태풍", "번개", "해바라기", "단풍", "바다", "화산", "보름달", "별똥별", "안개"]
             },
             vehicle: {
                 name: "탈것",
-                words: ["비행기", "경찰차", "소방차", "구급차", "기차", "지하철", "헬리콥터", "우주선", "잠수함", "오토바이", "킥보드", "유람선", "트럭", "버스", "케이블카"]
+                words: ["비행기", "지하철", "소방차", "구급차", "경찰차", "헬리콥터", "크루즈선", "우주선", "킥보드", "고속버스", "KTX", "열기구"]
             },
-            sport: {
+            sports: {
                 name: "운동",
-                words: ["축구", "농구", "야구", "배드민턴", "피구", "줄넘기", "수영", "태권도", "달리기", "탁구", "볼링", "스케이트", "스키", "양궁", "자전거타기"]
+                words: ["축구", "피구", "줄넘기", "배드민턴", "태권도", "수영", "야구", "농구", "달리기", "탁구", "스케이트", "볼링"]
             },
             job: {
                 name: "직업",
-                words: ["경찰관", "소방관", "의사", "요리사", "선생님", "유튜버", "우주비행사", "가수", "운동선수", "과학자", "화가", "마술사", "수의사", "조종사", "탐정"]
+                words: ["선생님", "소방관", "경찰관", "의사", "요리사", "유튜버", "우주비행사", "가수", "운동선수", "과학자", "웹툰작가", "수의사"]
             }
         };
 
         // ==========================================
-        // 2. 전역 상태 및 Firebase 초기화
+        // 2. 어몽어스 크루원 색상 (기본 흰색 + 22색) & 장신구 정의
+        // ==========================================
+        const CREW_COLORS = [
+            { id: 'white',    name: '하양 (기본)', main: '#d6e0f0', shadow: '#8394bf' },
+            { id: 'red',      name: '빨강',       main: '#c51111', shadow: '#7a0838' },
+            { id: 'blue',     name: '파랑',       main: '#132ed1', shadow: '#09158e' },
+            { id: 'green',    name: '초록',       main: '#117f2d', shadow: '#0a4d2e' },
+            { id: 'pink',     name: '분홍',       main: '#ed54ba', shadow: '#ab2bad' },
+            { id: 'orange',   name: '주황',       main: '#ef7d0d', shadow: '#b33e15' },
+            { id: 'yellow',   name: '노랑',       main: '#f5f557', shadow: '#c38823' },
+            { id: 'black',    name: '검정',       main: '#3f474e', shadow: '#1e1f26' },
+            { id: 'purple',   name: '보라',       main: '#6b2fbb', shadow: '#3b177c' },
+            { id: 'brown',    name: '갈색',       main: '#71491e', shadow: '#5e2615' },
+            { id: 'cyan',     name: '민트',       main: '#38fedc', shadow: '#24a8be' },
+            { id: 'lime',     name: '연두',       main: '#50ef39', shadow: '#15a742' },
+            { id: 'maroon',   name: '적갈색',     main: '#6b2b3c', shadow: '#3f1722' },
+            { id: 'rose',     name: '로즈핑크',   main: '#ecc0d3', shadow: '#b47d96' },
+            { id: 'banana',   name: '바나나',     main: '#fffebe', shadow: '#c5bc74' },
+            { id: 'gray',     name: '회색',       main: '#708496', shadow: '#445260' },
+            { id: 'tan',      name: '황토색',     main: '#928776', shadow: '#5e5548' },
+            { id: 'coral',    name: '산호색',     main: '#ec7578', shadow: '#a64349' },
+            { id: 'sky',      name: '하늘색',     main: '#4cc9f0', shadow: '#0284c7' },
+            { id: 'gold',     name: '황금색',     main: '#fbbf24', shadow: '#b45309' },
+            { id: 'mintdark', name: '청록색',     main: '#0d9488', shadow: '#115e59' },
+            { id: 'lavender', name: '라벤더',     main: '#a78bfa', shadow: '#6d28d9' }
+        ];
+
+        const CREW_HATS = [
+            { id: 'none',       name: '없음' },
+            { id: 'sprout',     name: '🌱 새싹' },
+            { id: 'crown',      name: '👑 왕관' },
+            { id: 'party',      name: '🎉 파티모자' },
+            { id: 'horns',      name: '😈 악마뿔' },
+            { id: 'ninja',      name: '🥷 머리띠' },
+            { id: 'bunny',      name: '🐰 토끼귀' },
+            { id: 'glasses',    name: '🕶️ 선글라스' },
+            { id: 'cat',        name: '🐱 고양이귀' },
+            { id: 'santa',      name: '🎅 산타모자' },
+            { id: 'halo',       name: '😇 천사링' },
+            { id: 'egg',        name: '🍳 계란후라이' }
+        ];
+
+        function getCrewColorObj(colorId) {
+            return CREW_COLORS.find(c => c.id === colorId) || CREW_COLORS[0];
+        }
+
+        function getHatSVG(hatId) {
+            switch (hatId) {
+                case 'sprout':
+                    return `
+                        <path d="M52,26 Q52,14 54,10" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="44" cy="12" rx="9" ry="5" transform="rotate(-20 44 12)" fill="#4ade80" stroke="#052e16" stroke-width="2.5"/>
+                        <ellipse cx="62" cy="11" rx="9" ry="5" transform="rotate(20 62 11)" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                    `;
+                case 'crown':
+                    return `
+                        <polygon points="34,26 34,10 44,18 53,7 62,18 72,10 72,26" fill="#facc15" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+                        <circle cx="53" cy="18" r="2.5" fill="#ef4444"/>
+                    `;
+                case 'party':
+                    return `
+                        <polygon points="38,26 53,3 68,26" fill="#ec4899" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+                        <circle cx="53" cy="3" r="4" fill="#fde047" stroke="#000000" stroke-width="2"/>
+                        <line x1="44" y1="18" x2="62" y2="18" stroke="#38bdf8" stroke-width="3"/>
+                    `;
+                case 'horns':
+                    return `
+                        <path d="M36,27 Q26,14 33,6 Q40,14 43,24 Z" fill="#dc2626" stroke="#000000" stroke-width="3"/>
+                        <path d="M70,27 Q80,14 73,6 Q66,14 63,24 Z" fill="#dc2626" stroke="#000000" stroke-width="3"/>
+                    `;
+                case 'ninja':
+                    return `
+                        <rect x="29" y="29" width="48" height="8" rx="3" fill="#dc2626" stroke="#000000" stroke-width="2.5"/>
+                        <path d="M29,33 L16,27 L20,35 L14,41 L29,36 Z" fill="#dc2626" stroke="#000000" stroke-width="2.5"/>
+                    `;
+                case 'bunny':
+                    return `
+                        <ellipse cx="43" cy="13" rx="6" ry="14" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                        <ellipse cx="43" cy="13" rx="3" ry="9" fill="#f472b6"/>
+                        <ellipse cx="63" cy="13" rx="6" ry="14" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                        <ellipse cx="63" cy="13" rx="3" ry="9" fill="#f472b6"/>
+                    `;
+                case 'glasses':
+                    return `
+                        <rect x="40" y="38" width="18" height="11" rx="2" fill="#090d16" stroke="#ffffff" stroke-width="2"/>
+                        <rect x="61" y="38" width="18" height="11" rx="2" fill="#090d16" stroke="#ffffff" stroke-width="2"/>
+                        <line x1="58" y1="42" x2="61" y2="42" stroke="#ffffff" stroke-width="2.5"/>
+                    `;
+                case 'cat':
+                    return `
+                        <polygon points="33,28 36,10 48,24" fill="#1e293b" stroke="#000000" stroke-width="3"/>
+                        <polygon points="73,28 70,10 58,24" fill="#1e293b" stroke="#000000" stroke-width="3"/>
+                        <polygon points="36,25 38,15 45,23" fill="#fb7185"/>
+                        <polygon points="70,25 68,15 61,23" fill="#fb7185"/>
+                    `;
+                case 'santa':
+                    return `
+                        <path d="M33,26 Q50,4 74,14 L68,26 Z" fill="#ef4444" stroke="#000000" stroke-width="3"/>
+                        <rect x="31" y="22" width="44" height="7" rx="3.5" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+                        <circle cx="75" cy="15" r="5" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+                    `;
+                case 'halo':
+                    return `
+                        <ellipse cx="53" cy="11" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="4"/>
+                        <ellipse cx="53" cy="11" rx="18" ry="5" fill="none" stroke="#000000" stroke-width="1.2"/>
+                    `;
+                case 'egg':
+                    return `
+                        <ellipse cx="53" cy="23" rx="18" ry="7" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+                        <circle cx="53" cy="21" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        window.renderCrewSVG = function(colorId = 'white', hatId = 'none', sizeClass = 'w-10 h-12') {
+            const c = getCrewColorObj(colorId);
+            const hatSvg = getHatSVG(hatId);
+            return `
+                <svg viewBox="0 0 100 118" class="${sizeClass} overflow-visible inline-block select-none">
+                    <rect x="13" y="42" width="16" height="42" rx="8" fill="${c.shadow}" stroke="#000000" stroke-width="5"/>
+                    <path d="M27,48 C27,26 77,26 77,48 L77,98 C77,104 61,104 61,98 L61,86 L45,86 L45,98 C45,104 27,104 27,98 Z"
+                          fill="${c.shadow}" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M27,46 C27,26 77,26 77,46 L77,80 C62,84 40,84 27,76 Z"
+                          fill="${c.main}"/>
+                    <path d="M27,48 C27,26 77,26 77,48 L77,98 C77,104 61,104 61,98 L61,86 L45,86 L45,98 C45,104 27,104 27,98 Z"
+                          fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <rect x="44" y="38" width="38" height="22" rx="11" fill="#648899" stroke="#000000" stroke-width="4.5"/>
+                    <rect x="48" y="40" width="31" height="14" rx="7" fill="#9ad1ea"/>
+                    <rect x="54" y="42" width="16" height="5" rx="2.5" fill="#ffffff"/>
+                    ${hatSvg}
+                </svg>
+            `;
+        };
+
+        // ==========================================
+        // 3. 5초 초기 접속 로딩바 & 오둥게임즈/라이어게임 로고 교차
+        // ==========================================
+        function runLoadingSequence() {
+            const overlay = document.getElementById('loading-overlay');
+            const bar = document.getElementById('loading-bar');
+            const percentText = document.getElementById('loading-percent');
+            const statusText = document.getElementById('loading-status-text');
+            const titleText = document.getElementById('loading-title-text');
+            const liarLogo = document.getElementById('splash-liar-logo');
+            const odungLogo = document.getElementById('splash-odung-logo');
+
+            const messages = [
+                "아케이드 시스템 부팅 중...",
+                "오둥게임즈 엔진 연결 중...",
+                "갈무리11 픽셀 폰트 동기화 중...",
+                "어몽어스 크루원 옷장 준비 중...",
+                "게임 준비 완료! INSERT COIN"
+            ];
+
+            let progress = 0;
+            const totalDuration = 5000;
+            const intervalMs = 100;
+            const step = 100 / (totalDuration / intervalMs);
+
+            const timer = setInterval(() => {
+                progress += step;
+                const current = Math.min(100, Math.round(progress));
+                bar.style.width = `${current}%`;
+                percentText.innerText = `${current}%`;
+
+                const elapsedMs = (current / 100) * totalDuration;
+                const togglePhase = Math.floor(elapsedMs / 1000) % 2;
+                if (togglePhase === 0) {
+                    liarLogo.classList.remove('hidden');
+                    odungLogo.classList.add('hidden');
+                    titleText.innerText = "픽셀 라이어 게임";
+                    titleText.className = "text-xl sm:text-2xl font-bold text-[#34eb77] tracking-wider";
+                } else {
+                    liarLogo.classList.add('hidden');
+                    odungLogo.classList.remove('hidden');
+                    titleText.innerText = "오둥게임즈";
+                    titleText.className = "text-xl sm:text-2xl font-bold text-[#f59e0b] tracking-wider";
+                }
+
+                const msgIdx = Math.min(messages.length - 1, Math.floor(current / 20));
+                statusText.innerText = messages[msgIdx];
+
+                if (current >= 100) {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        overlay.style.opacity = '0';
+                        setTimeout(() => {
+                            overlay.classList.add('hidden');
+                        }, 400);
+                    }, 200);
+                }
+            }, intervalMs);
+        }
+
+        // ==========================================
+        // 4. 레트로 8비트 사운드 효과 (Tone.js)
+        // ==========================================
+        let synth = null;
+        function playSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!synth) {
+                    Tone.start();
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "square" },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.1 }
+                    }).toDestination();
+                }
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n");
+                if (type === 'submit') synth.triggerAttackRelease(["E5", "G5"], "16n");
+                if (type === 'alert') synth.triggerAttackRelease(["A4", "F4", "D4"], "8n");
+                if (type === 'win') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 5. 실시간 저장소 (Firebase 연동 + 동시 접속 충돌 방지)
         // ==========================================
         const MY_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCySXAJgTP-w3GUATdhbpbrEQcsOVxQhKY",
@@ -844,144 +1079,34 @@
         let db = null;
         let auth = null;
         let useCloud = false;
-        let firebaseErrorMsg = '';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pixel-liar-classroom';
+        let firebaseErrorMsg = "";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pixel-liar-game';
+        const localChannel = new BroadcastChannel('pixel_liar_channel');
 
-        // ==========================================
-        // 2-1. 어몽어스 크루원 색상 팔레트 & 장신구 데이터
-        // ==========================================
-        const CREW_COLORS = [
-            { id: 'white',    name: '하양 (기본)', main: '#d6e0f0', shadow: '#8394bf' },
-            { id: 'red',      name: '빨강', main: '#c51111', shadow: '#7a0838' },
-            { id: 'blue',     name: '파랑', main: '#132ed1', shadow: '#09158e' },
-            { id: 'green',    name: '초록', main: '#117f2d', shadow: '#0a4d2e' },
-            { id: 'pink',     name: '분홍', main: '#ed54ba', shadow: '#ab2bad' },
-            { id: 'orange',   name: '주황', main: '#ef7d0d', shadow: '#b33e15' },
-            { id: 'yellow',   name: '노랑', main: '#f5f557', shadow: '#c38823' },
-            { id: 'black',    name: '검정', main: '#3f474e', shadow: '#1e1f26' },
-            { id: 'purple',   name: '보라', main: '#6b2fbb', shadow: '#3b177c' },
-            { id: 'brown',    name: '갈색', main: '#71491e', shadow: '#5e2615' },
-            { id: 'cyan',     name: '민트', main: '#38fedc', shadow: '#24a8be' },
-            { id: 'lime',     name: '연두', main: '#50ef39', shadow: '#15a742' },
-            { id: 'maroon',   name: '적갈색', main: '#6b2b3c', shadow: '#3f1722' },
-            { id: 'rose',     name: '로즈핑크', main: '#ecc0d3', shadow: '#b9839b' },
-            { id: 'banana',   name: '바나나', main: '#fffebe', shadow: '#d2c87a' },
-            { id: 'gray',     name: '회색', main: '#708496', shadow: '#445261' },
-            { id: 'tan',      name: '황토색', main: '#928776', shadow: '#5e564a' },
-            { id: 'coral',    name: '산호색', main: '#ec7578', shadow: '#b0484b' },
-            { id: 'sky',      name: '하늘색', main: '#4cc9f0', shadow: '#0369a1' },
-            { id: 'lavender', name: '라벤더', main: '#b388eb', shadow: '#724cf9' },
-            { id: 'gold',     name: '골드', main: '#ffd166', shadow: '#d99b00' },
-            { id: 'crimson',  name: '네온레드', main: '#ff2a6d', shadow: '#990033' }
-        ];
-
-        const CREW_HATS = [
-            { id: 'none',       name: '없음' },
-            { id: 'sprout',     name: '새싹' },
-            { id: 'crown',      name: '왕관' },
-            { id: 'party',      name: '파티모자' },
-            { id: 'horns',      name: '악마뿔' },
-            { id: 'headband',   name: '닌자띠' },
-            { id: 'bunny',      name: '토끼귀' },
-            { id: 'cat',        name: '고양이귀' },
-            { id: 'sunglasses', name: '선글라스' },
-            { id: 'halo',       name: '천사링' },
-            { id: 'chef',       name: '요리사모' },
-            { id: 'antenna',    name: '안테나' }
-        ];
-
-        function renderCrewSVG(colorId = 'white', hatId = 'none', sizeClass = 'w-16 h-20') {
-            const c = CREW_COLORS.find(item => item.id === colorId) || CREW_COLORS[0];
-            let hatMarkup = '';
-
-            if (hatId === 'sprout') {
-                hatMarkup = `
-                    <path d="M50 24 L50 10" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
-                    <ellipse cx="40" cy="11" rx="10" ry="5" transform="rotate(-25 40 11)" fill="#4ade80" stroke="#000" stroke-width="3"/>
-                    <ellipse cx="60" cy="11" rx="10" ry="5" transform="rotate(25 60 11)" fill="#22c55e" stroke="#000" stroke-width="3"/>
-                `;
-            } else if (hatId === 'crown') {
-                hatMarkup = `
-                    <polygon points="30,25 30,8 42,17 50,5 58,17 70,8 70,25" fill="#fde047" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-                    <circle cx="50" cy="17" r="2.5" fill="#ef4444"/>
-                `;
-            } else if (hatId === 'party') {
-                hatMarkup = `
-                    <polygon points="36,25 50,3 64,25" fill="#ff4d94" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-                    <circle cx="50" cy="3" r="4" fill="#fde047" stroke="#000" stroke-width="2.5"/>
-                `;
-            } else if (hatId === 'horns') {
-                hatMarkup = `
-                    <path d="M33 26 Q22 14 28 6 Q37 14 40 24 Z" fill="#ef4444" stroke="#000" stroke-width="3"/>
-                    <path d="M67 26 Q78 14 72 6 Q63 14 60 24 Z" fill="#ef4444" stroke="#000" stroke-width="3"/>
-                `;
-            } else if (hatId === 'headband') {
-                hatMarkup = `
-                    <rect x="25" y="29" width="52" height="8" rx="2" fill="#ef4444" stroke="#000" stroke-width="3"/>
-                    <path d="M25 32 L12 26 L16 35 L10 42 L25 36 Z" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
-                `;
-            } else if (hatId === 'bunny') {
-                hatMarkup = `
-                    <rect x="34" y="2" width="10" height="24" rx="5" fill="#ffffff" stroke="#000" stroke-width="3.5"/>
-                    <rect x="37" y="6" width="4" height="15" rx="2" fill="#f9a8d4"/>
-                    <rect x="54" y="2" width="10" height="24" rx="5" fill="#ffffff" stroke="#000" stroke-width="3.5"/>
-                    <rect x="57" y="6" width="4" height="15" rx="2" fill="#f9a8d4"/>
-                `;
-            } else if (hatId === 'cat') {
-                hatMarkup = `
-                    <polygon points="28,27 33,8 46,23" fill="${c.main}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-                    <polygon points="72,27 67,8 54,23" fill="${c.main}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-                `;
-            } else if (hatId === 'sunglasses') {
-                hatMarkup = `
-                    <rect x="44" y="38" width="38" height="14" rx="3" fill="#090d16" stroke="#000" stroke-width="3"/>
-                    <line x1="49" y1="42" x2="57" y2="49" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="66" y1="42" x2="74" y2="49" stroke="#ffffff" stroke-width="2.5"/>
-                `;
-            } else if (hatId === 'halo') {
-                hatMarkup = `
-                    <ellipse cx="50" cy="11" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="4.5"/>
-                    <ellipse cx="50" cy="11" rx="18" ry="5" fill="none" stroke="#000" stroke-width="1.5"/>
-                `;
-            } else if (hatId === 'chef') {
-                hatMarkup = `
-                    <path d="M33 25 L33 17 C26 17 26 6 37 6 C41 1 59 1 63 6 C74 6 74 17 67 17 L67 25 Z" fill="#ffffff" stroke="#000" stroke-width="3.5"/>
-                `;
-            } else if (hatId === 'antenna') {
-                hatMarkup = `
-                    <line x1="50" y1="24" x2="50" y2="8" stroke="#94a3b8" stroke-width="4"/>
-                    <circle cx="50" cy="7" r="5" fill="#34eb77" stroke="#000" stroke-width="3"/>
-                `;
+        function updateCloudStatusBadge(isConnected, detailText = "") {
+            const badge = document.getElementById('cloud-status-badge');
+            if (!badge) return;
+            if (isConnected) {
+                badge.className = "inline-block bg-[#0f291e] border border-[#34eb77] text-[#34eb77] px-2.5 py-1 text-[11px] font-bold";
+                badge.innerText = "● 실시간 서버 연결됨";
+            } else {
+                badge.className = "inline-block bg-[#2b121c] border border-[#ff4d94] text-[#ff4d94] px-2.5 py-1 text-[11px] font-bold";
+                badge.innerText = detailText || "● 서버 연결 실패";
             }
-
-            return `
-                <svg viewBox="0 0 100 120" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
-                    <!-- 배낭 -->
-                    <rect x="11" y="42" width="16" height="44" rx="7" fill="${c.shadow}" stroke="#000000" stroke-width="5"/>
-                    <!-- 몸통 & 다리 -->
-                    <path d="M26 48 C26 26 76 26 76 48 L76 104 C76 110 66 110 66 104 L66 91 L46 91 L46 104 C46 110 36 110 36 104 L36 91 L26 91 Z"
-                          fill="${c.shadow}" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-                    <!-- 몸통 상단 밝은 음영 -->
-                    <path d="M29 47 C29 29 73 29 73 47 L73 79 C62 84 40 84 29 79 Z"
-                          fill="${c.main}"/>
-                    <!-- 바이저 (고글) -->
-                    <rect x="45" y="37" width="36" height="21" rx="10" fill="#6389a8" stroke="#000000" stroke-width="4.5"/>
-                    <rect x="49" y="39" width="29" height="14" rx="7" fill="#9ad1f5"/>
-                    <ellipse cx="66" cy="43" rx="9" ry="3.5" fill="#ffffff"/>
-                    <!-- 장신구 -->
-                    ${hatMarkup}
-                </svg>
-            `;
         }
 
         async function initCloud() {
+            if (useCloud && db) return true;
             try {
-                const firebaseConfig = (typeof __firebase_config !== 'undefined')
-                    ? JSON.parse(__firebase_config)
-                    : (MY_FIREBASE_CONFIG.apiKey ? MY_FIREBASE_CONFIG : null);
+                let config = null;
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    config = JSON.parse(__firebase_config);
+                } else if (MY_FIREBASE_CONFIG.apiKey && MY_FIREBASE_CONFIG.apiKey !== "여기에_apiKey_입력") {
+                    config = MY_FIREBASE_CONFIG;
+                }
 
-                if (firebaseConfig && firebaseConfig.apiKey) {
-                    const app = initializeApp(firebaseConfig);
+                if (config) {
+                    const app = initializeApp(config);
                     auth = getAuth(app);
                     db = getFirestore(app);
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -990,16 +1115,26 @@
                         await signInAnonymously(auth);
                     }
                     useCloud = true;
+                    firebaseErrorMsg = "";
+                    updateCloudStatusBadge(true);
+                    return true;
+                } else {
+                    firebaseErrorMsg = "Firebase 설정값이 입력되지 않았습니다.";
+                    updateCloudStatusBadge(false, "● 설정값 미입력");
+                    return false;
                 }
-            } catch (err) {
-                console.error("Firebase 연결 상세 오류:", err);
-                firebaseErrorMsg = `${err.code || 'ERROR'}: ${err.message}`;
+            } catch (e) {
+                console.error("Firebase 연결 오류:", e);
                 useCloud = false;
+                firebaseErrorMsg = `${e.code || e.message}`;
+                updateCloudStatusBadge(false, "● 연결 오류: " + (e.code || "확인 필요"));
+                return false;
             }
         }
 
-        const localChannel = new BroadcastChannel('pixel_liar_sync');
-
+        // ==========================================
+        // 6. 클라이언트 및 방 전역 상태
+        // ==========================================
         let clientState = {
             role: null,
             roomCode: null,
@@ -1007,17 +1142,9 @@
             playerName: '',
             colorId: 'white',
             hatId: 'none',
-            isSoloPractice: false,
-            secretMasked: false
+            secretMasked: false,
+            isSoloPractice: false
         };
-
-        let roomData = null;
-        let unsubscribeRoom = null;
-        let hostTimerInterval = null;
-        let autoNextInterval = null;
-        let voteIntroTimeout = null;
-        let lastPhaseSeen = null;
-        let selectedKickPlayerId = null;
 
         let hostSettings = {
             mode: 'word',
@@ -1026,310 +1153,123 @@
             totalRounds: 5,
             nextRoundMode: 'manual',
             voteTime: 10,
-            selectedCategories: ['animal', 'food', 'school', 'object']
+            selectedCategories: ['food', 'school', 'animal', 'item']
         };
 
-        // ==========================================
-        // 3. 초기 접속 5초 로딩 시퀀스 (로고 2종 번갈아 표시)
-        // ==========================================
-        function runLoadingSequence() {
-            const bar = document.getElementById('loading-bar');
-            const pctText = document.getElementById('loading-percent');
-            const statusText = document.getElementById('loading-status-text');
-            const titleText = document.getElementById('loading-title-text');
-            const overlay = document.getElementById('loading-overlay');
-            const liarLogo = document.getElementById('splash-liar-logo');
-            const odungLogo = document.getElementById('splash-odung-logo');
+        let roomData = null;
+        let unsubscribeRoom = null;
+        let backupPollInterval = null;
+        let hostTimerInterval = null;
+        let autoNextInterval = null;
+        let voteIntroTimeout = null;
+        let lastPhaseSeen = null;
+        let selectedKickPlayerId = null;
 
-            let progress = 0;
-            let elapsedMs = 0;
-            const totalDuration = 5000;
-            const tickMs = 100;
-
-            const messages = [
-                "아케이드 시스템 부팅 중...",
-                "갈무리 11 도트 폰트 적용 중...",
-                "오둥게임즈 엔진 연결 중...",
-                "제시어 데이터팩 로딩 중...",
-                "GAME READY! 시작합니다!"
-            ];
-
-            const timer = setInterval(() => {
-                elapsedMs += tickMs;
-                progress = Math.min(100, Math.round((elapsedMs / totalDuration) * 100));
-
-                bar.style.width = progress + '%';
-                pctText.innerText = progress + '%';
-
-                const toggleSlot = Math.floor(elapsedMs / 1000) % 2;
-                if (toggleSlot === 0) {
-                    liarLogo.classList.remove('hidden');
-                    odungLogo.classList.add('hidden');
-                    titleText.innerText = "픽셀 라이어 게임";
-                    titleText.style.color = "#34eb77";
-                } else {
-                    liarLogo.classList.add('hidden');
-                    odungLogo.classList.remove('hidden');
-                    titleText.innerText = "오둥게임즈";
-                    titleText.style.color = "#fde047";
-                }
-
-                const msgIdx = Math.min(messages.length - 1, Math.floor(progress / 22));
-                statusText.innerText = messages[msgIdx];
-
-                if (elapsedMs >= totalDuration) {
-                    clearInterval(timer);
-                    setTimeout(() => {
-                        overlay.style.opacity = '0';
-                        setTimeout(() => overlay.classList.add('hidden'), 500);
-                    }, 200);
-                }
-            }, tickMs);
-        }
-
-        // ==========================================
-        // 4. 레트로 8비트 효과음 (Tone.js)
-        // ==========================================
-        let synth = null;
-        function playSound(type) {
-            try {
-                if (Tone.context.state !== 'running') Tone.start();
-                if (!synth) {
-                    synth = new Tone.Synth({
-                        oscillator: { type: "square" },
-                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.1 }
-                    }).toDestination();
-                }
-                const now = Tone.now();
-                if (type === 'click') synth.triggerAttackRelease("C5", "32n", now);
-                else if (type === 'submit') {
-                    synth.triggerAttackRelease("E5", "16n", now);
-                    synth.triggerAttackRelease("G5", "16n", now + 0.08);
-                } else if (type === 'alert') {
-                    synth.triggerAttackRelease("A4", "16n", now);
-                    synth.triggerAttackRelease("E4", "16n", now + 0.12);
-                } else if (type === 'win') {
-                    synth.triggerAttackRelease("C5", "16n", now);
-                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
-                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
-                    synth.triggerAttackRelease("C6", "8n", now + 0.3);
-                }
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // 5. 화면 전환 및 모달 유틸리티
-        // ==========================================
-        window.showScreen = function(screenId) {
-            const screens = [
-                'screen-home', 'screen-student-join', 'screen-host-lobby',
-                'screen-student-lobby', 'screen-game-live', 'screen-ejection', 'screen-result'
-            ];
-            screens.forEach(id => document.getElementById(id).classList.add('hidden'));
-            document.getElementById(screenId).classList.remove('hidden');
-
-            const header = document.getElementById('main-header');
-            const appMain = document.getElementById('app');
-            if (screenId === 'screen-host-lobby' || screenId === 'screen-ejection') {
-                header.classList.add('hidden');
-                appMain.classList.remove('max-w-4xl');
-                appMain.classList.add('max-w-none', 'w-full', 'flex-1', 'flex', 'flex-col');
-            } else {
-                header.classList.remove('hidden');
-                appMain.classList.remove('max-w-none', 'flex-1', 'flex', 'flex-col');
-                appMain.classList.add('max-w-4xl');
-            }
-        };
-
-        window.showModal = function(msg) {
-            playSound('alert');
-            document.getElementById('modal-message').innerText = msg;
-            const modal = document.getElementById('custom-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeModal = function() {
-            const modal = document.getElementById('custom-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        let bottomToastTimer = null;
-        window.showBottomToast = function(msg) {
-            playSound('alert');
-            const toast = document.getElementById('bottom-toast');
-            document.getElementById('bottom-toast-msg').innerText = msg;
-            toast.classList.remove('hidden');
-            if (bottomToastTimer) clearTimeout(bottomToastTimer);
-            bottomToastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2500);
-        };
-
-        window.toggleRuleBox = function() {
-            playSound('click');
-            showModal(
-                "[게임 진행 방법]\n" +
-                "1. 선생님이 방을 만들고 설정에서 라이어 수, 라운드, 시간을 정합니다.\n" +
-                "2. 학생들은 방 코드로 입장해 제시어를 확인합니다. (라이어는 제시어를 모름)\n" +
-                "3. 라운드 시간 동안 제시어를 설명하고, 시간이 끝나면 투표창에서 라이어를 검거합니다!"
-            );
-        };
-
-        window.goToStudentJoin = function() {
-            playSound('click');
-            showScreen('screen-student-join');
-        };
-
-        // ==========================================
-        // 6. 데이터 저장 및 실시간 동기화 엔진
-        // ==========================================
-        async function saveRoomData(code, data) {
-            roomData = data;
+        async function saveRoomData(code, data, partialUpdateObj = null) {
             if (clientState.isSoloPractice) {
+                roomData = normalizeRoomPlayers(data);
                 renderRoomState();
                 return;
             }
             if (useCloud && db) {
                 const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-                await setDoc(roomRef, data);
+                if (partialUpdateObj) {
+                    await updateDoc(roomRef, partialUpdateObj);
+                } else {
+                    await setDoc(roomRef, data);
+                }
             } else {
                 localStorage.setItem('pixel_liar_room_' + code, JSON.stringify(data));
                 localChannel.postMessage({ type: 'ROOM_UPDATE', code, data });
+                roomData = normalizeRoomPlayers(data);
                 renderRoomState();
             }
         }
 
         function subscribeToRoom(code) {
             if (unsubscribeRoom) unsubscribeRoom();
+            if (backupPollInterval) clearInterval(backupPollInterval);
+
             if (useCloud && db) {
                 const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
                 unsubscribeRoom = onSnapshot(roomRef, (snap) => {
                     if (snap.exists()) {
-                        roomData = snap.data();
+                        const raw = snap.data();
+                        roomData = normalizeRoomPlayers(raw);
                         renderRoomState();
                     }
+                }, (error) => {
+                    console.error("실시간 수신(onSnapshot) 오류:", error);
+                    showBottomToast("실시간 수신 재시도 중... (" + error.code + ")");
                 });
+
+                backupPollInterval = setInterval(async () => {
+                    if (!clientState.roomCode || clientState.isSoloPractice || !db) return;
+                    try {
+                        const snap = await getDoc(roomRef);
+                        if (snap.exists()) {
+                            const normalized = normalizeRoomPlayers(snap.data());
+                            if (JSON.stringify(normalized) !== JSON.stringify(roomData)) {
+                                roomData = normalized;
+                                renderRoomState();
+                            }
+                        }
+                    } catch (e) {}
+                }, 1200);
             } else {
-                const raw = localStorage.getItem('pixel_liar_room_' + code);
-                if (raw) {
-                    roomData = JSON.parse(raw);
-                    renderRoomState();
-                }
                 localChannel.onmessage = (e) => {
                     if (e.data.type === 'ROOM_UPDATE' && e.data.code === code) {
-                        roomData = e.data.data;
+                        roomData = normalizeRoomPlayers(e.data.data);
                         renderRoomState();
                     }
                 };
             }
         }
 
+        function normalizeRoomPlayers(raw) {
+            if (!raw) return raw;
+            const pMap = raw.playerMap || {};
+            const basePlayers = Array.isArray(raw.players) ? [...raw.players] : [];
+            const mergedMap = new Map();
+
+            basePlayers.forEach(p => {
+                if (p && p.id) mergedMap.set(p.id, { ...p });
+            });
+            Object.values(pMap).forEach(p => {
+                if (p && p.id) {
+                    const existing = mergedMap.get(p.id) || {};
+                    mergedMap.set(p.id, { ...existing, ...p });
+                }
+            });
+
+            const kicked = new Set(raw.kickedIds || []);
+            const finalPlayers = Array.from(mergedMap.values()).filter(p => !kicked.has(p.id));
+            return { ...raw, players: finalPlayers };
+        }
+
         // ==========================================
         // 7. 호스트(선생님) 방 생성 & SETTING
         // ==========================================
-        function renderHostCategoryChips() {
-            const container = document.getElementById('host-category-chips');
-            if (!container) return;
-
-            container.innerHTML = Object.entries(WORD_DATABASE).map(([key, val]) => {
-                const isSelected = hostSettings.selectedCategories.includes(key);
-                const btnStyle = isSelected
-                    ? 'bg-[#34eb77] text-[#07190e] border-2 border-[#34eb77] font-bold'
-                    : 'bg-[#1a2234] text-white border-2 border-[#334155] hover:border-[#64748b]';
-
-                return `
-                    <button id="cat-chip-${key}" onclick="toggleHostCategory('${key}')"
-                        class="topic-chip px-3 py-1.5 text-xs sm:text-sm ${btnStyle}">
-                        ${val.name}
-                    </button>
-                `;
-            }).join('');
-
-            const countEl = document.getElementById('selected-cat-count');
-            if (countEl) countEl.innerText = hostSettings.selectedCategories.length;
-        }
-
-        window.toggleHostCategory = function(catKey) {
-            const idx = hostSettings.selectedCategories.indexOf(catKey);
-            if (idx > -1) {
-                if (hostSettings.selectedCategories.length <= 1) {
-                    showModal("최소 1개 이상의 분야는 선택되어야 합니다!");
-                    return;
-                }
-                hostSettings.selectedCategories.splice(idx, 1);
-            } else {
-                hostSettings.selectedCategories.push(catKey);
-            }
-
-            renderHostCategoryChips();
-
-            const chipEl = document.getElementById(`cat-chip-${catKey}`);
-            if (chipEl) {
-                chipEl.classList.remove('chip-animate');
-                void chipEl.offsetWidth;
-                chipEl.classList.add('chip-animate');
-            }
-        };
-
-        window.selectAllCategories = function(selectAll) {
-            if (selectAll) {
-                hostSettings.selectedCategories = Object.keys(WORD_DATABASE);
-            } else {
-                hostSettings.selectedCategories = ['animal'];
-            }
-            renderHostCategoryChips();
-        };
-
-        window.setHostSetting = function(key, val) {
-            playSound('click');
-            hostSettings[key] = val;
-
-            if (key === 'mode') {
-                const wordBtn = document.getElementById('host-mode-word');
-                const drawBtn = document.getElementById('host-mode-draw');
-                if (val === 'word') {
-                    wordBtn.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
-                    drawBtn.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
-                } else {
-                    drawBtn.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
-                    wordBtn.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
-                }
+        window.createHostRoom = async function() {
+            await initCloud();
+            if (!useCloud) {
+                showModal(
+                    "⚠️ Firebase 실시간 서버 연결에 실패했습니다!\n\n" +
+                    "[오류 원인] " + (firebaseErrorMsg || "연결 불가") + "\n\n" +
+                    "1. Firebase 콘솔 → Authentication → Sign-in method → '익명(Anonymous)' 사용 설정\n" +
+                    "2. Firestore Database → 규칙(Rules) 허용 설정을 확인해주세요!"
+                );
                 return;
             }
 
-            const group = document.getElementById(`setting-${key}-group`);
-            if (group) {
-                group.querySelectorAll('.setting-opt-btn').forEach(btn => {
-                    const btnVal = btn.getAttribute('data-val');
-                    if (String(btnVal) === String(val)) {
-                        btn.className = "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
-                    } else {
-                        btn.className = "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
-                    }
-                });
-            }
-        };
-
-        window.createHostRoom = async function() {
-            if (!useCloud) {
-                showModal(
-                    "⚠️ 실시간 클라우드 서버 연결 실패!\n\n" +
-                    "현재 다른 기기(스마트폰)에서 입장할 수 없는 상태입니다.\n\n" +
-                    "[원인]\n" + (firebaseErrorMsg || "Firebase 초기화 실패") + "\n\n" +
-                    "[해결 방법]\n" +
-                    "1. Firebase 콘솔 → Authentication → Sign-in method에서 '익명'을 사용 설정하세요.\n" +
-                    "2. Firebase 콘솔 → Firestore Database → 규칙(Rules)에서 테스트 모드로 게시하세요."
-                );
-            }
             playSound('submit');
             const code = Math.floor(1000 + Math.random() * 9000).toString();
             clientState.role = 'host';
             clientState.roomCode = code;
+            clientState.playerName = '선생님(HOST)';
             clientState.isSoloPractice = false;
 
-            const initialRoom = {
+            const newRoom = {
                 code: code,
                 status: 'lobby',
                 mode: hostSettings.mode,
@@ -1342,6 +1282,8 @@
                 categoryName: '',
                 secretWord: '',
                 players: [],
+                playerMap: {},
+                kickedIds: [],
                 liarIds: [],
                 currentTurnIdx: 0,
                 submissions: [],
@@ -1354,30 +1296,44 @@
                 createdAt: Date.now()
             };
 
-            await saveRoomData(code, initialRoom);
-            subscribeToRoom(code);
+            try {
+                await saveRoomData(code, newRoom);
+                subscribeToRoom(code);
+            } catch (err) {
+                console.error("방 생성 Firestore 쓰기 오류:", err);
+                showModal(
+                    "⚠️ 방 생성 중 데이터베이스 권한 오류가 발생했습니다!\n\n" +
+                    `오류 내용: ${err.code || err.message}\n\n` +
+                    "Firebase 콘솔 → Firestore Database → [규칙] 탭에서 읽기/쓰기 허용 후 [게시]를 눌러주세요!"
+                );
+                return;
+            }
 
             document.getElementById('host-room-code-display').innerText = code;
             document.getElementById('header-room-badge').innerText = `ROOM CODE: ${code}`;
             document.getElementById('header-room-badge').classList.remove('hidden');
 
-            renderHostCategoryChips();
-
-            const qrContainer = document.getElementById('qrcode-box');
-            qrContainer.innerHTML = '';
+            const qrBox = document.getElementById('qrcode-box');
+            qrBox.innerHTML = '';
             const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
-            new QRCode(qrContainer, {
-                text: joinUrl,
-                width: 240,
-                height: 240,
-                colorDark: "#0d111a",
-                colorLight: "#ffffff"
-            });
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrBox, {
+                    text: joinUrl,
+                    width: 240,
+                    height: 240,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff"
+                });
+            }
 
+            renderHostCategoryChips();
+            syncHostSettingsUI();
             showScreen('screen-host-lobby');
+            renderRoomState();
         };
 
         window.copyRoomLink = function() {
+            if (!clientState.roomCode) return;
             const joinUrl = `${window.location.origin}${window.location.pathname}?room=${clientState.roomCode}`;
             const tempInput = document.createElement('input');
             tempInput.value = joinUrl;
@@ -1385,7 +1341,89 @@
             tempInput.select();
             document.execCommand('copy');
             document.body.removeChild(tempInput);
-            showModal("학생 입장용 링크가 복사되었습니다!\n" + joinUrl);
+            playSound('click');
+            showModal(`초대 링크가 복사되었습니다!\n(${joinUrl})`);
+        };
+
+        window.setHostSetting = function(key, val) {
+            playSound('click');
+            hostSettings[key] = val;
+            syncHostSettingsUI();
+        };
+
+        function syncHostSettingsUI() {
+            const btnWord = document.getElementById('host-mode-word');
+            const btnDraw = document.getElementById('host-mode-draw');
+            if (hostSettings.mode === 'word') {
+                btnWord.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
+                btnDraw.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
+            } else {
+                btnDraw.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]";
+                btnWord.className = "px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
+            }
+
+            const settingKeys = ['liarCount', 'roundTime', 'totalRounds', 'nextRoundMode', 'voteTime'];
+            settingKeys.forEach(k => {
+                const group = document.getElementById(`setting-${k}-group`);
+                if (!group) return;
+                group.querySelectorAll('.setting-opt-btn').forEach(btn => {
+                    const isMatch = String(btn.dataset.val) === String(hostSettings[k]);
+                    btn.className = isMatch
+                        ? "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#34eb77] text-[#07190e]"
+                        : "setting-opt-btn px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#1a2234] border border-[#334155] text-white";
+                });
+            });
+        }
+
+        function renderHostCategoryChips() {
+            const container = document.getElementById('host-category-chips');
+            const countSpan = document.getElementById('selected-cat-count');
+            if (!container) return;
+
+            countSpan.innerText = hostSettings.selectedCategories.length;
+            container.innerHTML = Object.entries(WORD_DATABASE).map(([key, item]) => {
+                const isSelected = hostSettings.selectedCategories.includes(key);
+                return `
+                    <button type="button" id="cat-chip-${key}" onclick="toggleHostCategory('${key}')"
+                        class="topic-chip px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer ${
+                            isSelected
+                            ? 'bg-[#34eb77] text-[#07190e] border-2 border-[#34eb77]'
+                            : 'bg-[#1a2234] text-white border-2 border-[#334155] hover:border-[#64748b]'
+                        }">
+                        <span>${item.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.toggleHostCategory = function(catKey) {
+            const idx = hostSettings.selectedCategories.indexOf(catKey);
+            if (idx > -1) {
+                if (hostSettings.selectedCategories.length <= 1) {
+                    showModal("최소 1개 이상의 분야는 선택되어 있어야 합니다!");
+                    return;
+                }
+                hostSettings.selectedCategories.splice(idx, 1);
+            } else {
+                hostSettings.selectedCategories.push(catKey);
+            }
+
+            renderHostCategoryChips();
+            const chipEl = document.getElementById(`cat-chip-${catKey}`);
+            if (chipEl) {
+                chipEl.classList.remove('chip-animate');
+                void chipEl.offsetWidth;
+                chipEl.classList.add('chip-animate');
+            }
+        };
+
+        window.selectAllCategories = function(selectAll) {
+            if (selectAll) {
+                hostSettings.selectedCategories = Object.keys(WORD_DATABASE);
+            } else {
+                hostSettings.selectedCategories = ['food'];
+            }
+            renderHostCategoryChips();
         };
 
         window.addDummyStudent = async function() {
@@ -1397,16 +1435,25 @@
             const pickName = avail.length > 0 ? avail[0] : `봇${roomData.players.length + 1}`;
             const randColor = CREW_COLORS[Math.floor(Math.random() * CREW_COLORS.length)].id;
             const randHat = CREW_HATS[Math.floor(Math.random() * CREW_HATS.length)].id;
+            const botId = 'bot_' + Math.random().toString(36).substring(2, 7);
 
-            roomData.players.push({
-                id: 'bot_' + Math.random().toString(36).substring(2, 7),
+            const botObj = {
+                id: botId,
                 name: pickName,
                 colorId: randColor,
                 hatId: randHat,
                 isBot: true,
-                eliminated: false
+                eliminated: false,
+                joinedAt: Date.now()
+            };
+            roomData.players.push(botObj);
+            if (!roomData.playerMap) roomData.playerMap = {};
+            roomData.playerMap[botId] = botObj;
+
+            await saveRoomData(clientState.roomCode, roomData, {
+                players: arrayUnion(botObj),
+                [`playerMap.${botId}`]: botObj
             });
-            await saveRoomData(clientState.roomCode, roomData);
         };
 
         window.toggleSelectKickPlayer = function(playerId) {
@@ -1425,8 +1472,12 @@
                 roomData.kickedIds.push(playerId);
             }
             roomData.players = roomData.players.filter(p => p.id !== playerId);
+            if (roomData.playerMap) delete roomData.playerMap[playerId];
             selectedKickPlayerId = null;
-            await saveRoomData(clientState.roomCode, roomData);
+            await saveRoomData(clientState.roomCode, roomData, {
+                kickedIds: arrayUnion(playerId),
+                players: roomData.players
+            });
         };
 
         // ==========================================
@@ -1436,12 +1487,28 @@
             playSound('submit');
             clientState.role = 'student';
             clientState.roomCode = 'SOLO';
-            clientState.playerName = '나(플레이어)';
+            clientState.playerName = '나(1P)';
+            clientState.colorId = 'white';
+            clientState.hatId = 'crown';
             clientState.isSoloPractice = true;
+
+            const catKeys = Object.keys(WORD_DATABASE);
+            const randomCatKey = catKeys[Math.floor(Math.random() * catKeys.length)];
+            const catObj = WORD_DATABASE[randomCatKey];
+            const randomWord = catObj.words[Math.floor(Math.random() * catObj.words.length)];
+
+            const soloPlayers = [
+                { id: clientState.playerId, name: '나(1P)', colorId: 'white', hatId: 'crown', isBot: false, eliminated: false },
+                { id: 'bot_1', name: '픽셀봇', colorId: 'red', hatId: 'sprout', isBot: true, eliminated: false },
+                { id: 'bot_2', name: '도트봇', colorId: 'blue', hatId: 'party', isBot: true, eliminated: false },
+                { id: 'bot_3', name: '레트로봇', colorId: 'yellow', hatId: 'cat', isBot: true, eliminated: false }
+            ].sort(() => Math.random() - 0.5);
+
+            const randomLiar = soloPlayers[Math.floor(Math.random() * soloPlayers.length)];
 
             const soloRoom = {
                 code: 'SOLO',
-                status: 'lobby',
+                status: 'playing',
                 mode: 'word',
                 liarCount: 1,
                 roundTime: 60,
@@ -1449,15 +1516,10 @@
                 nextRoundMode: 'auto5',
                 voteTime: 10,
                 currentRound: 1,
-                categoryName: '',
-                secretWord: '',
-                players: [
-                    { id: clientState.playerId, name: '나(플레이어)', colorId: 'white', hatId: 'crown', eliminated: false },
-                    { id: 'bot_1', name: '김도트', colorId: 'red', hatId: 'sprout', isBot: true, eliminated: false },
-                    { id: 'bot_2', name: '이픽셀', colorId: 'cyan', hatId: 'bunny', isBot: true, eliminated: false },
-                    { id: 'bot_3', name: '박아케이드', colorId: 'yellow', hatId: 'sunglasses', isBot: true, eliminated: false }
-                ],
-                liarIds: [],
+                categoryName: catObj.name,
+                secretWord: randomWord,
+                players: soloPlayers,
+                liarIds: [randomLiar.id],
                 currentTurnIdx: 0,
                 submissions: [],
                 canvasDataUrl: '',
@@ -1467,32 +1529,40 @@
                 ejectionInfo: null,
                 winner: null
             };
-            roomData = soloRoom;
-            await startNewRoundData(true);
+
+            document.getElementById('header-room-badge').innerText = `SOLO PRACTICE`;
+            document.getElementById('header-room-badge').classList.remove('hidden');
+
+            await saveRoomData('SOLO', soloRoom);
+            startLiveCountdown();
+            checkBotTurn();
         };
 
         // ==========================================
-        // 9. 학생 입장 & 어몽어스 캐릭터 커스터마이징
+        // 9. 학생(플레이어) 방 입장 & 어몽어스 캐릭터 꾸미기
         // ==========================================
-        function renderAvatarCustomizerUI() {
-            const previewEl = document.getElementById('student-avatar-preview');
-            if (previewEl) {
-                previewEl.innerHTML = renderCrewSVG(clientState.colorId, clientState.hatId, 'w-24 h-28');
-            }
+        window.goToStudentJoin = function() {
+            playSound('click');
+            showScreen('screen-student-join');
+        };
 
-            const cObj = CREW_COLORS.find(c => c.id === clientState.colorId) || CREW_COLORS[0];
-            const colorLabel = document.getElementById('selected-color-label');
-            if (colorLabel) colorLabel.innerText = cObj.name;
+        function renderAvatarCustomizerUI() {
+            const preview = document.getElementById('student-avatar-preview');
+            if (preview) {
+                preview.innerHTML = renderCrewSVG(clientState.colorId, clientState.hatId, 'w-24 h-28');
+            }
+            const colorObj = getCrewColorObj(clientState.colorId);
+            const label = document.getElementById('selected-color-label');
+            if (label) label.innerText = colorObj.name;
 
             const colorGrid = document.getElementById('avatar-color-grid');
             if (colorGrid) {
-                colorGrid.innerHTML = CREW_COLORS.map(col => {
-                    const isSelected = col.id === clientState.colorId;
-                    const borderClass = isSelected ? 'border-2 border-[#34eb77] scale-110 ring-2 ring-white' : 'border border-black/80 hover:scale-105';
+                colorGrid.innerHTML = CREW_COLORS.map(c => {
+                    const active = clientState.colorId === c.id;
                     return `
-                        <button onclick="selectStudentColor('${col.id}')" title="${col.name}"
-                            class="w-6 h-6 transition-transform ${borderClass}"
-                            style="background-color: ${col.main};">
+                        <button type="button" onclick="selectStudentColor('${c.id}')" title="${c.name}"
+                            style="background-color: ${c.main};"
+                            class="w-6 h-6 sm:w-7 sm:h-7 border-2 ${active ? 'border-[#fde047] scale-110 ring-2 ring-[#fde047]' : 'border-[#334155] hover:border-white'} transition-transform">
                         </button>
                     `;
                 }).join('');
@@ -1500,15 +1570,12 @@
 
             const hatGrid = document.getElementById('avatar-hat-grid');
             if (hatGrid) {
-                hatGrid.innerHTML = CREW_HATS.map(hat => {
-                    const isSelected = hat.id === clientState.hatId;
-                    const styleClass = isSelected
-                        ? 'bg-[#ff4d94] text-[#1f0510] border border-[#ff4d94] font-bold'
-                        : 'bg-[#151d2e] text-white border border-[#334155] hover:border-[#64748b]';
+                hatGrid.innerHTML = CREW_HATS.map(h => {
+                    const active = clientState.hatId === h.id;
                     return `
-                        <button onclick="selectStudentHat('${hat.id}')"
-                            class="px-2.5 py-1 text-[11px] ${styleClass}">
-                            ${hat.name}
+                        <button type="button" onclick="selectStudentHat('${h.id}')"
+                            class="px-2.5 py-1 text-[11px] font-bold border ${active ? 'bg-[#ff4d94] text-[#1f0510] border-[#ff4d94]' : 'bg-[#151d2e] text-white border-[#334155] hover:border-[#94a3b8]'}">
+                            ${h.name}
                         </button>
                     `;
                 }).join('');
@@ -1531,11 +1598,23 @@
 
         async function syncStudentAvatarToRoom() {
             if (!roomData || !clientState.roomCode) return;
-            const me = roomData.players.find(p => p.id === clientState.playerId);
-            if (me) {
-                me.colorId = clientState.colorId;
-                me.hatId = clientState.hatId;
-                await saveRoomData(clientState.roomCode, roomData);
+            if (useCloud && db && !clientState.isSoloPractice) {
+                try {
+                    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', clientState.roomCode);
+                    await updateDoc(roomRef, {
+                        [`playerMap.${clientState.playerId}.colorId`]: clientState.colorId,
+                        [`playerMap.${clientState.playerId}.hatId`]: clientState.hatId
+                    });
+                } catch (e) {
+                    console.error("캐릭터 동기화 오류:", e);
+                }
+            } else {
+                const me = roomData.players.find(p => p.id === clientState.playerId);
+                if (me) {
+                    me.colorId = clientState.colorId;
+                    me.hatId = clientState.hatId;
+                    await saveRoomData(clientState.roomCode, roomData);
+                }
             }
         }
 
@@ -1552,6 +1631,7 @@
                 return;
             }
 
+            await initCloud();
             if (!useCloud) {
                 showModal(
                     "⚠️ 실시간 서버에 연결되지 않았습니다!\n\n" +
@@ -1573,7 +1653,8 @@
                 name: name,
                 colorId: 'white',
                 hatId: 'none',
-                eliminated: false
+                eliminated: false,
+                joinedAt: Date.now()
             };
 
             try {
@@ -1588,8 +1669,14 @@
                     showModal("이미 게임이 시작된 방입니다!");
                     return;
                 }
-                const updatedPlayers = [...currentData.players, defaultPlayerObj];
-                await updateDoc(roomRef, { players: updatedPlayers });
+
+                await updateDoc(roomRef, {
+                    players: arrayUnion(defaultPlayerObj),
+                    [`playerMap.${clientState.playerId}`]: defaultPlayerObj
+                });
+
+                const refreshedSnap = await getDoc(roomRef);
+                roomData = normalizeRoomPlayers(refreshedSnap.exists() ? refreshedSnap.data() : currentData);
                 subscribeToRoom(code);
             } catch (err) {
                 console.error("입장 중 Firestore 오류:", err);
@@ -1614,6 +1701,7 @@
         window.leaveRoom = function() {
             playSound('click');
             if (unsubscribeRoom) unsubscribeRoom();
+            if (backupPollInterval) clearInterval(backupPollInterval);
             if (hostTimerInterval) clearInterval(hostTimerInterval);
             if (autoNextInterval) clearInterval(autoNextInterval);
             if (voteIntroTimeout) clearTimeout(voteIntroTimeout);
@@ -1892,7 +1980,9 @@
 
             playSound('submit');
             roomData.votes[clientState.playerId] = targetId;
-            await saveRoomData(clientState.roomCode, roomData);
+            await saveRoomData(clientState.roomCode, roomData, {
+                [`votes.${clientState.playerId}`]: targetId
+            });
 
             const aliveCount = roomData.players.filter(p => !p.eliminated).length;
             if ((clientState.role === 'host' || clientState.isSoloPractice) && Object.keys(roomData.votes).length >= aliveCount) {
@@ -2117,7 +2207,6 @@
         function renderRoomState() {
             if (!roomData) return;
 
-            // 학생 본인이 선생님에 의해 추방(내보내기)되었는지 확인
             if (clientState.role === 'student' && roomData.kickedIds && roomData.kickedIds.includes(clientState.playerId)) {
                 leaveRoom();
                 showModal("선생님께서 추방하셨어요.");
@@ -2188,7 +2277,6 @@
                     skipToVoteBtn.classList.add('hidden');
                 }
 
-                // 학생 비밀 역할 배너
                 const secretBanner = document.getElementById('student-secret-banner');
                 if (clientState.role === 'student') {
                     secretBanner.classList.remove('hidden');
@@ -2250,7 +2338,6 @@
                     const meObj = roomData.players.find(p => p.id === clientState.playerId);
                     const amIEliminated = meObj && meObj.eliminated;
 
-                    // 각 플레이어별 투표자 목록 맵 구성
                     const votersByTarget = {};
                     const skipVotersList = [];
                     Object.entries(roomData.votes).forEach(([voterId, targetId]) => {
@@ -2264,7 +2351,6 @@
                         }
                     });
 
-                    // 어몽어스 네모 박스 플레이어 목록 렌더링
                     document.getElementById('live-vote-grid').innerHTML = roomData.players.map(p => {
                         const isDead = !!p.eliminated;
                         const isSelected = myVote === p.id;
@@ -2276,7 +2362,6 @@
                         if (isDead) cardBorder = 'border-[#334155] bg-[#090d16] opacity-50 cursor-not-allowed';
                         else if (isSelected) cardBorder = 'border-[#fde047] bg-[#1e293b] ring-2 ring-[#fde047]';
 
-                        // 투표 결과 공개(vote_reveal) 시 득표 수 배지 + 투표한 사람들의 미니 크루원 아이콘 표시
                         const revealBadgesHTML = isReveal && !isDead ? `
                             <div class="mt-2 pt-1.5 border-t border-[#334155] flex items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-1">
@@ -2318,11 +2403,7 @@
 
                     const skipBtn = document.getElementById('student-skip-vote-btn');
                     skipBtn.disabled = isReveal || (clientState.role === 'student' && (!!myVote || amIEliminated));
-                    if (myVote === 'SKIP') {
-                        skipBtn.innerText = "SKIP (선택됨)";
-                    } else {
-                        skipBtn.innerText = "SKIP";
-                    }
+                    skipBtn.innerText = myVote === 'SKIP' ? "SKIP (선택됨)" : "SKIP";
 
                     document.getElementById('skip-vote-count-label').innerText = `SKIP: ${skipVotersList.length}표`;
                     const skipIconsBox = document.getElementById('skip-voters-icons');
@@ -2344,7 +2425,7 @@
                     return;
                 }
 
-                // 설명 단계 (playing 또는 vote_intro 배경)
+                // 설명 단계 (playing)
                 voteContainer.classList.add('hidden');
                 if (roomData.mode === 'word') {
                     wordBoard.classList.remove('hidden');
@@ -2443,13 +2524,74 @@
             }
         }
 
+        // ==========================================
+        // 14. 공통 UI 헬퍼 (화면 전환, 모달, 토스트)
+        // ==========================================
+        window.showScreen = function(screenId) {
+            const screens = ['screen-home', 'screen-student-join', 'screen-host-lobby', 'screen-student-lobby', 'screen-game-live', 'screen-ejection', 'screen-result'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+
+            const header = document.getElementById('main-header');
+            const appMain = document.getElementById('app');
+            if (screenId === 'screen-host-lobby') {
+                if (header) header.classList.add('hidden');
+                if (appMain) {
+                    appMain.classList.remove('max-w-4xl');
+                    appMain.classList.add('max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
+                }
+            } else {
+                if (header) header.classList.remove('hidden');
+                if (appMain) {
+                    appMain.classList.remove('max-w-none', 'h-full', 'flex-1', 'flex', 'flex-col');
+                    appMain.classList.add('max-w-4xl');
+                }
+            }
+        };
+
+        window.toggleRuleBox = function() {
+            playSound('click');
+            const box = document.getElementById('home-guide-box');
+            box.classList.toggle('border-[#4cc9f0]');
+        };
+
         window.toggleSecretMask = function() {
             clientState.secretMasked = !clientState.secretMasked;
             renderRoomState();
         };
 
+        window.showModal = function(msg) {
+            document.getElementById('modal-message').innerText = msg;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        let bottomToastTimer = null;
+        window.showBottomToast = function(msg) {
+            const toast = document.getElementById('bottom-toast');
+            const msgEl = document.getElementById('bottom-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.innerText = msg;
+            toast.classList.remove('hidden');
+            if (bottomToastTimer) clearTimeout(bottomToastTimer);
+            bottomToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        };
+
         // ==========================================
-        // 14. 페이지 로드 시 초기화
+        // 15. 페이지 로드 시 초기화
         // ==========================================
         window.onload = async function() {
             runLoadingSequence();
